@@ -1,0 +1,110 @@
+[
+  {
+    "name": "0 leaves, claimed none",
+    "input": {
+      "leaf_count": 0,
+      "claimed": []
+    },
+    "expected": {
+      "bitmap": ""
+    }
+  },
+  {
+    "name": "1 leaves, claimed none",
+    "input": {
+      "leaf_count": 1,
+      "claimed": []
+    },
+    "expected": {
+      "bitmap": "00"
+    }
+  },
+  {
+    "name": "1 leaves, claimed 0",
+    "input": {
+      "leaf_count": 1,
+      "claimed": [
+        0
+      ]
+    },
+    "expected": {
+      "bitmap": "01"
+    }
+  },
+  {
+    "name": "5 leaves, claimed 0 and 4",
+    "input": {
+      "leaf_count": 5,
+      "claimed": [
+        0,
+        4
+      ]
+    },
+    "expected": {
+      "bitmap": "11"
+    }
+  },
+  {
+    "name": "8 leaves, claimed 7",
+    "input": {
+      "leaf_count": 8,
+      "claimed": [
+        7
+      ]
+    },
+    "expected": {
+      "bitmap": "80"
+    }
+  },
+  {
+    "name": "9 leaves, claimed 8",
+    "input": {
+      "leaf_count": 9,
+      "claimed": [
+        8
+      ]
+    },
+    "expected": {
+      "bitmap": "0100"
+    }
+  },
+  {
+    "name": "9 leaves, claimed 0 and 8",
+    "input": {
+      "leaf_count": 9,
+      "claimed": [
+        0,
+        8
+      ]
+    },
+    "expected": {
+      "bitmap": "0101"
+    }
+  },
+  {
+    "name": "16 leaves, claimed 1 and 9",
+    "input": {
+      "leaf_count": 16,
+      "claimed": [
+        1,
+        9
+      ]
+    },
+    "expected": {
+      "bitmap": "0202"
+    }
+  },
+  {
+    "name": "1024 leaves, claimed 0 and 1023",
+    "input": {
+      "leaf_count": 1024,
+      "claimed": [
+        0,
+        1023
+      ]
+    },
+    "expected": {
+      "bitmap": "8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+    }
+  }
+]

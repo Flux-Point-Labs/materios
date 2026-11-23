@@ -1,0 +1,159 @@
+[
+  {
+    "name": "the first claim of five",
+    "input": {
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "42925000000",
+      "claimed_after": "01"
+    }
+  },
+  {
+    "name": "the padded right edge of five",
+    "input": {
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "36832500000",
+        "claimed": "03"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 4,
+        "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+        "blocks": 6148,
+        "amount": "15370000000",
+        "proof": [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "21462500000",
+      "claimed_after": "13"
+    }
+  },
+  {
+    "name": "the last claim empties the pot",
+    "input": {
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "12277500000",
+        "claimed": "17"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 3,
+        "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+        "blocks": 4911,
+        "amount": "12277500000",
+        "proof": [
+          "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "0",
+      "claimed_after": "1f"
+    }
+  },
+  {
+    "name": "a single leaf needs no proof",
+    "input": {
+      "pot": {
+        "root": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+        "leaf_count": 1,
+        "remaining": "3000000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": []
+      }
+    },
+    "expected": {
+      "remaining_after": "0",
+      "claimed_after": "01"
+    }
+  },
+  {
+    "name": "a full tree of eight",
+    "input": {
+      "pot": {
+        "root": "1e37e9d728ae2532a7e37fc97988fdc180f72224b8933b92d05190908926d066",
+        "leaf_count": 8,
+        "remaining": "98312500000",
+        "claimed": "08"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 7,
+        "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+        "blocks": 9859,
+        "amount": "24647500000",
+        "proof": [
+          "2ee7296a757037a926116abb39ed9b7944ba18a266a31cb6a5d1d490abb4401b",
+          "a0dae0587284c79d72740043b9afc235c8684af61de2423cd3daa9746640a321",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "73665000000",
+      "claimed_after": "88"
+    }
+  },
+  {
+    "name": "three leaves, the middle one",
+    "input": {
+      "pot": {
+        "root": "7aab27c19d36b21ef33ef84d2151049b4d462eea2980938c61a0a208384a0ee7",
+        "leaf_count": 3,
+        "remaining": "18277500000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 1,
+        "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+        "blocks": 2437,
+        "amount": "6092500000",
+        "proof": [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+          "6d94f8be2da8587f5cb0bf25443dc7c90f31714eeabf91b0ec141a20eeea3df1"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "12185000000",
+      "claimed_after": "02"
+    }
+  }
+]

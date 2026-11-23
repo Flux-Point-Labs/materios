@@ -1,0 +1,136 @@
+[
+  {
+    "name": "three of five",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 0,
+      "threshold": 3,
+      "signers": [
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+        "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+        "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+        "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+        "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+      ]
+    },
+    "expected": {
+      "preimage": "4d41544552494f532d5245574152442d524f544154452d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb0f7265776172642d7265676973747279000000000305111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d11b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b",
+      "digest": "1e4e55ddddd5aded70ac582d8fc0fc41896fc77c843097a3049a7cc9e4e5e1d6"
+    }
+  },
+  {
+    "name": "one of one",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 0,
+      "threshold": 1,
+      "signers": [
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1"
+      ]
+    },
+    "expected": {
+      "preimage": "4d41544552494f532d5245574152442d524f544154452d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb0f7265776172642d7265676973747279000000000101111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+      "digest": "28176b171f7a96391a07ecf276d97f4624a15f384c878f8feda5bdc395857158"
+    }
+  },
+  {
+    "name": "the same set under the next nonce",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 1,
+      "threshold": 3,
+      "signers": [
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+        "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+        "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+        "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+        "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+      ]
+    },
+    "expected": {
+      "preimage": "4d41544552494f532d5245574152442d524f544154452d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb0f7265776172642d7265676973747279000000010305111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d11b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b",
+      "digest": "4a78113b51d40d292e8005a3155fd03f20e575f60cfe2db345fb2561fbd5ac91"
+    }
+  },
+  {
+    "name": "threshold 0",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 0,
+      "threshold": 0,
+      "signers": [
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+        "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+        "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+        "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+        "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+      ]
+    },
+    "expected": {
+      "refused": "bad-threshold"
+    }
+  },
+  {
+    "name": "threshold above the number of signers",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 0,
+      "threshold": 6,
+      "signers": [
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+        "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+        "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+        "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+        "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+      ]
+    },
+    "expected": {
+      "refused": "bad-threshold"
+    }
+  },
+  {
+    "name": "a signer listed twice",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 0,
+      "threshold": 2,
+      "signers": [
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+        "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668"
+      ]
+    },
+    "expected": {
+      "refused": "duplicate-signer"
+    }
+  },
+  {
+    "name": "signers out of order",
+    "input": {
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "registry_name": "7265776172642d7265676973747279",
+      "rotation_nonce": 0,
+      "threshold": 2,
+      "signers": [
+        "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+        "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1"
+      ]
+    },
+    "expected": {
+      "refused": "unsorted-signers"
+    }
+  }
+]

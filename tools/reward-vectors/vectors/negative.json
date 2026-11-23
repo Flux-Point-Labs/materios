@@ -1,0 +1,1940 @@
+[
+  {
+    "name": "wrong period: a statement for period 8 when period 7 is due",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 8,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "6bdbd494f482e3d8f88f41235d03352adb5b1276476bba512248edf5a6cbf0de53d1cfb7b4336d57440437bf9c97c495adeb4b3b160be5cc1965a35395f51c0f"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "0a3547948d33b31b22640311fd08c5c103f659e2a6d4523788f3586595bbad0d5e8e43a2eb363f1fed0d3a64e9b97e726c18f00f2a09a3863f468d45445e4e07"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "8d1b9115680c10706f4c90e412b345087851073bc822cd85873b583d50a97c672cbda45584be570618d9ab4ad99168228952ab19eee604450205641c6dc96802"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "wrong-period"
+    }
+  },
+  {
+    "name": "wrong period: period 7 replayed after it was posted",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 8,
+        "last_digest": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "93857ee3f81df3ad8f8b4d9df3e4850e5be12c18dbb461930bd46b31da483d4ca34de0f432c4b775809b1b89b79748fd90cbc5a6dce9ba96d28e6be9d2060601"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "wrong-period"
+    }
+  },
+  {
+    "name": "wrong genesis: signatures made for another chain",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "e1ed0cd6041222282109117aeb5f25581d6ca9589e11ae55ae522c4d2fde2721c95d09611af635090ebfda406ef29392c14c81b37a703189d7d714cb0268f305"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "0b7c3cef41142586a0b50e8f5b082625f86ff972381898382d52bff1fb6b947215b40b3adb5f5fd1668e47e21fb4d32955c0b20ef6d434cebc260cf76b02c904"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "bb494a43ab141ba7a03217010c5f6b580b783d1ad94269ea36842f495b50c7b26f2ee3fb18bc523b84ef19a2476c340a33e9e36d9df70645a195d3b969ee7100"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-signature"
+    }
+  },
+  {
+    "name": "signatures made for another registry",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "9482a3246b165d1dfb934805c1d1ac1715a2aaac20a0ef5c651c474cee8b6ec606325cee2cb3e7e2557322f57b0833a682fe008e755eea76aad2cf918f1d2209"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6c8f2a6751aa1b47cffc780292d8cce8201e9159a1c0737e2c9163cc2edc5f2b5f522857936d6ca5331ae6eb9f1f86a9f521bbd7e66992c55d8b6f4e6557d10f"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "dd7b6685a77b3633139220bdb38565686a59e5036b7ab3e5071474c2998dd1683e269ec0447df3d88f00f342ff25585d6c36b37e7c147237437eff12f95cf104"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-signature"
+    }
+  },
+  {
+    "name": "signatures made over another previous digest",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "e9c96dce9545f5e315bfc831b5de610bc506c7843b4905fc35e0b1c806a5977515ef426e2c0d494ea5ffda0f6de8eaf8862b6931abe32db687d1934fb3495209"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "4b0de3354d30a292388f309572a6d00f78a03dd3d0b32051ce5953d29381d6613234b160f0b5fa3a9a7e5ed82bb4264e9c6e53df6141ac58aa47bdaecd31190b"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "f3197ef95e2564d1bc972be5eb5f5b33fdd37fb58a7f8d9e936e818c40a38ebc967f60fdb9e927d4fa74486ed1eb80012bfe2f0cd29393c4447cad8b9b030d09"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-signature"
+    }
+  },
+  {
+    "name": "swapped leaves",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "e8ecbd9fdac929a4b9074a1d5ec071aea8594c6826c84d3150fcadb62a6b721e",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "cb9c2cdf4d60d89d8f9eeefaf0e75dc03a8c1c1b733ac7c64393fd522d29c19244b59f5a4b1ed381dd62b19c0a03222eb470a9c52e3ebade96f0f83857c68e02"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "fceb87913242966702fc803c005908cd5907dab952d494426ae6bdae1402de9efb1c8d4ed208420a2472793cb11aefb61bfb9a53d1ab1c12951768cec4262400"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "4d2a371e6200aa882d03f86cc3a993b8383a1330f7da444042fa448341e4d107776bc74667e371428d7f2558cb720658682ba42bccfa2c825647bfa94c1dd50b"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "unsorted-leaves"
+    }
+  },
+  {
+    "name": "duplicate leaf",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 5,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 6,
+        "root": "d5b09f91a2e2ee5f5544310ed3ea4971f3146d28e6c4d14aea318b1612a5753d",
+        "total": "48925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "ee22cdf6b64a9af5091c7839c5d187e061dd7da5a17b98a11468c74bb1dee0daed9f83d678a437b92ab1429ff69665fca60141bea4fd5da88047290b8a3ae40e"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "ef4dddfd03e13dbba9366ae10e71f486be6debeaf1b0aed0551d7d45ecc03991dc8bbb4dfa8939e77545e1d9abcafb65908969d0e38a19b6846f188c8c305e0e"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "a564153b1ac60da6aded1c0d79fb466a81152477260cf7d06aedf6a21970ec5494263e9a0c0e184d531aaf48c73a74119c35834a5c836f96342c21d58feb2f0a"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "duplicate-pool"
+    }
+  },
+  {
+    "name": "a leaf of the reserved kind",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 2,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "d559483405a926e01e72cfb0b16cffc96312fe410649da84f3da1bbd1e25648d",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "fbdc1b6089a87d605b70c06787ada4f8b26f85e12837879a0e6a6b81c26b78c4b2a8eab1e30f2d6e0fccc05819d367059c21670311bca144dd2977126f71cd0c"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "4c562de2c11d50be358dd29c422ead4e17484032983ca05e3de6ab4c3199a2ce1a1d62060a84fa81889d678007dfa8a629ce56468f3a20aca1ba3c4509677901"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "0bbc6c581506fb68827ca125733443f77bce53296c3a848322d8b2a962833216927d142081a9d2024f2593874b3ce83c31304cfecc962f455d24ecbfe7aac205"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "reserved-kind"
+    }
+  },
+  {
+    "name": "a leaf whose index is not its position",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 5,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "6571e45885db8d1387c546a022ee90bfcf892a9bc7b9a1f322593e6b2451a290",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "a89945579f13dfb9aa4a8a3be4d7ab528e48fd42412590793bdad50ac5a68abf938ab99ce35040bd0e0fadd72bb9c63362af034f0be3bcf06942c97f0c1dd608"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "bd87dbfb117dbac560f27c193ffce624fa02d5f6f756cb71b89a8f69e45c810b87eacb8979f0ecc34ed0a3ee1f82f29329034760182bc168ad5a37131b44a601"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "d8ca36c49e388bd4cd8687dcc44ace6961870beda147b0db48f828ca81da183974fecaa775b105265889f9f939ac0110b6c87dfffccca3c3898eb4ff58d27509"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-index"
+    }
+  },
+  {
+    "name": "a leaf with zero blocks",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 0,
+            "amount": "0"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "5a698f5dd7698e0477027e3dbf64e1b5ddd6ea340ae112bab7306d9f512c74ed",
+        "total": "39832500000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "9f842c6bc1d2bd076b07d511944ec3c31fb420b4f77e198234dcb11b5930b2baa11b7f0cf409abfb6a8a699cbd74e9006609c547bb4b787e1c5d61af23873905"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "4bad6a2f36114d41bc31de442ab85bc2deec8742828957fce5c077b36ebeec2f566653c0694330241601c7ecd5dae259997ee7cf76deae2d1632c8279a27170f"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "4dfe2b12868fcbfb32401b00c08cdbea6379ea883279ef7421379779df35518c6f9087f271e5a9d33714b9d52a70af256e4930b88d726404da5a4f7ca88b9f01"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "zero-blocks"
+    }
+  },
+  {
+    "name": "a leaf paid one unit too much",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000001"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "a15dbe3c31e02d012c3f41f08f8dde5cbd7f11d714560ad8e12cca71b869d7a4",
+        "total": "45925000001",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "1965d5cf8aaaf005858765643d0b1e86a0f462501b1756488c3c55ecc44ebdff849718bcce6e208b3846aa8675fef8a4cd257461317a929efe7ffcfaa150f30b"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6aac2350bfffbe09d6cbd658b26873ed3717740cfe26a6c47b2f794ef0f67a67da8f14492f953b3bbd6963517dd22e78e567b31d7765ca0cd9be81e14e2ec505"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "9a3d15ee1b5faa10e09f7ee05606374cb0dfd7d4c0f5f13c0c5a7019f6b86355611cecd8f8e8744d5ae04d3c9c0ab300dd1939f77b55dedf8fc27bd4beb13b0d"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "amount-mismatch"
+    }
+  },
+  {
+    "name": "amounts not scaled to the cap",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "10000000007"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "93857ee3f81df3ad8f8b4d9df3e4850e5be12c18dbb461930bd46b31da483d4ca34de0f432c4b775809b1b89b79748fd90cbc5a6dce9ba96d28e6be9d2060601"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "amount-mismatch"
+    }
+  },
+  {
+    "name": "a total above the sum of the leaves",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000001",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "5fbb91de21847af8bf5250ace3ab8a38f87bc996c07b1f8b9d20b61d0ddf32f02a261f2a5cfa9a3c16f597030036a36b66e9b1afde0150bc03bf005bddcf7f08"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "bbe8ab8816bee924369aafb6b9d5cc1e091bd88c2ee40f2b89b2755cec0bbc43dbe4bb7737d3892be4e2af3711d42dd060a63a6636efafce1c93c5ecf2989602"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "d630daa6829bb29cbee31bdd4d45eea5c64de0d8a0a6425003dbba82d413c39deef865acc0e268e377d67e0f6edcf0845e350846f114401dfe6719b5761a8506"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "total-mismatch"
+    }
+  },
+  {
+    "name": "a root that is not the root of the leaves",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "7aab27c19d36b21ef33ef84d2151049b4d462eea2980938c61a0a208384a0ee7",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "d5daf89d44accea6243463bafd811ef3cdf53e90775dc73af4b73cbf20e66c3aa88dae7676147ab68f5550e53c356fb4811fc3115c2276962de74c6838aec300"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "21082331b17485344b348758f420624f228c38bf4404d522a6b65d6bd5d3882ecb580ade2397962843262c0f5eeafbc34cda2a1d3c74d2a8e207751ded64f80c"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "60d183d406ff51d409378e13abed3333280af4cb41a8e1897a0002fb857c24b714d74fefa2d260f7775e110f33bd473c5f6d49e49b4841b39757f92d1234a60b"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "root-mismatch"
+    }
+  },
+  {
+    "name": "a leaf count that is not the number of leaves",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 6,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "fed75ffcbbdafda3e5da59aac938d9d2d69cc54eb72f14ca339832aa555a189b3ae86ea63c006a2c945ac4f56b46fe84586fa2a70679f8f861b9202a848ce503"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "97b2e1f5e9d88a5e955b6be12032067d22ca76b182b5d2033f804c9425ae4c7954743eab49c7a73ff263eca8843c54e1e6f050839674b71a65e04ee6272a620a"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "be79cc04d64afb5ad01f5e2feffa015656dac2586919f597b8b3e3dd631fcfb81455a35cea60ce9dc9c66d142266e696500e978e813a54473003222a7edc3707"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "leaf-count"
+    }
+  },
+  {
+    "name": "threshold 0",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 0,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": []
+      }
+    },
+    "expected": {
+      "refused": "bad-threshold"
+    }
+  },
+  {
+    "name": "a signer set that lists one key twice",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668"
+        ],
+        "threshold": 2,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "duplicate-signer"
+    }
+  },
+  {
+    "name": "one signer counted twice",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "duplicate-signature"
+    }
+  },
+  {
+    "name": "two signatures where three are needed",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "insufficient-signatures"
+    }
+  },
+  {
+    "name": "a signature from a key outside the set",
+    "input": {
+      "type": "statement",
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+          },
+          {
+            "vkey": "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b",
+            "signature": "c7c9dcd11b5d0f3b010cc7b6da4f9a4a8b2412b52fd4cfdad4f8c442519e7154ccee5d6d633554d9cc68aeaafc911d5e2897f6f06ae9d7aae6804ca74a271904"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "unknown-signer"
+    }
+  },
+  {
+    "name": "truncated proof",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "proof-length"
+    }
+  },
+  {
+    "name": "a proof with one sibling too many",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa",
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "proof-length"
+    }
+  },
+  {
+    "name": "swapped leaves: leaf 1 claimed at index 0",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+        "blocks": 2437,
+        "amount": "6092500000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "proof-mismatch"
+    }
+  },
+  {
+    "name": "a leaf claimed with a larger amount",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000001",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "proof-mismatch"
+    }
+  },
+  {
+    "name": "a leaf claimed for another pool",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "proof-mismatch"
+    }
+  },
+  {
+    "name": "a proof from another period's tree",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a734542672b00ba74cc588d5c1495422eb79d8fe08f2e9eaab8d460ab4f25c9f"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "proof-mismatch"
+    }
+  },
+  {
+    "name": "a claim of a reserved-kind leaf",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 2,
+        "index": 2,
+        "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+        "blocks": 3674,
+        "amount": "9185000000",
+        "proof": [
+          "5a1f0be93dfb4a0b72cfca9915677ed521175483b2e27943f329fb739ddd4f9c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "reserved-kind"
+    }
+  },
+  {
+    "name": "a padding position past the last leaf",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 5,
+        "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+        "blocks": 6148,
+        "amount": "15370000000",
+        "proof": [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "index-range"
+    }
+  },
+  {
+    "name": "a second claim of the same leaf",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "36740000000",
+        "claimed": "04"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 2,
+        "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+        "blocks": 3674,
+        "amount": "9185000000",
+        "proof": [
+          "5a1f0be93dfb4a0b72cfca9915677ed521175483b2e27943f329fb739ddd4f9c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "already-claimed"
+    }
+  },
+  {
+    "name": "a pot that holds less than the leaf",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "2999999999",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1200,
+        "amount": "3000000000",
+        "proof": [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "over-remaining"
+    }
+  },
+  {
+    "name": "a leaf worth nothing",
+    "input": {
+      "type": "claim",
+      "pot": {
+        "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
+        "leaf_count": 2,
+        "remaining": "0",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 0,
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "blocks": 1,
+        "amount": "0",
+        "proof": [
+          "c08ff6a88490bbc10fae4874bd27ed5252d89ed0df25d54a4dc56c7f34cb0f5c"
+        ]
+      }
+    },
+    "expected": {
+      "refused": "zero-amount"
+    }
+  }
+]

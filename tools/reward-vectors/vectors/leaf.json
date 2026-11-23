@@ -1,0 +1,70 @@
+[
+  {
+    "name": "an SPO leaf",
+    "input": {
+      "kind": 1,
+      "index": 2,
+      "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9185000000"
+    },
+    "expected": {
+      "encoding": "01000000024f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d00000e5a000000022377fa40",
+      "hash": "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c"
+    }
+  },
+  {
+    "name": "smallest values",
+    "input": {
+      "kind": 1,
+      "index": 0,
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "blocks": 1,
+      "amount": "1"
+    },
+    "expected": {
+      "encoding": "0100000000069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce000000010000000000000001",
+      "hash": "b9cf6b1000dc22e9ada88b49da9ff3fb8500f500611ecef5c84043360c21139c"
+    }
+  },
+  {
+    "name": "largest values",
+    "input": {
+      "kind": 1,
+      "index": 1023,
+      "pool_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "blocks": 72000,
+      "amount": "9223372036854775807"
+    },
+    "expected": {
+      "encoding": "01000003ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000119407fffffffffffffff",
+      "hash": "e2c161d4f44ceb5e37d263b4634111190929fbd4ac141c88adab2d40659cf510"
+    }
+  },
+  {
+    "name": "the reserved attestor kind has no encoding",
+    "input": {
+      "kind": 2,
+      "index": 2,
+      "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9185000000"
+    },
+    "expected": {
+      "refused": "reserved-kind"
+    }
+  },
+  {
+    "name": "kind 0 is not a kind",
+    "input": {
+      "kind": 0,
+      "index": 2,
+      "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9185000000"
+    },
+    "expected": {
+      "refused": "unknown-kind"
+    }
+  }
+]

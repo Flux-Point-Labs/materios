@@ -1,0 +1,325 @@
+[
+  {
+    "name": "0 leaves",
+    "input": {
+      "leaves": []
+    },
+    "expected": {
+      "depth": 0,
+      "leaf_hashes": [],
+      "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+      "proofs": []
+    }
+  },
+  {
+    "name": "1 leaves",
+    "input": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        }
+      ]
+    },
+    "expected": {
+      "depth": 0,
+      "leaf_hashes": [
+        "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f"
+      ],
+      "root": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+      "proofs": [
+        []
+      ]
+    }
+  },
+  {
+    "name": "2 leaves",
+    "input": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        }
+      ]
+    },
+    "expected": {
+      "depth": 1,
+      "leaf_hashes": [
+        "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+        "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7"
+      ],
+      "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+      "proofs": [
+        [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7"
+        ],
+        [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "3 leaves",
+    "input": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        }
+      ]
+    },
+    "expected": {
+      "depth": 2,
+      "leaf_hashes": [
+        "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+        "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+        "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c"
+      ],
+      "root": "7aab27c19d36b21ef33ef84d2151049b4d462eea2980938c61a0a208384a0ee7",
+      "proofs": [
+        [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "6d94f8be2da8587f5cb0bf25443dc7c90f31714eeabf91b0ec141a20eeea3df1"
+        ],
+        [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+          "6d94f8be2da8587f5cb0bf25443dc7c90f31714eeabf91b0ec141a20eeea3df1"
+        ],
+        [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "5 leaves",
+    "input": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        },
+        {
+          "kind": 1,
+          "index": 3,
+          "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+          "blocks": 4911,
+          "amount": "12277500000"
+        },
+        {
+          "kind": 1,
+          "index": 4,
+          "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+          "blocks": 6148,
+          "amount": "15370000000"
+        }
+      ]
+    },
+    "expected": {
+      "depth": 3,
+      "leaf_hashes": [
+        "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+        "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+        "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c",
+        "5a1f0be93dfb4a0b72cfca9915677ed521175483b2e27943f329fb739ddd4f9c",
+        "037696d3a4ae07ddb13007e625cc359194d45c62c55963b51839aa98040587ce"
+      ],
+      "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+      "proofs": [
+        [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ],
+        [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ],
+        [
+          "5a1f0be93dfb4a0b72cfca9915677ed521175483b2e27943f329fb739ddd4f9c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ],
+        [
+          "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a1dac510ac840505cb3cf5225790449170d28a071fbc0c851417d6fd019fd8fa"
+        ],
+        [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "8 leaves",
+    "input": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        },
+        {
+          "kind": 1,
+          "index": 3,
+          "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+          "blocks": 4911,
+          "amount": "12277500000"
+        },
+        {
+          "kind": 1,
+          "index": 4,
+          "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+          "blocks": 6148,
+          "amount": "15370000000"
+        },
+        {
+          "kind": 1,
+          "index": 5,
+          "pool_id": "b3d4180516b70a8d0683f3f882151fe824614257f1029962e9de122c",
+          "blocks": 7385,
+          "amount": "18462500000"
+        },
+        {
+          "kind": 1,
+          "index": 6,
+          "pool_id": "b856a4ab5ae860ce6ee88d34b20d034c32f7046beb2ea253dd549e71",
+          "blocks": 8622,
+          "amount": "21555000000"
+        },
+        {
+          "kind": 1,
+          "index": 7,
+          "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+          "blocks": 9859,
+          "amount": "24647500000"
+        }
+      ]
+    },
+    "expected": {
+      "depth": 3,
+      "leaf_hashes": [
+        "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+        "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+        "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c",
+        "5a1f0be93dfb4a0b72cfca9915677ed521175483b2e27943f329fb739ddd4f9c",
+        "037696d3a4ae07ddb13007e625cc359194d45c62c55963b51839aa98040587ce",
+        "51934f521f738f8ee850a1258e3ee1d5f63a6796ee68937136ab32890447ccb9",
+        "2ee7296a757037a926116abb39ed9b7944ba18a266a31cb6a5d1d490abb4401b",
+        "b446e3c87d48dd0c9f767f037ad03d86dfef72131955cd48fa12648b9a3c4d47"
+      ],
+      "root": "1e37e9d728ae2532a7e37fc97988fdc180f72224b8933b92d05190908926d066",
+      "proofs": [
+        [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a734542672b00ba74cc588d5c1495422eb79d8fe08f2e9eaab8d460ab4f25c9f"
+        ],
+        [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+          "688344e7146d130bc92bcc19b9258af738f0697db08a2e65bc7242ba777e840f",
+          "a734542672b00ba74cc588d5c1495422eb79d8fe08f2e9eaab8d460ab4f25c9f"
+        ],
+        [
+          "5a1f0be93dfb4a0b72cfca9915677ed521175483b2e27943f329fb739ddd4f9c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a734542672b00ba74cc588d5c1495422eb79d8fe08f2e9eaab8d460ab4f25c9f"
+        ],
+        [
+          "9bcc36770f91fbf3cef152140484b5b68deb33b67c7b3315bcc453afbcc5fe3c",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "a734542672b00ba74cc588d5c1495422eb79d8fe08f2e9eaab8d460ab4f25c9f"
+        ],
+        [
+          "51934f521f738f8ee850a1258e3ee1d5f63a6796ee68937136ab32890447ccb9",
+          "b2f10425ed5d80d8837ff1871319a7ba737be8bea156dbb43d85eee117b22708",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ],
+        [
+          "037696d3a4ae07ddb13007e625cc359194d45c62c55963b51839aa98040587ce",
+          "b2f10425ed5d80d8837ff1871319a7ba737be8bea156dbb43d85eee117b22708",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ],
+        [
+          "b446e3c87d48dd0c9f767f037ad03d86dfef72131955cd48fa12648b9a3c4d47",
+          "a0dae0587284c79d72740043b9afc235c8684af61de2423cd3daa9746640a321",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ],
+        [
+          "2ee7296a757037a926116abb39ed9b7944ba18a266a31cb6a5d1d490abb4401b",
+          "a0dae0587284c79d72740043b9afc235c8684af61de2423cd3daa9746640a321",
+          "7869954e9bcbdebaba2ace7381ec29f6bde5a420bde504911b4771da6125b201"
+        ]
+      ]
+    }
+  }
+]

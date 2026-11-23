@@ -1,0 +1,415 @@
+[
+  {
+    "name": "rate times blocks, under the cap",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437
+        },
+        {
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        }
+      ],
+      "raw_total": "18277500000",
+      "total": "18277500000",
+      "residue": "0"
+    }
+  },
+  {
+    "name": "pools given out of order are sorted by pool id",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674
+        },
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        }
+      ],
+      "raw_total": "18277500000",
+      "total": "18277500000",
+      "residue": "0"
+    }
+  },
+  {
+    "name": "a total equal to the cap is not scaled",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "18277500000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437
+        },
+        {
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        }
+      ],
+      "raw_total": "18277500000",
+      "total": "18277500000",
+      "residue": "0"
+    }
+  },
+  {
+    "name": "one unit over the cap scales every leaf down, rounding down",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "18277499999",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437
+        },
+        {
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "2999999999"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092499999"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9184999999"
+        }
+      ],
+      "raw_total": "18277500000",
+      "total": "18277499997",
+      "residue": "2"
+    }
+  },
+  {
+    "name": "cap reached: the residue stays in the treasury",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "10000000007",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437
+        },
+        {
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674
+        },
+        {
+          "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+          "blocks": 4911
+        },
+        {
+          "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+          "blocks": 6148
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "653238977"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "1326619489"
+        },
+        {
+          "kind": 1,
+          "index": 2,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "2000000001"
+        },
+        {
+          "kind": 1,
+          "index": 3,
+          "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+          "blocks": 4911,
+          "amount": "2673380513"
+        },
+        {
+          "kind": 1,
+          "index": 4,
+          "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+          "blocks": 6148,
+          "amount": "3346761025"
+        }
+      ],
+      "raw_total": "45925000000",
+      "total": "10000000005",
+      "residue": "2"
+    }
+  },
+  {
+    "name": "a pool with zero blocks is omitted",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 0
+        },
+        {
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+          "blocks": 3674,
+          "amount": "9185000000"
+        }
+      ],
+      "raw_total": "12185000000",
+      "total": "12185000000",
+      "residue": "0"
+    }
+  },
+  {
+    "name": "no pool authored a block",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 0
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [],
+      "raw_total": "0",
+      "total": "0",
+      "residue": "0"
+    }
+  },
+  {
+    "name": "a leaf scaled down to zero is kept",
+    "input": {
+      "rate": "1",
+      "period_cap": "1",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 71999
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1,
+          "amount": "0"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 71999,
+          "amount": "0"
+        }
+      ],
+      "raw_total": "72000",
+      "total": "0",
+      "residue": "1"
+    }
+  },
+  {
+    "name": "one pool authors a whole period",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 72000
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 72000,
+          "amount": "180000000000"
+        }
+      ],
+      "raw_total": "180000000000",
+      "total": "180000000000",
+      "residue": "0"
+    }
+  },
+  {
+    "name": "a pool listed twice",
+    "input": {
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        },
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200
+        }
+      ]
+    },
+    "expected": {
+      "refused": "duplicate-pool"
+    }
+  }
+]

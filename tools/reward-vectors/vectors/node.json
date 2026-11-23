@@ -1,0 +1,39 @@
+[
+  {
+    "name": "two leaf hashes",
+    "input": {
+      "left": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+      "right": "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7"
+    },
+    "expected": {
+      "hash": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985"
+    }
+  },
+  {
+    "name": "the same two, swapped",
+    "input": {
+      "left": "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+      "right": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f"
+    },
+    "expected": {
+      "hash": "f97911b531b8b0b00eb8e44d80acf55dd288dff4d299f9e0759cee6838203d2f"
+    }
+  },
+  {
+    "name": "a leaf beside the empty hash",
+    "input": {
+      "left": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+      "right": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa"
+    },
+    "expected": {
+      "hash": "e3fff11ebfb81c16bda4f530b83905039bea366926c8dfd6d5b4b0d9eb236713"
+    }
+  },
+  {
+    "name": "the empty hash",
+    "input": {},
+    "expected": {
+      "hash": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa"
+    }
+  }
+]

@@ -1,0 +1,221 @@
+[
+  {
+    "name": "bounds of period 0",
+    "input": {
+      "op": "bounds",
+      "period": 0
+    },
+    "expected": {
+      "first_block": 1,
+      "last_block": 72000,
+      "first_era": 0,
+      "last_era": 4,
+      "earliest_finalized_head": 86400
+    }
+  },
+  {
+    "name": "bounds of period 1",
+    "input": {
+      "op": "bounds",
+      "period": 1
+    },
+    "expected": {
+      "first_block": 72001,
+      "last_block": 144000,
+      "first_era": 5,
+      "last_era": 9,
+      "earliest_finalized_head": 158400
+    }
+  },
+  {
+    "name": "bounds of period 7",
+    "input": {
+      "op": "bounds",
+      "period": 7
+    },
+    "expected": {
+      "first_block": 504001,
+      "last_block": 576000,
+      "first_era": 35,
+      "last_era": 39,
+      "earliest_finalized_head": 590400
+    }
+  },
+  {
+    "name": "bounds of period 59651",
+    "input": {
+      "op": "bounds",
+      "period": 59651
+    },
+    "expected": {
+      "first_block": 4294872001,
+      "last_block": 4294944000,
+      "first_era": 298255,
+      "last_era": 298259,
+      "earliest_finalized_head": 4294958400
+    }
+  },
+  {
+    "name": "period 59652 ends past the last u32 block",
+    "input": {
+      "op": "bounds",
+      "period": 59652
+    },
+    "expected": {
+      "refused": "period-range"
+    }
+  },
+  {
+    "name": "the genesis block is in no period",
+    "input": {
+      "op": "locate",
+      "block": 0
+    },
+    "expected": {
+      "refused": "no-period"
+    }
+  },
+  {
+    "name": "block 1",
+    "input": {
+      "op": "locate",
+      "block": 1
+    },
+    "expected": {
+      "era": 0,
+      "period": 0
+    }
+  },
+  {
+    "name": "block 14400",
+    "input": {
+      "op": "locate",
+      "block": 14400
+    },
+    "expected": {
+      "era": 0,
+      "period": 0
+    }
+  },
+  {
+    "name": "block 14401",
+    "input": {
+      "op": "locate",
+      "block": 14401
+    },
+    "expected": {
+      "era": 1,
+      "period": 0
+    }
+  },
+  {
+    "name": "block 72000",
+    "input": {
+      "op": "locate",
+      "block": 72000
+    },
+    "expected": {
+      "era": 4,
+      "period": 0
+    }
+  },
+  {
+    "name": "block 72001",
+    "input": {
+      "op": "locate",
+      "block": 72001
+    },
+    "expected": {
+      "era": 5,
+      "period": 1
+    }
+  },
+  {
+    "name": "block 576000",
+    "input": {
+      "op": "locate",
+      "block": 576000
+    },
+    "expected": {
+      "era": 39,
+      "period": 7
+    }
+  },
+  {
+    "name": "block 576001",
+    "input": {
+      "op": "locate",
+      "block": 576001
+    },
+    "expected": {
+      "era": 40,
+      "period": 8
+    }
+  },
+  {
+    "name": "block 4294967295",
+    "input": {
+      "op": "locate",
+      "block": 4294967295
+    },
+    "expected": {
+      "era": 298261,
+      "period": 59652
+    }
+  },
+  {
+    "name": "period 0 with finalized head 86399",
+    "input": {
+      "op": "buildable",
+      "period": 0,
+      "finalized_head": 86399
+    },
+    "expected": {
+      "buildable": false
+    }
+  },
+  {
+    "name": "period 0 with finalized head 86400",
+    "input": {
+      "op": "buildable",
+      "period": 0,
+      "finalized_head": 86400
+    },
+    "expected": {
+      "buildable": true
+    }
+  },
+  {
+    "name": "period 7 with finalized head 590399",
+    "input": {
+      "op": "buildable",
+      "period": 7,
+      "finalized_head": 590399
+    },
+    "expected": {
+      "buildable": false
+    }
+  },
+  {
+    "name": "period 7 with finalized head 590400",
+    "input": {
+      "op": "buildable",
+      "period": 7,
+      "finalized_head": 590400
+    },
+    "expected": {
+      "buildable": true
+    }
+  },
+  {
+    "name": "period 7 with finalized head 576000",
+    "input": {
+      "op": "buildable",
+      "period": 7,
+      "finalized_head": 576000
+    },
+    "expected": {
+      "buildable": false
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "@materios/reward-vectors",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.2" },
+  "scripts": {
+    "generate": "node generate.ts",
+    "check": "node check.ts",
+    "test": "node --test blake2b.test.ts check.test.ts"
+  }
+}
