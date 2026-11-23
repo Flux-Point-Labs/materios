@@ -1,0 +1,438 @@
+[
+  {
+    "name": "registry: the same value",
+    "input": {
+      "rule": "registry",
+      "before": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      },
+      "after": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "registry: lovelace added",
+    "input": {
+      "rule": "registry",
+      "before": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      },
+      "after": {
+        "lovelace": "60000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "registry: one lovelace removed",
+    "input": {
+      "rule": "registry",
+      "before": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      },
+      "after": {
+        "lovelace": "49999999",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      }
+    },
+    "expected": {
+      "refused": "lovelace-removed"
+    }
+  },
+  {
+    "name": "registry: the NFT left out",
+    "input": {
+      "rule": "registry",
+      "before": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      },
+      "after": {
+        "lovelace": "50000000",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "refused": "asset-changed"
+    }
+  },
+  {
+    "name": "registry: another asset added",
+    "input": {
+      "rule": "registry",
+      "before": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      },
+      "after": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1",
+          "b26c1af706b03b76a15331385e4fc0cf9c3ba1b6d949b5d4d084e566.6f74686572": "1"
+        }
+      }
+    },
+    "expected": {
+      "refused": "asset-changed"
+    }
+  },
+  {
+    "name": "registry: a second NFT unit",
+    "input": {
+      "rule": "registry",
+      "before": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "1"
+        }
+      },
+      "after": {
+        "lovelace": "50000000",
+        "assets": {
+          "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb.7265776172642d7265676973747279": "2"
+        }
+      }
+    },
+    "expected": {
+      "refused": "asset-changed"
+    }
+  },
+  {
+    "name": "pot: cMATRA less the amount, the same lovelace",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "600"
+        }
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "pot: lovelace added in a claim",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "7000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "600"
+        }
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "pot: the last claim leaves lovelace only",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "1000",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "5000000",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "pot: one lovelace removed",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "4999999",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "600"
+        }
+      }
+    },
+    "expected": {
+      "refused": "lovelace-removed"
+    }
+  },
+  {
+    "name": "pot: one cMATRA unit too few kept",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "599"
+        }
+      }
+    },
+    "expected": {
+      "refused": "cmatra-mismatch"
+    }
+  },
+  {
+    "name": "pot: one cMATRA unit too many kept",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "601"
+        }
+      }
+    },
+    "expected": {
+      "refused": "cmatra-mismatch"
+    }
+  },
+  {
+    "name": "pot: another asset in the continuing output",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000"
+        }
+      },
+      "after": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "600",
+          "b26c1af706b03b76a15331385e4fc0cf9c3ba1b6d949b5d4d084e566.6f74686572": "1"
+        }
+      }
+    },
+    "expected": {
+      "refused": "other-asset"
+    }
+  },
+  {
+    "name": "pot: another asset carried over from the input",
+    "input": {
+      "rule": "pot",
+      "cmatra": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241",
+      "amount": "400",
+      "before": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "1000",
+          "b26c1af706b03b76a15331385e4fc0cf9c3ba1b6d949b5d4d084e566.6f74686572": "7"
+        }
+      },
+      "after": {
+        "lovelace": "5000000",
+        "assets": {
+          "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567.634d41545241": "600",
+          "b26c1af706b03b76a15331385e4fc0cf9c3ba1b6d949b5d4d084e566.6f74686572": "7"
+        }
+      }
+    },
+    "expected": {
+      "refused": "other-asset"
+    }
+  },
+  {
+    "name": "treasury: a pot at the ledger minimum takes its lovelace from the treasury",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "3000000",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "897000000",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "treasury: the poster pays for the pot",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "3000000",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "900000000",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "treasury: a pot above MAX_POT_LOVELACE takes MAX_POT_LOVELACE and no more",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "9000000",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "895000000",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "treasury: one lovelace more than MAX_POT_LOVELACE leaves",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "9000000",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "894999999",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "refused": "treasury-lovelace"
+    }
+  },
+  {
+    "name": "treasury: one lovelace more than the pot holds leaves",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "3000000",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "896999999",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "refused": "treasury-lovelace"
+    }
+  },
+  {
+    "name": "treasury: an empty period takes nothing",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "0",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "900000000",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "treasury: an empty period takes one lovelace",
+    "input": {
+      "rule": "treasury",
+      "pot_lovelace": "0",
+      "before": {
+        "lovelace": "900000000",
+        "assets": {}
+      },
+      "after": {
+        "lovelace": "899999999",
+        "assets": {}
+      }
+    },
+    "expected": {
+      "refused": "treasury-lovelace"
+    }
+  }
+]

@@ -155,5 +155,30 @@
       "remaining_after": "12185000000",
       "claimed_after": "02"
     }
+  },
+  {
+    "name": "the paid leaf beside one that rounds to zero",
+    "input": {
+      "pot": {
+        "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
+        "leaf_count": 2,
+        "remaining": "1",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 1,
+        "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+        "blocks": 71999,
+        "amount": "1",
+        "proof": [
+          "6419a874f573da7ebaf308d949d41eff69b6d8f6ba91f483641d220e62405d8c"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "0",
+      "claimed_after": "02"
+    }
   }
 ]

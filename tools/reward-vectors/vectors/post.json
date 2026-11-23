@@ -1,0 +1,711 @@
+[
+  {
+    "name": "five leaves: a pot of the total, the period advances",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "next_period": 8,
+      "last_digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+      "pot": {
+        "period": 7,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "leaf_count": 5,
+        "remaining": "45925000000",
+        "claimed": "00"
+      }
+    }
+  },
+  {
+    "name": "an empty period: no pot, the period advances",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 8,
+        "last_digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+        "total": "0",
+        "leaf_count": 0,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "39feabcbb990882518275b5c2d84b93bbf30cfba8d2e854556760ff3c701c1e0a8b17bd106ef046f67b75786d9b281a68096fff3a2af1038781632b96bb93705"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "429f946a16065c41887307b209acd722898552db7e6f46e1d6258495dae18de3899ad9316ab4685efb9448efbaf650f8bdf521dcb340b8e95c26478c40962408"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "2d3d02c5bf9242bda3065c832a2e08740c1920e5c40a896006711e3ee8b53465137270858342d1b5f225c06489dc73d96a96b45d9aacd674c4abf4c28dd26e0c"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "next_period": 9,
+      "last_digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df",
+      "pot": null
+    }
+  },
+  {
+    "name": "every amount rounds to zero: no pot, the period advances",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "1",
+        "period_cap": "1"
+      },
+      "redeemer": {
+        "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
+        "total": "0",
+        "leaf_count": 2,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "6a9504d286c041516ed0fb8683c65bdd23d4525515da609ea6d3843e3c4491d87768106736d652e7ae865ddf409cc71feb7cbee1cd31909057afec2278475806"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "5089bb83db177a4162ca0ebc77e57ed6ac142947df66643d2f0f17a3627e4e4ed702142326463ae4d5af9a21f59d2187bb14c00b26fd5e176174d51a0b8c3607"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "6a879cf475b3a61d810f7b5c0842337d4d132467ff02a522c7f5019a29210c25abc2cd350c0819754f656afee8549f405098ead4e66a56f973e3e0f67b7de208"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "next_period": 8,
+      "last_digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27",
+      "pot": null
+    }
+  },
+  {
+    "name": "one leaf rounds to zero: a pot for the rest",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "1",
+        "period_cap": "2"
+      },
+      "redeemer": {
+        "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
+        "total": "1",
+        "leaf_count": 2,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "d0a576b9c8aabe5973d4cf347104eefcc6b3583e1572cf0f67a69c9417dae6d04f2ae56c0ba9e1572d04aa5c9dad12862609111590bf895d1eeacd11e4000c0c"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "5c040edd6311f714f29be200ba8705120a60431b5960cfaa22e83dc2c80b5480dea9497566754e52244dd5eb354ba6fe891f109ca67a6265ac67888be6e8030f"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "d9dd68a9150083570773ad20bfe26a93408261fa27e64b60f3c703e68e2a14c59ec8cfbf89d3713f745ad52e31ee19e9405f6df11bf4ae72ffec01c98694f10a"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "next_period": 8,
+      "last_digest": "19d3712caa2047b83ea8dd244a689ebc7821d3b1f18871c4462fcf5134d82c68",
+      "pot": {
+        "period": 7,
+        "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
+        "leaf_count": 2,
+        "remaining": "1",
+        "claimed": "00"
+      }
+    }
+  },
+  {
+    "name": "a total equal to the cap",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "18277500000"
+      },
+      "redeemer": {
+        "root": "7aab27c19d36b21ef33ef84d2151049b4d462eea2980938c61a0a208384a0ee7",
+        "total": "18277500000",
+        "leaf_count": 3,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "6466fc1a30da9325ad332fa61388307e7295bcf382ce20652665b33ac259e2dd02fb35aec6456544f21eec65c3a21182d23c908b8642b673ba9542e0247d0001"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "27322e02f9e9a635ca2cc0cdd4e0eccae1980a52ff5f1fc4d20889a4a38b912d8636bb125a70f6c0ef600a01244f2f0bf4cb7aa5486a5fe7a60235fba43e5a0c"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "6a0a62e259b69c43b38bbae48555533abfb148705242567f2907e3bda2648c45e85dfacf57934c3a3569e2d3aa2f29b0d8c4e72301751c11fa292830c548be08"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "next_period": 8,
+      "last_digest": "0e24008c35175557c94ef85097201b433e4db59b4f0b44d428b0c9a707985bfa",
+      "pot": {
+        "period": 7,
+        "root": "7aab27c19d36b21ef33ef84d2151049b4d462eea2980938c61a0a208384a0ee7",
+        "leaf_count": 3,
+        "remaining": "18277500000",
+        "claimed": "00"
+      }
+    }
+  },
+  {
+    "name": "period_eras 1: period 38",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 1,
+        "hold_blocks": 14400,
+        "next_period": 38,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
+        "total": "36000000000",
+        "leaf_count": 2,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "9247a2ef072accdb7366f60a8ec7bb9f303e8ea34dd1afc027d8e03af99513d16e579e3ce005ebed62da0a4f00005dba492ae4fdd4b5fa979e64ec1f55631d03"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "a7af5f6212aabc16d7367dddf1b6a0809dc018e9bd0932658a5957760e8c385bf04f6592046e3b00872534e02d5237495439b094fc584077039d14e561a09104"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "19b94541f2f9bcfa7294b5efb4a1aeed4f554adfcbee058437d77eafbf1acc375b7d47a72c365e638dc52afdbf874a50458a46306897b76dcd3b0be4258f0d0e"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "next_period": 39,
+      "last_digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe",
+      "pot": {
+        "period": 38,
+        "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
+        "leaf_count": 2,
+        "remaining": "36000000000",
+        "claimed": "00"
+      }
+    }
+  },
+  {
+    "name": "more leaves than MAX_LEAVES",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 1025,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "leaf-count"
+    }
+  },
+  {
+    "name": "a total above the cap",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "45924999999"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "total-over-cap"
+    }
+  },
+  {
+    "name": "no leaves but a total",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 8,
+        "last_digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+        "total": "1",
+        "leaf_count": 0,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "39feabcbb990882518275b5c2d84b93bbf30cfba8d2e854556760ff3c701c1e0a8b17bd106ef046f67b75786d9b281a68096fff3a2af1038781632b96bb93705"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "429f946a16065c41887307b209acd722898552db7e6f46e1d6258495dae18de3899ad9316ab4685efb9448efbaf650f8bdf521dcb340b8e95c26478c40962408"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "2d3d02c5bf9242bda3065c832a2e08740c1920e5c40a896006711e3ee8b53465137270858342d1b5f225c06489dc73d96a96b45d9aacd674c4abf4c28dd26e0c"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "empty-period-total"
+    }
+  },
+  {
+    "name": "no leaves but a root that is not the empty hash",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 8,
+        "last_digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "0",
+        "leaf_count": 0,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "39feabcbb990882518275b5c2d84b93bbf30cfba8d2e854556760ff3c701c1e0a8b17bd106ef046f67b75786d9b281a68096fff3a2af1038781632b96bb93705"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "429f946a16065c41887307b209acd722898552db7e6f46e1d6258495dae18de3899ad9316ab4685efb9448efbaf650f8bdf521dcb340b8e95c26478c40962408"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "2d3d02c5bf9242bda3065c832a2e08740c1920e5c40a896006711e3ee8b53465137270858342d1b5f225c06489dc73d96a96b45d9aacd674c4abf4c28dd26e0c"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "empty-period-root"
+    }
+  },
+  {
+    "name": "two signatures where three are needed",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "insufficient-signatures"
+    }
+  },
+  {
+    "name": "signatures made for the period after",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "431f92d547180e4d9b8be9b77e0ed05889268a70fab5e4c5584f0e5568979a3d17276620c3a8ef1a4af48893204c8992228dcf0d538a08126de167cb481e3209"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "b0ee4f2dd79510d6488b8d8758ec7d5bf4b88d9117ec9ba97fa13b9fe2396857217a4f9d665426441ae4f988906bbe45bfd1b948586a9f94b30a518115cadd05"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "9b2db499fdcf6a53109bb130dd84961a8ed1238f3e32f45e8fd61d47bdd88518063a6c9b67182099396a6d225fa7556bf1f758c4c4f72dc2bd35e02019bd4d04"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-signature"
+    }
+  },
+  {
+    "name": "signatures made under period_eras 1",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "5e06d584bba30474b36599a293afba5ce7a632d206cbbec2e843111803d172708af90f1ff3e4bcfb485ac77dc5722b976272899c8542336d80e597dab3810605"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "b6d04bc461b05321bf23a36a626e89e0c404ec14c82ee1ef7381028487f1ad94f7db2af586e847ffb9f2e36937caf136e797f9e2e4ad04362053197adb7ccf03"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "35599eafdd82b2b9a3e653a560835fdc0d968b33ce24c28ac82d190edb79a0f691677354d515d67a313eb3ec8dfe25bf8165448f6c68af4239d0048a9c0ef902"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-signature"
+    }
+  },
+  {
+    "name": "signatures made under another holding delay",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "b7dcad50b1e26308e3a11b39037c844c5facabf4643459e673ff8b9acf26046772a0c09895a46b7e1c3b9d5dc8333154bab75459bf5322b72b0cd6c3961c4806"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "dcbcf2dee67be8c43bbba78b34d48ff91c687d73c15e2dc59b0c2bb50b20c064ee5b089cc333982a670f912c9ecc5c1fa92a02695d4e4bc82842a8efa9b99c0f"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "a63675c859417855fbe5403dbef5acd1da487783f3d64f3d142b133fee4affad7ce8147ba9094513cd15a886594344ec595b72477553c1219b897217dcd2fc05"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "refused": "bad-signature"
+    }
+  },
+  {
+    "name": "a registry whose threshold is 0",
+    "input": {
+      "registry": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 0,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "redeemer": {
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaf_count": 5,
+        "signatures": []
+      }
+    },
+    "expected": {
+      "refused": "bad-threshold"
+    }
+  }
+]

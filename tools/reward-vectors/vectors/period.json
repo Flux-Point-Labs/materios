@@ -3,6 +3,8 @@
     "name": "bounds of period 0",
     "input": {
       "op": "bounds",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 0
     },
     "expected": {
@@ -10,13 +12,15 @@
       "last_block": 72000,
       "first_era": 0,
       "last_era": 4,
-      "earliest_finalized_head": 86400
+      "hold_block": 86400
     }
   },
   {
     "name": "bounds of period 1",
     "input": {
       "op": "bounds",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 1
     },
     "expected": {
@@ -24,13 +28,15 @@
       "last_block": 144000,
       "first_era": 5,
       "last_era": 9,
-      "earliest_finalized_head": 158400
+      "hold_block": 158400
     }
   },
   {
     "name": "bounds of period 7",
     "input": {
       "op": "bounds",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 7
     },
     "expected": {
@@ -38,13 +44,15 @@
       "last_block": 576000,
       "first_era": 35,
       "last_era": 39,
-      "earliest_finalized_head": 590400
+      "hold_block": 590400
     }
   },
   {
     "name": "bounds of period 59651",
     "input": {
       "op": "bounds",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 59651
     },
     "expected": {
@@ -52,13 +60,15 @@
       "last_block": 4294944000,
       "first_era": 298255,
       "last_era": 298259,
-      "earliest_finalized_head": 4294958400
+      "hold_block": 4294958400
     }
   },
   {
-    "name": "period 59652 ends past the last u32 block",
+    "name": "period 59652 has no hold block within u32",
     "input": {
       "op": "bounds",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 59652
     },
     "expected": {
@@ -69,6 +79,8 @@
     "name": "the genesis block is in no period",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 0
     },
     "expected": {
@@ -79,6 +91,8 @@
     "name": "block 1",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 1
     },
     "expected": {
@@ -90,6 +104,8 @@
     "name": "block 14400",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 14400
     },
     "expected": {
@@ -101,6 +117,8 @@
     "name": "block 14401",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 14401
     },
     "expected": {
@@ -112,6 +130,8 @@
     "name": "block 72000",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 72000
     },
     "expected": {
@@ -123,6 +143,8 @@
     "name": "block 72001",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 72001
     },
     "expected": {
@@ -134,6 +156,8 @@
     "name": "block 576000",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 576000
     },
     "expected": {
@@ -145,6 +169,8 @@
     "name": "block 576001",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 576001
     },
     "expected": {
@@ -156,6 +182,8 @@
     "name": "block 4294967295",
     "input": {
       "op": "locate",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "block": 4294967295
     },
     "expected": {
@@ -167,6 +195,8 @@
     "name": "period 0 with finalized head 86399",
     "input": {
       "op": "buildable",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 0,
       "finalized_head": 86399
     },
@@ -178,6 +208,8 @@
     "name": "period 0 with finalized head 86400",
     "input": {
       "op": "buildable",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 0,
       "finalized_head": 86400
     },
@@ -189,6 +221,8 @@
     "name": "period 7 with finalized head 590399",
     "input": {
       "op": "buildable",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 7,
       "finalized_head": 590399
     },
@@ -200,6 +234,8 @@
     "name": "period 7 with finalized head 590400",
     "input": {
       "op": "buildable",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 7,
       "finalized_head": 590400
     },
@@ -211,11 +247,283 @@
     "name": "period 7 with finalized head 576000",
     "input": {
       "op": "buildable",
+      "period_eras": 5,
+      "hold_blocks": 14400,
       "period": 7,
       "finalized_head": 576000
     },
     "expected": {
       "buildable": false
+    }
+  },
+  {
+    "name": "period_eras 1: bounds of period 0",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 0
+    },
+    "expected": {
+      "first_block": 1,
+      "last_block": 14400,
+      "first_era": 0,
+      "last_era": 0,
+      "hold_block": 28800
+    }
+  },
+  {
+    "name": "period_eras 1: bounds of period 38",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 38
+    },
+    "expected": {
+      "first_block": 547201,
+      "last_block": 561600,
+      "first_era": 38,
+      "last_era": 38,
+      "hold_block": 576000
+    }
+  },
+  {
+    "name": "period_eras 1: bounds of period 298259",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 298259
+    },
+    "expected": {
+      "first_block": 4294929601,
+      "last_block": 4294944000,
+      "first_era": 298259,
+      "last_era": 298259,
+      "hold_block": 4294958400
+    }
+  },
+  {
+    "name": "period_eras 1: period 298260 has no hold block within u32",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 298260
+    },
+    "expected": {
+      "refused": "period-range"
+    }
+  },
+  {
+    "name": "period_eras 1: block 1",
+    "input": {
+      "op": "locate",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "block": 1
+    },
+    "expected": {
+      "era": 0,
+      "period": 0
+    }
+  },
+  {
+    "name": "period_eras 1: block 14400",
+    "input": {
+      "op": "locate",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "block": 14400
+    },
+    "expected": {
+      "era": 0,
+      "period": 0
+    }
+  },
+  {
+    "name": "period_eras 1: block 14401",
+    "input": {
+      "op": "locate",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "block": 14401
+    },
+    "expected": {
+      "era": 1,
+      "period": 1
+    }
+  },
+  {
+    "name": "period_eras 1: block 72001",
+    "input": {
+      "op": "locate",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "block": 72001
+    },
+    "expected": {
+      "era": 5,
+      "period": 5
+    }
+  },
+  {
+    "name": "period_eras 1: block 4294967295",
+    "input": {
+      "op": "locate",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "block": 4294967295
+    },
+    "expected": {
+      "era": 298261,
+      "period": 298261
+    }
+  },
+  {
+    "name": "period_eras 1: period 38 with finalized head 575999",
+    "input": {
+      "op": "buildable",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 38,
+      "finalized_head": 575999
+    },
+    "expected": {
+      "buildable": false
+    }
+  },
+  {
+    "name": "period_eras 1: period 38 with finalized head 576000",
+    "input": {
+      "op": "buildable",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 38,
+      "finalized_head": 576000
+    },
+    "expected": {
+      "buildable": true
+    }
+  },
+  {
+    "name": "period_eras 1: period 38 with finalized head 561600",
+    "input": {
+      "op": "buildable",
+      "period_eras": 1,
+      "hold_blocks": 14400,
+      "period": 38,
+      "finalized_head": 561600
+    },
+    "expected": {
+      "buildable": false
+    }
+  },
+  {
+    "name": "period_eras 1 and no holding delay: bounds of period 0",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 0,
+      "period": 0
+    },
+    "expected": {
+      "first_block": 1,
+      "last_block": 14400,
+      "first_era": 0,
+      "last_era": 0,
+      "hold_block": 14400
+    }
+  },
+  {
+    "name": "period_eras 1 and no holding delay: bounds of period 298260",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 0,
+      "period": 298260
+    },
+    "expected": {
+      "first_block": 4294944001,
+      "last_block": 4294958400,
+      "first_era": 298260,
+      "last_era": 298260,
+      "hold_block": 4294958400
+    }
+  },
+  {
+    "name": "period_eras 1 and no holding delay: period 298261 has no hold block within u32",
+    "input": {
+      "op": "bounds",
+      "period_eras": 1,
+      "hold_blocks": 0,
+      "period": 298261
+    },
+    "expected": {
+      "refused": "period-range"
+    }
+  },
+  {
+    "name": "period_eras 1 and no holding delay: period 0 with finalized head 14399",
+    "input": {
+      "op": "buildable",
+      "period_eras": 1,
+      "hold_blocks": 0,
+      "period": 0,
+      "finalized_head": 14399
+    },
+    "expected": {
+      "buildable": false
+    }
+  },
+  {
+    "name": "period_eras 1 and no holding delay: period 0 with finalized head 14400",
+    "input": {
+      "op": "buildable",
+      "period_eras": 1,
+      "hold_blocks": 0,
+      "period": 0,
+      "finalized_head": 14400
+    },
+    "expected": {
+      "buildable": true
+    }
+  },
+  {
+    "name": "period_eras 0",
+    "input": {
+      "op": "bounds",
+      "period_eras": 0,
+      "hold_blocks": 14400,
+      "period": 0
+    },
+    "expected": {
+      "refused": "bad-parameters"
+    }
+  },
+  {
+    "name": "a period longer than the u32 block range",
+    "input": {
+      "op": "bounds",
+      "period_eras": 298262,
+      "hold_blocks": 0,
+      "period": 0
+    },
+    "expected": {
+      "refused": "bad-parameters"
+    }
+  },
+  {
+    "name": "a holding delay that does not fit u32",
+    "input": {
+      "op": "bounds",
+      "period_eras": 5,
+      "hold_blocks": 4294967296,
+      "period": 0
+    },
+    "expected": {
+      "refused": "bad-parameters"
     }
   }
 ]

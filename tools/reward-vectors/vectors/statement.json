@@ -6,6 +6,8 @@
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
         "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "next_period": 7,
         "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "signers": [
@@ -20,6 +22,8 @@
         "period_cap": "1000000000000"
       },
       "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "period": 7,
         "leaves": [
           {
@@ -64,32 +68,35 @@
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
-            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
           },
           {
             "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
-            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
           },
           {
             "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
-            "signature": "93857ee3f81df3ad8f8b4d9df3e4850e5be12c18dbb461930bd46b31da483d4ca34de0f432c4b775809b1b89b79748fd90cbc5a6dce9ba96d28e6be9d2060601"
+            "signature": "ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607"
           }
         ]
       }
     },
     "expected": {
-      "digest": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14",
+      "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
       "anchor": {
         "p": "materios-reward",
-        "v": 1,
+        "v": 2,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
         "period": 7,
         "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
         "leaves": 5,
-        "digest": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14"
-      }
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705"
+      },
+      "posts": "pot"
     }
   },
   {
@@ -99,6 +106,8 @@
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
         "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "next_period": 7,
         "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "signers": [
@@ -113,6 +122,8 @@
         "period_cap": "1000000000000"
       },
       "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "period": 7,
         "leaves": [
           {
@@ -157,40 +168,43 @@
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
-            "signature": "99e475b37617b8f044a4aed6bb5b6392d1c1dea5a25552b5fe0c39b4778c2a6e2ed2a3292121e8d78a4184257f9135775c13656f50da116aae120f80b91c6200"
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
           },
           {
             "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
-            "signature": "6ded24ef3046f8cd7e3b269b9c0ce8a1c1e4c0d0282c0ed64fdbe13019b9399078059219475a6c16a9517cc36e80821360523ca138aea269ccf0f131bfbf9309"
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
           },
           {
             "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
-            "signature": "93857ee3f81df3ad8f8b4d9df3e4850e5be12c18dbb461930bd46b31da483d4ca34de0f432c4b775809b1b89b79748fd90cbc5a6dce9ba96d28e6be9d2060601"
+            "signature": "ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607"
           },
           {
             "vkey": "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
-            "signature": "94f285573832b6714be4b05a210aeff36f2e22e11ebb1b8ab9734c5032cffbbc6720445d65d26144cc5c513571c83ed11625dd19f8b0296f5362576201065e06"
+            "signature": "52497843d48380a63138d50bca2ec7160fdf939802a808e7736c30618b2a114ceb797d756c4b494fd64143b9bf8e6834024757ebeedc611dc9c9d3100a2e0a02"
           },
           {
             "vkey": "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b",
-            "signature": "c7c9dcd11b5d0f3b010cc7b6da4f9a4a8b2412b52fd4cfdad4f8c442519e7154ccee5d6d633554d9cc68aeaafc911d5e2897f6f06ae9d7aae6804ca74a271904"
+            "signature": "8d55a0d1d7a0b1abe459a950bed6d55bf951cc741e7fb6b9f0ed2cd623e8d3e6153e431b45765c4f3cede50af566c5a2f020ae8df69dd5000fdaae8b50ae6d02"
           }
         ]
       }
     },
     "expected": {
-      "digest": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14",
+      "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
       "anchor": {
         "p": "materios-reward",
-        "v": 1,
+        "v": 2,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
         "period": 7,
         "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
         "leaves": 5,
-        "digest": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14"
-      }
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705"
+      },
+      "posts": "pot"
     }
   },
   {
@@ -200,6 +214,8 @@
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
         "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "next_period": 0,
         "last_digest": "0000000000000000000000000000000000000000000000000000000000000000",
         "signers": [
@@ -214,6 +230,8 @@
         "period_cap": "1000000000000"
       },
       "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "period": 0,
         "leaves": [
           {
@@ -230,32 +248,35 @@
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
-            "signature": "308a86ccded941516cd93938671e4968d68c1d94319f1bf46ac97c962c1bbd670a6492c00392e03936fbcde5099e356f04524548d5fc11d5d207993b17b43702"
+            "signature": "57d8dc0b901027c83178d936bc4d8034721685e41365dfd8a73865c41811e60208c3b40a479453fbb51d2825c7ad1484d7d8a45562285ecd8aa8a4f55b2d3c02"
           },
           {
             "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
-            "signature": "f60ad507f825639be566a8b5e659ee1635f61231f2ed326b2e56ee2ccb2527c0bb434f450620fb2059af05bcda6daa4ac15404084288184a8371e796d30b9303"
+            "signature": "d26bf671fa50893c055e67c6969f5d12dd0685eebb0dce67231c69e2de68587118f94d3c967e534eed8ebeff26fd8c03a1184f52f92a6368e3c6064e8614d107"
           },
           {
             "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
-            "signature": "a133d6f73260e1b5a45504132536f2bf6fadedd053b5066ed1ffbdaffe3362c2b019a346c47e3376dabd0d7f03234182aa3bd03ddfc1cf27c0c34ccf5d16d20e"
+            "signature": "5718d9bf0d18f5c41147872a5cd2a8c040506696d7a35d8b042fddc5a894b2f8b541ad93a7fa84da9b6f49a55deff013ff6b4dff5b0251b9a62e592900602700"
           }
         ]
       }
     },
     "expected": {
-      "digest": "446cc1b771b1ff44a58a6c05885c18798c2ff74a5c91ed561ee1a2982504d658",
+      "digest": "3e4b6b0e383901a230be131cb0f5d46da4617f764b72a1727863384e04376ede",
       "anchor": {
         "p": "materios-reward",
-        "v": 1,
+        "v": 2,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
         "period": 0,
         "prev": "0000000000000000000000000000000000000000000000000000000000000000",
         "root": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
         "total": "3000000000",
         "leaves": 1,
-        "digest": "446cc1b771b1ff44a58a6c05885c18798c2ff74a5c91ed561ee1a2982504d658"
-      }
+        "digest": "3e4b6b0e383901a230be131cb0f5d46da4617f764b72a1727863384e04376ede"
+      },
+      "posts": "pot"
     }
   },
   {
@@ -265,8 +286,10 @@
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
         "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "next_period": 8,
-        "last_digest": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14",
+        "last_digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
         "signers": [
           "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
           "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
@@ -279,6 +302,8 @@
         "period_cap": "1000000000000"
       },
       "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "period": 8,
         "leaves": [],
         "leaf_count": 0,
@@ -287,32 +312,35 @@
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
-            "signature": "5761b805dd8451d58a91a5fb5e5703d22a90c610ab8b6b14f0451e46b794f32860b1d61f75a354fae8117ed667d1f84ad4b1c6d7b13dc9219f3750dfc7150f00"
+            "signature": "39feabcbb990882518275b5c2d84b93bbf30cfba8d2e854556760ff3c701c1e0a8b17bd106ef046f67b75786d9b281a68096fff3a2af1038781632b96bb93705"
           },
           {
             "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
-            "signature": "3fae9668c9f011ccc4d44a26e9e743cecb4dbdec9280a9f98f1a115793e00c11f145d5e5bf2ceb7d92e87933d93510a7003d322f50bd0a9dde2454465c20fd03"
+            "signature": "429f946a16065c41887307b209acd722898552db7e6f46e1d6258495dae18de3899ad9316ab4685efb9448efbaf650f8bdf521dcb340b8e95c26478c40962408"
           },
           {
             "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
-            "signature": "b4992a50c675cf3f17226833904e30b1056fe5c0fa6270869b53979b1309acfc2512a70e45350c21a4f1b29e483734659d60f205a90bafa180c5fd6c40be9802"
+            "signature": "2d3d02c5bf9242bda3065c832a2e08740c1920e5c40a896006711e3ee8b53465137270858342d1b5f225c06489dc73d96a96b45d9aacd674c4abf4c28dd26e0c"
           }
         ]
       }
     },
     "expected": {
-      "digest": "16812d8bed1d85b0e20f2be8b52783f3d9cf0e010a6522df31269dcc3254face",
+      "digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df",
       "anchor": {
         "p": "materios-reward",
-        "v": 1,
+        "v": 2,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
         "period": 8,
-        "prev": "47ce25f9a6d3b5af5f295978dfdb7bb8b90846c4c384a02b7429668f70334f14",
+        "prev": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
         "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
         "total": "0",
         "leaves": 0,
-        "digest": "16812d8bed1d85b0e20f2be8b52783f3d9cf0e010a6522df31269dcc3254face"
-      }
+        "digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df"
+      },
+      "posts": "empty"
     }
   },
   {
@@ -322,6 +350,8 @@
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
         "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "next_period": 7,
         "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "signers": [
@@ -336,6 +366,8 @@
         "period_cap": "10000000007"
       },
       "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
         "period": 7,
         "leaves": [
           {
@@ -380,32 +412,351 @@
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
-            "signature": "7ad3ae1fa5f1c36b037b8540f51778ea34f1041f8d31e8849f75d5daeb9a95996caf20fa3a853ae26e61fd86b906f4cb48c5311741ffb1d5ef1aa92811a28a0d"
+            "signature": "6e28eaa9ad743313fa2f60d9c413e7c333d7029fc083ade9c2028115c62f7cefbc11350280a4f7b198df93693c82e36e1444a8f89c5c7551e9eba2845953fc08"
           },
           {
             "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
-            "signature": "882ce493faf4cefb605549b6ba6618335b1223bbe3bdf96cfc08efa854be8facae38c6b97f6635de36b30f945b6b97d98e27b5dd8ef580a73c3739dc8c0ef10b"
+            "signature": "1d2bc548aaca4e127681320d9efb28cdd4aa4fb472482eb3df17d0fffd853802c9bb273481702b82f8fad1d03bf1f7a58e57c1eba93463b3d6ac860c9c299801"
           },
           {
             "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
-            "signature": "e2aa29ee6e2849c173ecf1500c954274cbb1354bb0aeb6ceaa34e659a1df5a3a40e3f70b6f167699e3590d0e33473dd956b9d14d6b846818a209ca4ed8a08706"
+            "signature": "199ba43d03a97ff22588f81832c12b073f0f24703025ccf71d64465f9afb81618b5701265a3446f82aab5dc20586277ecfc1caf8ecaaa1d80ebde35032a9e00b"
           }
         ]
       }
     },
     "expected": {
-      "digest": "ce43446514c0423fe55ee14fb325638b128833f4f96429edb76ab0a902f3fb78",
+      "digest": "db53ae8db7c49d7f47e75940e5dc348e8093186472801c1b3bf147b76f1d9ed3",
       "anchor": {
         "p": "materios-reward",
-        "v": 1,
+        "v": 2,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
         "period": 7,
         "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "root": "87c99050df705d17c39677562c2088fae83dc6a90795b49987a4bef72fbb4794",
         "total": "10000000005",
         "leaves": 5,
-        "digest": "ce43446514c0423fe55ee14fb325638b128833f4f96429edb76ab0a902f3fb78"
+        "digest": "db53ae8db7c49d7f47e75940e5dc348e8093186472801c1b3bf147b76f1d9ed3"
+      },
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "every amount rounds to zero",
+    "input": {
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "1",
+        "period_cap": "1"
+      },
+      "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1,
+            "amount": "0"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 71999,
+            "amount": "0"
+          }
+        ],
+        "leaf_count": 2,
+        "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
+        "total": "0",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "6a9504d286c041516ed0fb8683c65bdd23d4525515da609ea6d3843e3c4491d87768106736d652e7ae865ddf409cc71feb7cbee1cd31909057afec2278475806"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "5089bb83db177a4162ca0ebc77e57ed6ac142947df66643d2f0f17a3627e4e4ed702142326463ae4d5af9a21f59d2187bb14c00b26fd5e176174d51a0b8c3607"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "6a879cf475b3a61d810f7b5c0842337d4d132467ff02a522c7f5019a29210c25abc2cd350c0819754f656afee8549f405098ead4e66a56f973e3e0f67b7de208"
+          }
+        ]
       }
+    },
+    "expected": {
+      "digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27",
+      "anchor": {
+        "p": "materios-reward",
+        "v": 2,
+        "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
+        "period": 7,
+        "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
+        "total": "0",
+        "leaves": 2,
+        "digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27"
+      },
+      "posts": "empty"
+    }
+  },
+  {
+    "name": "one leaf rounds to zero beside one that is paid",
+    "input": {
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "1",
+        "period_cap": "2"
+      },
+      "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1,
+            "amount": "0"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 71999,
+            "amount": "1"
+          }
+        ],
+        "leaf_count": 2,
+        "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
+        "total": "1",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "d0a576b9c8aabe5973d4cf347104eefcc6b3583e1572cf0f67a69c9417dae6d04f2ae56c0ba9e1572d04aa5c9dad12862609111590bf895d1eeacd11e4000c0c"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "5c040edd6311f714f29be200ba8705120a60431b5960cfaa22e83dc2c80b5480dea9497566754e52244dd5eb354ba6fe891f109ca67a6265ac67888be6e8030f"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "d9dd68a9150083570773ad20bfe26a93408261fa27e64b60f3c703e68e2a14c59ec8cfbf89d3713f745ad52e31ee19e9405f6df11bf4ae72ffec01c98694f10a"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "digest": "19d3712caa2047b83ea8dd244a689ebc7821d3b1f18871c4462fcf5134d82c68",
+      "anchor": {
+        "p": "materios-reward",
+        "v": 2,
+        "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
+        "period": 7,
+        "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
+        "total": "1",
+        "leaves": 2,
+        "digest": "19d3712caa2047b83ea8dd244a689ebc7821d3b1f18871c4462fcf5134d82c68"
+      },
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "period_eras 1: period 38, two pools",
+    "input": {
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 1,
+        "hold_blocks": 14400,
+        "next_period": 38,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period_eras": 1,
+        "hold_blocks": 14400,
+        "period": 38,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 9000,
+            "amount": "22500000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 5400,
+            "amount": "13500000000"
+          }
+        ],
+        "leaf_count": 2,
+        "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
+        "total": "36000000000",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "9247a2ef072accdb7366f60a8ec7bb9f303e8ea34dd1afc027d8e03af99513d16e579e3ce005ebed62da0a4f00005dba492ae4fdd4b5fa979e64ec1f55631d03"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "a7af5f6212aabc16d7367dddf1b6a0809dc018e9bd0932658a5957760e8c385bf04f6592046e3b00872534e02d5237495439b094fc584077039d14e561a09104"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "19b94541f2f9bcfa7294b5efb4a1aeed4f554adfcbee058437d77eafbf1acc375b7d47a72c365e638dc52afdbf874a50458a46306897b76dcd3b0be4258f0d0e"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe",
+      "anchor": {
+        "p": "materios-reward",
+        "v": 2,
+        "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 1,
+        "hold": 14400,
+        "period": 38,
+        "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
+        "total": "36000000000",
+        "leaves": 2,
+        "digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe"
+      },
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "no signer set is known: every check but the signatures",
+    "input": {
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "2500000",
+        "period_cap": "1000000000000"
+      },
+      "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "signatures": []
+      }
+    },
+    "expected": {
+      "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+      "anchor": {
+        "p": "materios-reward",
+        "v": 2,
+        "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
+        "period": 7,
+        "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "leaves": 5,
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705"
+      },
+      "posts": "pot"
     }
   }
 ]

@@ -66,5 +66,44 @@
     "expected": {
       "refused": "unknown-kind"
     }
+  },
+  {
+    "name": "an amount above MAX_AMOUNT has no encoding",
+    "input": {
+      "kind": 1,
+      "index": 2,
+      "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9223372036854775808"
+    },
+    "expected": {
+      "refused": "no-encoding"
+    }
+  },
+  {
+    "name": "an index above u32 has no encoding",
+    "input": {
+      "kind": 1,
+      "index": 4294967296,
+      "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9185000000"
+    },
+    "expected": {
+      "refused": "no-encoding"
+    }
+  },
+  {
+    "name": "a 27-byte pool id has no encoding",
+    "input": {
+      "kind": 1,
+      "index": 2,
+      "pool_id": "6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9185000000"
+    },
+    "expected": {
+      "refused": "no-encoding"
+    }
   }
 ]

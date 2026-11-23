@@ -1,0 +1,288 @@
+[
+  {
+    "name": "post: the pot opens claim_delay_ms after the upper bound",
+    "input": {
+      "op": "post",
+      "lo": "1795000000000",
+      "hi": "1795003600000",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "15552000000"
+    },
+    "expected": {
+      "open_time": "1795176400000",
+      "expiry": "1810728400000"
+    }
+  },
+  {
+    "name": "post: a validity interval one millisecond too long",
+    "input": {
+      "op": "post",
+      "lo": "1795000000000",
+      "hi": "1795003600001",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "15552000000"
+    },
+    "expected": {
+      "refused": "validity-too-long"
+    }
+  },
+  {
+    "name": "post: no lower bound",
+    "input": {
+      "op": "post",
+      "lo": null,
+      "hi": "1795003600000",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "15552000000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "post: no upper bound",
+    "input": {
+      "op": "post",
+      "lo": "1795000000000",
+      "hi": null,
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "15552000000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "propose: the rotation takes effect rotation_delay_ms after the upper bound",
+    "input": {
+      "op": "propose",
+      "lo": "1795000000000",
+      "hi": "1795003600000",
+      "rotation_delay_ms": "604800000"
+    },
+    "expected": {
+      "effective_time": "1795608400000"
+    }
+  },
+  {
+    "name": "propose: a validity interval one millisecond too long",
+    "input": {
+      "op": "propose",
+      "lo": "1795000000000",
+      "hi": "1795003600001",
+      "rotation_delay_ms": "604800000"
+    },
+    "expected": {
+      "refused": "validity-too-long"
+    }
+  },
+  {
+    "name": "propose: no upper bound",
+    "input": {
+      "op": "propose",
+      "lo": "1795000000000",
+      "hi": null,
+      "rotation_delay_ms": "604800000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "claim: lower bound at the open time, upper bound one millisecond before expiry",
+    "input": {
+      "op": "claim",
+      "lo": "1795176400000",
+      "hi": "1810728399999",
+      "open_time": "1795176400000",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "claim: lower bound one millisecond before the open time",
+    "input": {
+      "op": "claim",
+      "lo": "1795176399999",
+      "hi": "1810728399999",
+      "open_time": "1795176400000",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "refused": "not-open"
+    }
+  },
+  {
+    "name": "claim: upper bound at expiry",
+    "input": {
+      "op": "claim",
+      "lo": "1795176400000",
+      "hi": "1810728400000",
+      "open_time": "1795176400000",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "refused": "window-closed"
+    }
+  },
+  {
+    "name": "claim: no upper bound",
+    "input": {
+      "op": "claim",
+      "lo": "1795176400000",
+      "hi": null,
+      "open_time": "1795176400000",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "claim: no lower bound",
+    "input": {
+      "op": "claim",
+      "lo": null,
+      "hi": "1810728399999",
+      "open_time": "1795176400000",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "cancel: upper bound one millisecond before the open time",
+    "input": {
+      "op": "cancel",
+      "hi": "1795176399999",
+      "open_time": "1795176400000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "cancel: upper bound at the open time",
+    "input": {
+      "op": "cancel",
+      "hi": "1795176400000",
+      "open_time": "1795176400000"
+    },
+    "expected": {
+      "refused": "already-open"
+    }
+  },
+  {
+    "name": "cancel: no upper bound",
+    "input": {
+      "op": "cancel",
+      "hi": null,
+      "open_time": "1795176400000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "expire: lower bound at expiry",
+    "input": {
+      "op": "expire",
+      "lo": "1810728400000",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "expire: lower bound one millisecond before expiry",
+    "input": {
+      "op": "expire",
+      "lo": "1810728399999",
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "refused": "not-expired"
+    }
+  },
+  {
+    "name": "expire: no lower bound",
+    "input": {
+      "op": "expire",
+      "lo": null,
+      "expiry": "1810728400000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "activate: lower bound at the effective time",
+    "input": {
+      "op": "activate",
+      "lo": "1795608400000",
+      "effective_time": "1795608400000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "activate: lower bound one millisecond early",
+    "input": {
+      "op": "activate",
+      "lo": "1795608399999",
+      "effective_time": "1795608400000"
+    },
+    "expected": {
+      "refused": "not-effective"
+    }
+  },
+  {
+    "name": "activate: no lower bound",
+    "input": {
+      "op": "activate",
+      "lo": null,
+      "effective_time": "1795608400000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "veto: upper bound one millisecond before the effective time",
+    "input": {
+      "op": "veto",
+      "hi": "1795608399999",
+      "effective_time": "1795608400000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "veto: upper bound at the effective time",
+    "input": {
+      "op": "veto",
+      "hi": "1795608400000",
+      "effective_time": "1795608400000"
+    },
+    "expected": {
+      "refused": "already-effective"
+    }
+  },
+  {
+    "name": "veto: no upper bound",
+    "input": {
+      "op": "veto",
+      "hi": null,
+      "effective_time": "1795608400000"
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  }
+]

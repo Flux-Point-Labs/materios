@@ -2,6 +2,7 @@
   {
     "name": "rate times blocks, under the cap",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "1000000000000",
       "pools": [
@@ -45,12 +46,14 @@
       ],
       "raw_total": "18277500000",
       "total": "18277500000",
-      "residue": "0"
+      "residue": "0",
+      "posts": "pot"
     }
   },
   {
     "name": "pools given out of order are sorted by pool id",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "1000000000000",
       "pools": [
@@ -94,12 +97,14 @@
       ],
       "raw_total": "18277500000",
       "total": "18277500000",
-      "residue": "0"
+      "residue": "0",
+      "posts": "pot"
     }
   },
   {
     "name": "a total equal to the cap is not scaled",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "18277500000",
       "pools": [
@@ -143,12 +148,14 @@
       ],
       "raw_total": "18277500000",
       "total": "18277500000",
-      "residue": "0"
+      "residue": "0",
+      "posts": "pot"
     }
   },
   {
     "name": "one unit over the cap scales every leaf down, rounding down",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "18277499999",
       "pools": [
@@ -192,12 +199,14 @@
       ],
       "raw_total": "18277500000",
       "total": "18277499997",
-      "residue": "2"
+      "residue": "2",
+      "posts": "pot"
     }
   },
   {
     "name": "cap reached: the residue stays in the treasury",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "10000000007",
       "pools": [
@@ -263,12 +272,14 @@
       ],
       "raw_total": "45925000000",
       "total": "10000000005",
-      "residue": "2"
+      "residue": "2",
+      "posts": "pot"
     }
   },
   {
     "name": "a pool with zero blocks is omitted",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "1000000000000",
       "pools": [
@@ -305,12 +316,14 @@
       ],
       "raw_total": "12185000000",
       "total": "12185000000",
-      "residue": "0"
+      "residue": "0",
+      "posts": "pot"
     }
   },
   {
     "name": "no pool authored a block",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "1000000000000",
       "pools": [
@@ -324,12 +337,54 @@
       "leaves": [],
       "raw_total": "0",
       "total": "0",
-      "residue": "0"
+      "residue": "0",
+      "posts": "empty"
     }
   },
   {
-    "name": "a leaf scaled down to zero is kept",
+    "name": "a leaf scaled down to zero is kept beside one that is paid",
     "input": {
+      "period_eras": 5,
+      "rate": "1",
+      "period_cap": "2",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 71999
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1,
+          "amount": "0"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 71999,
+          "amount": "1"
+        }
+      ],
+      "raw_total": "72000",
+      "total": "1",
+      "residue": "1",
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "every amount rounds to zero: the leaves are kept and nothing is paid",
+    "input": {
+      "period_eras": 5,
       "rate": "1",
       "period_cap": "1",
       "pools": [
@@ -362,12 +417,14 @@
       ],
       "raw_total": "72000",
       "total": "0",
-      "residue": "1"
+      "residue": "1",
+      "posts": "empty"
     }
   },
   {
     "name": "one pool authors a whole period",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "1000000000000",
       "pools": [
@@ -389,12 +446,83 @@
       ],
       "raw_total": "180000000000",
       "total": "180000000000",
-      "residue": "0"
+      "residue": "0",
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "5 cMATRA per block with six decimals: a whole period is exactly the cap",
+    "input": {
+      "period_eras": 5,
+      "rate": "5000000",
+      "period_cap": "360000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 48000
+        },
+        {
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 24000
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 48000,
+          "amount": "240000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 24000,
+          "amount": "120000000000"
+        }
+      ],
+      "raw_total": "360000000000",
+      "total": "360000000000",
+      "residue": "0",
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "period_eras 1: one pool authors the whole era",
+    "input": {
+      "period_eras": 1,
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 14400
+        }
+      ]
+    },
+    "expected": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 14400,
+          "amount": "36000000000"
+        }
+      ],
+      "raw_total": "36000000000",
+      "total": "36000000000",
+      "residue": "0",
+      "posts": "pot"
     }
   },
   {
     "name": "a pool listed twice",
     "input": {
+      "period_eras": 5,
       "rate": "2500000",
       "period_cap": "1000000000000",
       "pools": [
@@ -410,6 +538,40 @@
     },
     "expected": {
       "refused": "duplicate-pool"
+    }
+  },
+  {
+    "name": "more blocks than a period holds",
+    "input": {
+      "period_eras": 5,
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 72001
+        }
+      ]
+    },
+    "expected": {
+      "refused": "blocks-range"
+    }
+  },
+  {
+    "name": "period_eras 1: more blocks than one era",
+    "input": {
+      "period_eras": 1,
+      "rate": "2500000",
+      "period_cap": "1000000000000",
+      "pools": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 14401
+        }
+      ]
+    },
+    "expected": {
+      "refused": "blocks-range"
     }
   }
 ]

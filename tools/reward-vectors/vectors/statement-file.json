@@ -1,0 +1,484 @@
+[
+  {
+    "name": "period 7 as the builder writes it, unsigned",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "prev_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "evidence": {
+          "first_block": 504001,
+          "last_block": 576000,
+          "last_block_hash": "4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b",
+          "finalized_head": {
+            "number": 590400,
+            "hash": "8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b"
+          },
+          "snapshot_time_ms": "1797456000000",
+          "cardano_snapshot": {
+            "slot": 128000007,
+            "block_hash": "1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8"
+          },
+          "blocks_paid": 18370,
+          "blocks_unpaid": 53630
+        },
+        "signatures": []
+      }
+    },
+    "expected": {
+      "text": "{\n  \"version\": 2,\n  \"genesis_hash\": \"e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a\",\n  \"registry_policy\": \"96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb\",\n  \"registry_name\": \"7265776172642d7265676973747279\",\n  \"period_eras\": 5,\n  \"hold_blocks\": 14400,\n  \"period\": 7,\n  \"prev_digest\": \"6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0\",\n  \"rate\": \"2500000\",\n  \"period_cap\": \"1000000000000\",\n  \"leaves\": [\n    {\n      \"kind\": 1,\n      \"index\": 0,\n      \"pool_id\": \"069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce\",\n      \"blocks\": 1200,\n      \"amount\": \"3000000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 1,\n      \"pool_id\": \"1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d\",\n      \"blocks\": 2437,\n      \"amount\": \"6092500000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 2,\n      \"pool_id\": \"4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d\",\n      \"blocks\": 3674,\n      \"amount\": \"9185000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 3,\n      \"pool_id\": \"6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80\",\n      \"blocks\": 4911,\n      \"amount\": \"12277500000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 4,\n      \"pool_id\": \"7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038\",\n      \"blocks\": 6148,\n      \"amount\": \"15370000000\"\n    }\n  ],\n  \"leaf_count\": 5,\n  \"root\": \"4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b\",\n  \"total\": \"45925000000\",\n  \"digest\": \"e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705\",\n  \"evidence\": {\n    \"first_block\": 504001,\n    \"last_block\": 576000,\n    \"last_block_hash\": \"4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b\",\n    \"finalized_head\": {\n      \"number\": 590400,\n      \"hash\": \"8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b\"\n    },\n    \"snapshot_time_ms\": \"1797456000000\",\n    \"cardano_snapshot\": {\n      \"slot\": 128000007,\n      \"block_hash\": \"1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8\"\n    },\n    \"blocks_paid\": 18370,\n    \"blocks_unpaid\": 53630\n  },\n  \"signatures\": []\n}\n"
+    }
+  },
+  {
+    "name": "the same statement with three signatures",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "prev_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "evidence": {
+          "first_block": 504001,
+          "last_block": 576000,
+          "last_block_hash": "4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b",
+          "finalized_head": {
+            "number": 590400,
+            "hash": "8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b"
+          },
+          "snapshot_time_ms": "1797456000000",
+          "cardano_snapshot": {
+            "slot": 128000007,
+            "block_hash": "1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8"
+          },
+          "blocks_paid": 18370,
+          "blocks_unpaid": 53630
+        },
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "text": "{\n  \"version\": 2,\n  \"genesis_hash\": \"e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a\",\n  \"registry_policy\": \"96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb\",\n  \"registry_name\": \"7265776172642d7265676973747279\",\n  \"period_eras\": 5,\n  \"hold_blocks\": 14400,\n  \"period\": 7,\n  \"prev_digest\": \"6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0\",\n  \"rate\": \"2500000\",\n  \"period_cap\": \"1000000000000\",\n  \"leaves\": [\n    {\n      \"kind\": 1,\n      \"index\": 0,\n      \"pool_id\": \"069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce\",\n      \"blocks\": 1200,\n      \"amount\": \"3000000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 1,\n      \"pool_id\": \"1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d\",\n      \"blocks\": 2437,\n      \"amount\": \"6092500000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 2,\n      \"pool_id\": \"4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d\",\n      \"blocks\": 3674,\n      \"amount\": \"9185000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 3,\n      \"pool_id\": \"6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80\",\n      \"blocks\": 4911,\n      \"amount\": \"12277500000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 4,\n      \"pool_id\": \"7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038\",\n      \"blocks\": 6148,\n      \"amount\": \"15370000000\"\n    }\n  ],\n  \"leaf_count\": 5,\n  \"root\": \"4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b\",\n  \"total\": \"45925000000\",\n  \"digest\": \"e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705\",\n  \"evidence\": {\n    \"first_block\": 504001,\n    \"last_block\": 576000,\n    \"last_block_hash\": \"4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b\",\n    \"finalized_head\": {\n      \"number\": 590400,\n      \"hash\": \"8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b\"\n    },\n    \"snapshot_time_ms\": \"1797456000000\",\n    \"cardano_snapshot\": {\n      \"slot\": 128000007,\n      \"block_hash\": \"1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8\"\n    },\n    \"blocks_paid\": 18370,\n    \"blocks_unpaid\": 53630\n  },\n  \"signatures\": [\n    {\n      \"vkey\": \"111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1\",\n      \"signature\": \"93a528e2b07f1234e9651b453a406063eedb9baaae41113a509e954476fc41370d57cbf258e84334d7485b6679851a6738ee46078507423b2ae88c8dcdf5710b\"\n    },\n    {\n      \"vkey\": \"1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668\",\n      \"signature\": \"e3ca1ca5ba09e72bc5748c0b4c3e4d6052cf6aba723fd69823bd35a502f4001dcf3d564d3fbf1b0c3c655f024e1c2433bbdb48245afb7faad0927d41e314e808\"\n    },\n    {\n      \"vkey\": \"351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade\",\n      \"signature\": \"ce96b76c3b2ef3972cd23ef04e9d53a86b5e507c4c783af8b6d419ebb818073fa13dd4743b75437808ae76532abab450980c6ec9f43792ab24d7ef522eabe607\"\n    }\n  ]\n}\n"
+    }
+  },
+  {
+    "name": "an empty period",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 8,
+        "prev_digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "leaves": [],
+        "leaf_count": 0,
+        "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+        "total": "0",
+        "digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df",
+        "evidence": {
+          "first_block": 576001,
+          "last_block": 648000,
+          "last_block_hash": "11d8e5275e10e23bd1f1a437f57114aa9b40bfbb87272cd2e0faa02a4e7eb0eb",
+          "finalized_head": {
+            "number": 662400,
+            "hash": "87c75ced6882047d6337db31c6ed28be2c8ec76b3191b04cfd197cae9607fbc2"
+          },
+          "snapshot_time_ms": "1797888000000",
+          "cardano_snapshot": {
+            "slot": 128000008,
+            "block_hash": "0a4e3c0cdbf32482bd0bcaeb9e0a2f1156043bb02541a538754a1795711b54be"
+          },
+          "blocks_paid": 0,
+          "blocks_unpaid": 72000
+        },
+        "signatures": []
+      }
+    },
+    "expected": {
+      "text": "{\n  \"version\": 2,\n  \"genesis_hash\": \"e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a\",\n  \"registry_policy\": \"96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb\",\n  \"registry_name\": \"7265776172642d7265676973747279\",\n  \"period_eras\": 5,\n  \"hold_blocks\": 14400,\n  \"period\": 8,\n  \"prev_digest\": \"e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705\",\n  \"rate\": \"2500000\",\n  \"period_cap\": \"1000000000000\",\n  \"leaves\": [],\n  \"leaf_count\": 0,\n  \"root\": \"bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa\",\n  \"total\": \"0\",\n  \"digest\": \"a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df\",\n  \"evidence\": {\n    \"first_block\": 576001,\n    \"last_block\": 648000,\n    \"last_block_hash\": \"11d8e5275e10e23bd1f1a437f57114aa9b40bfbb87272cd2e0faa02a4e7eb0eb\",\n    \"finalized_head\": {\n      \"number\": 662400,\n      \"hash\": \"87c75ced6882047d6337db31c6ed28be2c8ec76b3191b04cfd197cae9607fbc2\"\n    },\n    \"snapshot_time_ms\": \"1797888000000\",\n    \"cardano_snapshot\": {\n      \"slot\": 128000008,\n      \"block_hash\": \"0a4e3c0cdbf32482bd0bcaeb9e0a2f1156043bb02541a538754a1795711b54be\"\n    },\n    \"blocks_paid\": 0,\n    \"blocks_unpaid\": 72000\n  },\n  \"signatures\": []\n}\n"
+    }
+  },
+  {
+    "name": "every amount rounds to zero",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "prev_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "1",
+        "period_cap": "1",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1,
+            "amount": "0"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 71999,
+            "amount": "0"
+          }
+        ],
+        "leaf_count": 2,
+        "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
+        "total": "0",
+        "digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27",
+        "evidence": {
+          "first_block": 504001,
+          "last_block": 576000,
+          "last_block_hash": "4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b",
+          "finalized_head": {
+            "number": 590400,
+            "hash": "8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b"
+          },
+          "snapshot_time_ms": "1797456000000",
+          "cardano_snapshot": {
+            "slot": 128000007,
+            "block_hash": "1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8"
+          },
+          "blocks_paid": 72000,
+          "blocks_unpaid": 0
+        },
+        "signatures": []
+      }
+    },
+    "expected": {
+      "text": "{\n  \"version\": 2,\n  \"genesis_hash\": \"e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a\",\n  \"registry_policy\": \"96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb\",\n  \"registry_name\": \"7265776172642d7265676973747279\",\n  \"period_eras\": 5,\n  \"hold_blocks\": 14400,\n  \"period\": 7,\n  \"prev_digest\": \"6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0\",\n  \"rate\": \"1\",\n  \"period_cap\": \"1\",\n  \"leaves\": [\n    {\n      \"kind\": 1,\n      \"index\": 0,\n      \"pool_id\": \"069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce\",\n      \"blocks\": 1,\n      \"amount\": \"0\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 1,\n      \"pool_id\": \"1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d\",\n      \"blocks\": 71999,\n      \"amount\": \"0\"\n    }\n  ],\n  \"leaf_count\": 2,\n  \"root\": \"f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368\",\n  \"total\": \"0\",\n  \"digest\": \"edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27\",\n  \"evidence\": {\n    \"first_block\": 504001,\n    \"last_block\": 576000,\n    \"last_block_hash\": \"4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b\",\n    \"finalized_head\": {\n      \"number\": 590400,\n      \"hash\": \"8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b\"\n    },\n    \"snapshot_time_ms\": \"1797456000000\",\n    \"cardano_snapshot\": {\n      \"slot\": 128000007,\n      \"block_hash\": \"1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8\"\n    },\n    \"blocks_paid\": 72000,\n    \"blocks_unpaid\": 0\n  },\n  \"signatures\": []\n}\n"
+    }
+  },
+  {
+    "name": "period_eras 1: period 38",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 1,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 9000,
+            "amount": "22500000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 5400,
+            "amount": "13500000000"
+          }
+        ],
+        "leaf_count": 2,
+        "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
+        "total": "36000000000",
+        "digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe",
+        "evidence": {
+          "first_block": 547201,
+          "last_block": 561600,
+          "last_block_hash": "fa0a91950b68d7217884ddafe4c3dc2689a8335b38a9c6667a321cce9bb06b3c",
+          "finalized_head": {
+            "number": 576000,
+            "hash": "4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b"
+          },
+          "snapshot_time_ms": "1797369600000",
+          "cardano_snapshot": {
+            "slot": 128000038,
+            "block_hash": "f4d014f7fd1f68529331248cf05457dff385711508654cbab0dc7349983f4e1e"
+          },
+          "blocks_paid": 14400,
+          "blocks_unpaid": 0
+        },
+        "signatures": []
+      }
+    },
+    "expected": {
+      "text": "{\n  \"version\": 2,\n  \"genesis_hash\": \"e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a\",\n  \"registry_policy\": \"96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb\",\n  \"registry_name\": \"7265776172642d7265676973747279\",\n  \"period_eras\": 1,\n  \"hold_blocks\": 14400,\n  \"period\": 38,\n  \"prev_digest\": \"6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0\",\n  \"rate\": \"2500000\",\n  \"period_cap\": \"1000000000000\",\n  \"leaves\": [\n    {\n      \"kind\": 1,\n      \"index\": 0,\n      \"pool_id\": \"069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce\",\n      \"blocks\": 9000,\n      \"amount\": \"22500000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 1,\n      \"pool_id\": \"1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d\",\n      \"blocks\": 5400,\n      \"amount\": \"13500000000\"\n    }\n  ],\n  \"leaf_count\": 2,\n  \"root\": \"8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101\",\n  \"total\": \"36000000000\",\n  \"digest\": \"7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe\",\n  \"evidence\": {\n    \"first_block\": 547201,\n    \"last_block\": 561600,\n    \"last_block_hash\": \"fa0a91950b68d7217884ddafe4c3dc2689a8335b38a9c6667a321cce9bb06b3c\",\n    \"finalized_head\": {\n      \"number\": 576000,\n      \"hash\": \"4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b\"\n    },\n    \"snapshot_time_ms\": \"1797369600000\",\n    \"cardano_snapshot\": {\n      \"slot\": 128000038,\n      \"block_hash\": \"f4d014f7fd1f68529331248cf05457dff385711508654cbab0dc7349983f4e1e\"\n    },\n    \"blocks_paid\": 14400,\n    \"blocks_unpaid\": 0\n  },\n  \"signatures\": []\n}\n"
+    }
+  },
+  {
+    "name": "before a registry exists",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "prev_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "digest": "9160dc621112260ef1249d742e9b8e1118972a0809a3ece80c242966db559d55",
+        "evidence": {
+          "first_block": 504001,
+          "last_block": 576000,
+          "last_block_hash": "4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b",
+          "finalized_head": {
+            "number": 590400,
+            "hash": "8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b"
+          },
+          "snapshot_time_ms": "1797456000000",
+          "cardano_snapshot": {
+            "slot": 128000007,
+            "block_hash": "1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8"
+          },
+          "blocks_paid": 18370,
+          "blocks_unpaid": 53630
+        },
+        "signatures": []
+      }
+    },
+    "expected": {
+      "text": "{\n  \"version\": 2,\n  \"genesis_hash\": \"e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a\",\n  \"registry_policy\": \"00000000000000000000000000000000000000000000000000000000\",\n  \"registry_name\": \"\",\n  \"period_eras\": 5,\n  \"hold_blocks\": 14400,\n  \"period\": 7,\n  \"prev_digest\": \"6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0\",\n  \"rate\": \"2500000\",\n  \"period_cap\": \"1000000000000\",\n  \"leaves\": [\n    {\n      \"kind\": 1,\n      \"index\": 0,\n      \"pool_id\": \"069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce\",\n      \"blocks\": 1200,\n      \"amount\": \"3000000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 1,\n      \"pool_id\": \"1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d\",\n      \"blocks\": 2437,\n      \"amount\": \"6092500000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 2,\n      \"pool_id\": \"4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d\",\n      \"blocks\": 3674,\n      \"amount\": \"9185000000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 3,\n      \"pool_id\": \"6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80\",\n      \"blocks\": 4911,\n      \"amount\": \"12277500000\"\n    },\n    {\n      \"kind\": 1,\n      \"index\": 4,\n      \"pool_id\": \"7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038\",\n      \"blocks\": 6148,\n      \"amount\": \"15370000000\"\n    }\n  ],\n  \"leaf_count\": 5,\n  \"root\": \"4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b\",\n  \"total\": \"45925000000\",\n  \"digest\": \"9160dc621112260ef1249d742e9b8e1118972a0809a3ece80c242966db559d55\",\n  \"evidence\": {\n    \"first_block\": 504001,\n    \"last_block\": 576000,\n    \"last_block_hash\": \"4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b\",\n    \"finalized_head\": {\n      \"number\": 590400,\n      \"hash\": \"8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b\"\n    },\n    \"snapshot_time_ms\": \"1797456000000\",\n    \"cardano_snapshot\": {\n      \"slot\": 128000007,\n      \"block_hash\": \"1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8\"\n    },\n    \"blocks_paid\": 18370,\n    \"blocks_unpaid\": 53630\n  },\n  \"signatures\": []\n}\n"
+    }
+  },
+  {
+    "name": "a statement with a key this version does not define has no file",
+    "input": {
+      "statement": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "prev_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "3000000000"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "6092500000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "9185000000"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "12277500000"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          }
+        ],
+        "leaf_count": 5,
+        "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
+        "total": "45925000000",
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "evidence": {
+          "first_block": 504001,
+          "last_block": 576000,
+          "last_block_hash": "4bd877b31e34284900ad6a5f2c26790229a9971444b93d2a89cadeb369eec09b",
+          "finalized_head": {
+            "number": 590400,
+            "hash": "8a4a28685298d78b8b1ee4186eb3d7bc69a5090d5ffd96166301a4243db9cd4b"
+          },
+          "snapshot_time_ms": "1797456000000",
+          "cardano_snapshot": {
+            "slot": 128000007,
+            "block_hash": "1fdea42c44bc3ceda12c59179e7aac67ef5bdcbbb7f5a5f7a63b891089f806e8"
+          },
+          "blocks_paid": 18370,
+          "blocks_unpaid": 53630
+        },
+        "signatures": [],
+        "note": ""
+      }
+    },
+    "expected": {
+      "refused": "not-canonical"
+    }
+  }
+]

@@ -1,0 +1,260 @@
+[
+  {
+    "name": "a signature made as RFC 8032 describes",
+    "input": {
+      "vkey": "15bbd5270c2591863f7cc7a2ec70579f0a01d9d6b2d8da4cf77eadbe9a88f204",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c8779ce0ac7c5ab37ee691d71f3ba244a58e4bb7437493f1d062654436b126ff01",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "name": "the same signature over another message",
+    "input": {
+      "vkey": "15bbd5270c2591863f7cc7a2ec70579f0a01d9d6b2d8da4cf77eadbe9a88f204",
+      "message": "616e6f74686572206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c8779ce0ac7c5ab37ee691d71f3ba244a58e4bb7437493f1d062654436b126ff01",
+      "zip215_accepts": false
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "equation"
+    }
+  },
+  {
+    "name": "S increased by the group order",
+    "input": {
+      "vkey": "15bbd5270c2591863f7cc7a2ec70579f0a01d9d6b2d8da4cf77eadbe9a88f204",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c86470d60997bdc5d6bc2ecfc2199c23ba8e4bb7437493f1d062654436b126ff11",
+      "zip215_accepts": false
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "s-range"
+    }
+  },
+  {
+    "name": "a public key of order 1 (0 of 8)",
+    "input": {
+      "vkey": "0100000000000000000000000000000000000000000000000000000000000000",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 8 (1 of 8)",
+    "input": {
+      "vkey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 4 (2 of 8)",
+    "input": {
+      "vkey": "0000000000000000000000000000000000000000000000000000000000000080",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 8 (3 of 8)",
+    "input": {
+      "vkey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 2 (4 of 8)",
+    "input": {
+      "vkey": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 8 (5 of 8)",
+    "input": {
+      "vkey": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 4 (6 of 8)",
+    "input": {
+      "vkey": "0000000000000000000000000000000000000000000000000000000000000000",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "a public key of order 8 (7 of 8)",
+    "input": {
+      "vkey": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "the identity as key and as R with S = 0",
+    "input": {
+      "vkey": "0100000000000000000000000000000000000000000000000000000000000000",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-order"
+    }
+  },
+  {
+    "name": "R is the identity and the plain equation holds",
+    "input": {
+      "vkey": "15bbd5270c2591863f7cc7a2ec70579f0a01d9d6b2d8da4cf77eadbe9a88f204",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "0100000000000000000000000000000000000000000000000000000000000000d2ce0c8436bba5ec135dacb87dcd156bc526e846962556e15a7c24df74b1cc09",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "r-order"
+    }
+  },
+  {
+    "name": "R of order 8 that only the cofactored equation absorbs",
+    "input": {
+      "vkey": "15bbd5270c2591863f7cc7a2ec70579f0a01d9d6b2d8da4cf77eadbe9a88f204",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037ac74b33f01f80d73dc03017e9b527a2183db4ec0d3394bce24ff754d99a3a4e02",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "r-order"
+    }
+  },
+  {
+    "name": "a key with a component of order 8, challenge not a multiple of 8",
+    "input": {
+      "vkey": "e818780fd6044593c09089f4c04a3fa94a099323572ab0f06fe0c76916579e1e",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d6573736167652030",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c858cb6ccbea957c24f1fc3b69addb3ea38081c5f5069b64e29840fe61b6b06204",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "equation"
+    }
+  },
+  {
+    "name": "a key with a component of order 8, challenge a multiple of 8",
+    "input": {
+      "vkey": "e818780fd6044593c09089f4c04a3fa94a099323572ab0f06fe0c76916579e1e",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765203132",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c8213edd2ff51b2b565eca3616a9dc24d88a358daea1deb0f50b41c6403512da02",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "name": "a key whose y is not reduced below the field prime",
+    "input": {
+      "vkey": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-encoding"
+    }
+  },
+  {
+    "name": "a key with x = 0 and the sign bit set",
+    "input": {
+      "vkey": "0100000000000000000000000000000000000000000000000000000000000080",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-encoding"
+    }
+  },
+  {
+    "name": "R whose y is not reduced below the field prime",
+    "input": {
+      "vkey": "15bbd5270c2591863f7cc7a2ec70579f0a01d9d6b2d8da4cf77eadbe9a88f204",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f9ba17bb975760e70185f3b325bb5ddbe2556f64da361e9f219d736c7b4a40d03",
+      "zip215_accepts": true
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "r-encoding"
+    }
+  },
+  {
+    "name": "a key that is not a point of the curve",
+    "input": {
+      "vkey": "0200000000000000000000000000000000000000000000000000000000000000",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "59fac318d7914f736913e386cd3f07a324304584df255390457c7c32a65443c84d6d2dc92b5260d7041f42e53a12f9b52510293f0318cdeaf9c510880a8b9905",
+      "zip215_accepts": false
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "equation"
+    }
+  }
+]

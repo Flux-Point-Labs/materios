@@ -1,0 +1,338 @@
+[
+  {
+    "name": "the first period chains from zero bytes",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": null,
+      "registry": null,
+      "period": 38
+    },
+    "expected": {
+      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "name": "the next period chains from the previous statement file",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+    }
+  },
+  {
+    "name": "a registry that agrees with the files",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "registry": {
+        "next_period": 39,
+        "last_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "period": 39
+    },
+    "expected": {
+      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+    }
+  },
+  {
+    "name": "a registry at its first period",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": null,
+      "registry": {
+        "next_period": 38,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "period": 38
+    },
+    "expected": {
+      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "name": "a period before the first",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": null,
+      "registry": null,
+      "period": 37
+    },
+    "expected": {
+      "refused": "wrong-period"
+    }
+  },
+  {
+    "name": "the previous period has not been built",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": null,
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-period"
+    }
+  },
+  {
+    "name": "the file for the previous period holds an older period",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "registry": null,
+      "period": 40
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "the previous file was built under period_eras 1",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 1,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "50ecd1c43b6b0ee5e94d23e85c68fe96bc3306cb9ae2a8588e902adfd42ae0b6"
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "the previous file belongs to a registry",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "1e5a57455a08bffbec75c66b7d7a5821a9154bcc1b71a5b4c8f95764d5daedbe"
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "the previous file does not hash to its digest",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "1",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "the registry expects another period",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "registry": {
+        "next_period": 40,
+        "last_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-period"
+    }
+  },
+  {
+    "name": "the registry holds another digest",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      },
+      "registry": {
+        "next_period": 39,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0"
+      },
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  }
+]
