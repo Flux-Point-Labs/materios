@@ -1,0 +1,292 @@
+[
+  {
+    "name": "Materios preprod block 2861399",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c84"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "pre_hash": "2c6da929bf990f00e4d04f5280448e56ea45e7da7972b1211fd298653b6871f5",
+      "valid": true
+    }
+  },
+  {
+    "name": "Materios preprod block 2861403",
+    "input": {
+      "header": {
+        "number": 2861403,
+        "parent_hash": "fae7b2dbe91da71a249c7fdc2f5763aafd2e3dc1ac70dccf1a6804785a0ea4e4",
+        "state_root": "71c5ece274cb8bfa86545098ba2b299a2fa70b9f1e00dc242714ef1c21f76b24",
+        "extrinsics_root": "6f3fa2e8878a5a23807545f6e16953de059b6d2fc3806c45782819855193846c",
+        "digest_logs": [
+          "066175726120191ed61100000000",
+          "066d63736880cd57ed3b1f2953a07de7a67e31f6919eeeb2db2178bb40a4e1d613454b2fb548",
+          "056175726101014c788c1db61d0705515b792f78104a22dc706b7751d44dfc723b2d6a395793324f88e47ef19f5e6c6e5b2e612bb78ee1196b3d858a5cba54f144484d331e048d"
+        ]
+      },
+      "author": "64964344fff93f562d94488c5fc340408817de10c4a4783e5e0dde6c8a4ba53e"
+    },
+    "expected": {
+      "pre_hash": "6c1b15c8fe6f3ddc02f6af2a30aa7521889b79e136c03821de9e0a10736b2cf6",
+      "valid": true
+    }
+  },
+  {
+    "name": "Materios preprod block 2861402",
+    "input": {
+      "header": {
+        "number": 2861402,
+        "parent_hash": "bd5cf106b1fcb744ca2469adac246487c1a48163c9729099439a2398a6eac378",
+        "state_root": "4fcf7fa493a460ccec6509c2281ffd67983184d58e5858b15fe6a8e8c300604e",
+        "extrinsics_root": "f02a29a133e4990be238b9bc35cb8a927fa8a8bf4273f8fe048a62d8d0a28fdf",
+        "digest_logs": [
+          "066175726120181ed61100000000",
+          "066d63736880cd57ed3b1f2953a07de7a67e31f6919eeeb2db2178bb40a4e1d613454b2fb548",
+          "05617572610101d4c742186142371c483c3e77b79b2c7164b94e27e2ffbc66d17e334c92a4193d300b8b743b03126fbcedee32ed46344e89bf992dec4523b44187f14822bc5286"
+        ]
+      },
+      "author": "74379dc220a4964321a65147520375e1a8d0fe78b2f600d1904cd1168029632d"
+    },
+    "expected": {
+      "pre_hash": "5f7fc8b959302945e06d21588a132134c897e05888db09257e19b343477ae44f",
+      "valid": true
+    }
+  },
+  {
+    "name": "Materios preprod block 2861400",
+    "input": {
+      "header": {
+        "number": 2861400,
+        "parent_hash": "b0eee444bac89d3bc14620275981872a20a0100f58ee84924305830c66dc9f82",
+        "state_root": "8ac2780e420df35e2f2e3d176e5740bc78a7cfe097093d88afc0b91f5ab44d22",
+        "extrinsics_root": "b0e08d7a57d7b04d8507c02620b328436a924367fd1a2197d4cf33cad6e272d0",
+        "digest_logs": [
+          "066175726120161ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "056175726101011c296acbd8b45d017b7d1a901106dda33574859cc29e38c1a088d0a483ad3c39fe8b00019e6a826fb385c037439a5a74b387629a90e612eb1e3346b5eb4ee281"
+        ]
+      },
+      "author": "8ed446c7114fbeb751866e6752dedf36fba9b3d2832a9fc50a005e00ed0ab124"
+    },
+    "expected": {
+      "pre_hash": "c563631c3c3a6f5920f40cdbeae28d441a49a9acfac38dd82d8a1394cf44cade",
+      "valid": true
+    }
+  },
+  {
+    "name": "a seal the generator made",
+    "input": {
+      "header": {
+        "number": 7,
+        "parent_hash": "179745ae6071de83a25fe21a7013d3910c70b8de698e8950aeecd9e53d6f521f",
+        "state_root": "2f728156d725e4ff4463f1f0e4be0ac4ca7564f275f143cf48450df7623161b4",
+        "extrinsics_root": "aa96db17b520d347ba174d5ff44de5c3f9dcdbe535e8b0427d22aa5771e8d3a6",
+        "digest_logs": [
+          "066175726120c760d21100000000",
+          "05617572610101cc87b12bfcdda8a9877016ad6b1a2c8296f0ce9ac7e2f8db0e17fd52d7a982236aa50a69439999af387b05ebcd24730c9cdb9aa02fd7da67e7d5e085ed965882"
+        ]
+      },
+      "author": "502c59ec1804c859f7d0e94d5f9a60de8916db9d882939291e3fe029b644650f"
+    },
+    "expected": {
+      "pre_hash": "8eefc73b8c150dcaccc4becc2d9761d07ff3058734d97d474c9274ae13f5a08f",
+      "valid": true
+    }
+  },
+  {
+    "name": "a preprod header whose state root was changed",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "63d7f8591eaf19cadbb92507cd8b7718c6b178eba1c7c870b7f0f1523d64d5d9",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c84"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "pre_hash": "d645399fbd3399a467d323a5b18f14f8217d87d73a9cb79e3e2b41be6a601048",
+      "valid": false,
+      "refused_by": "equation"
+    }
+  },
+  {
+    "name": "a preprod seal checked against another authority's key",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c84"
+        ]
+      },
+      "author": "64964344fff93f562d94488c5fc340408817de10c4a4783e5e0dde6c8a4ba53e"
+    },
+    "expected": {
+      "pre_hash": "2c6da929bf990f00e4d04f5280448e56ea45e7da7972b1211fd298653b6871f5",
+      "valid": false,
+      "refused_by": "equation"
+    }
+  },
+  {
+    "name": "a preprod seal whose marker bit is cleared",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c04"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "pre_hash": "2c6da929bf990f00e4d04f5280448e56ea45e7da7972b1211fd298653b6871f5",
+      "valid": false,
+      "refused_by": "not-marked"
+    }
+  },
+  {
+    "name": "a preprod seal whose s is increased by the group order",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c6733a0dfd18932485f25aa6fd3140bb5824919d7c31e90fd026ed0b296647c94"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "pre_hash": "2c6da929bf990f00e4d04f5280448e56ea45e7da7972b1211fd298653b6871f5",
+      "valid": false,
+      "refused_by": "s-range"
+    }
+  },
+  {
+    "name": "an author key that is not a Ristretto encoding",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c84"
+        ]
+      },
+      "author": "45f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "pre_hash": "2c6da929bf990f00e4d04f5280448e56ea45e7da7972b1211fd298653b6871f5",
+      "valid": false,
+      "refused_by": "key-encoding"
+    }
+  },
+  {
+    "name": "a header whose last log is not the seal",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "05617572610101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c84",
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "refused": "bad-seal"
+    }
+  },
+  {
+    "name": "a seal whose payload is 65 bytes",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05617572610501dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c8400"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "refused": "bad-seal"
+    }
+  },
+  {
+    "name": "a seal under another engine id",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": [
+          "066175726120151ed61100000000",
+          "066d63736880a4c60ad97daf5fb4f0446411e9cb798af6a92eefed749148d983d6d0e50af864",
+          "05424142450101dcbb58b35f8dd627130dc6db5e786fef780b32ed13d786d73838afbec390233c7a5faa82b72620f08888b2ccf41a2ca0824919d7c31e90fd026ed0b296647c84"
+        ]
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "refused": "bad-seal"
+    }
+  },
+  {
+    "name": "a header with no logs",
+    "input": {
+      "header": {
+        "number": 2861399,
+        "parent_hash": "ca577d22c43f05b9149528c2f2d801a59005dbf435647875a77dfead8a243860",
+        "state_root": "09ac974b2e422f653df82c1948c7e1983fd2af05d1cdd69ae52b25860ac44539",
+        "extrinsics_root": "afed75e79780320ecc12e5cac6bc6ccdfa0681ae9f6291d124ffebc710cac144",
+        "digest_logs": []
+      },
+      "author": "44f3bafbc393f24fcfabbf57d4ca73a6a6b5df358cdaa9480a517a97f189964b"
+    },
+    "expected": {
+      "refused": "bad-seal"
+    }
+  }
+]

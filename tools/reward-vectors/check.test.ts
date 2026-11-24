@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { VECTOR_FILES, checkFile, checkVectors } from "./check.ts";
+import { VECTOR_FILES, checkFile, checkVectors, postQuorumHolds } from "./check.ts";
+import { blake2b } from "./blake2b.ts";
 
 const DIR = join(import.meta.dirname, "vectors");
 const load = (name: string) => JSON.parse(readFileSync(join(DIR, name), "utf8"));
@@ -41,12 +43,15 @@ test("the committed vectors pass the checker", () => {
 });
 
 test("the committed vectors are exactly what the generator writes", async () => {
-  const { buildVectors, serialize } = await import("./generate.ts");
+  const { buildVectors, buildFiles, serialize } = await import("./generate.ts");
   const built = buildVectors();
   assert.deepEqual(Object.keys(built).sort(), [...VECTOR_FILES].sort());
   for (const name of VECTOR_FILES) {
     assert.equal(readFileSync(join(DIR, name), "utf8"), serialize(built[name]), name);
   }
+  const files = buildFiles();
+  assert.ok(Object.keys(files).length > 0);
+  for (const [path, text] of Object.entries(files)) assert.equal(readFileSync(join(DIR, path), "utf8"), text, path);
 });
 
 for (const name of VECTOR_FILES) {
@@ -208,12 +213,160 @@ test("section 9: datums, redeemers, value and time rules have vectors", () => {
 
 test("POST-8, POST-10 and REG-1: no cap on a pot's lovelace, a cap on the treasury's share, a bound on guardians", () => {
   const capped = named("value.json", "treasury: a pot above MAX_POT_LOVELACE takes MAX_POT_LOVELACE and no more");
-  assert.equal(BigInt(capped.input.before.lovelace) - BigInt(capped.input.after.lovelace), 5_000_000n);
+  assert.equal(BigInt(capped.input.inputs[0].lovelace) - BigInt(capped.input.outputs[0].value.lovelace), 5_000_000n);
   assert.ok(BigInt(capped.input.pot_lovelace) > 5_000_000n);
   assert.deepEqual(capped.expected, { accepted: true });
   assert.equal(named("value.json", "treasury: one lovelace more than MAX_POT_LOVELACE leaves").expected.refused, "treasury-lovelace");
   assert.equal(named("value.json", "treasury: one lovelace more than the pot holds leaves").expected.refused, "treasury-lovelace");
-  assert.equal(named("value.json", "treasury: an empty period takes one lovelace").expected.refused, "treasury-lovelace");
   assert.deepEqual(named("registry-mint.json", "sixteen guardians").expected, { accepted: true });
   assert.equal(named("registry-mint.json", "more guardians than MAX_GUARDIANS").expected.refused, "bad-guardians");
+});
+
+test("POST-2 and POST-3: each refused post carries a quorum that verifies over its own fields", () => {
+  for (const name of ["more leaves than MAX_LEAVES", "a total above the cap", "no leaves but a total", "no leaves but a root that is not the empty hash"]) {
+    assert.equal(postQuorumHolds(named("post.json", name).input), true, name);
+  }
+  assert.equal(postQuorumHolds(named("post.json", "signatures made for the period after").input), false);
+});
+
+test("POST-9: no treasury vector describes a post without a pot", () => {
+  const treasury = load("value.json").filter((vector: any) => vector.input.rule === "treasury");
+  assert.ok(treasury.length >= 5);
+  for (const vector of treasury) assert.notEqual(BigInt(vector.input.pot_lovelace), 0n, vector.name);
+  const withEmpty = [...load("value.json"), { ...treasury[0], name: "a post without a pot", input: { ...treasury[0].input, pot_lovelace: "0" } }];
+  assert.match(checkFile("value.json", withEmpty).join("\n"), /POST-9/);
+});
+
+test("HSH-5: secp256k1 by recovery over BLAKE2b-256, high s accepted, every refusal step", () => {
+  const vectors = load("secp256k1.json");
+  const refusedBy = new Set(vectors.map((vector: any) => vector.expected.refused_by));
+  for (const step of ["key-length", "signature-length", "r-range", "s-range", "no-point", "other-key"]) assert.ok(refusedBy.has(step), step);
+  assert.deepEqual(named("secp256k1.json", "the same signature with s replaced by n - s").expected, { valid: true });
+  assert.deepEqual(named("secp256k1.json", "the sidechain signature of a Materios preprod registration").expected, { valid: true });
+  assert.equal(named("secp256k1.json", "a signature over the SHA-256 of the message").expected.refused_by, "other-key");
+  assert.match(without("secp256k1.json", (vector) => vector.expected.refused_by === "no-point"), /no-point/);
+});
+
+test("MAP-9 and HSH-6: real preprod seals verify under the substrate context; a tampered header does not", () => {
+  const real = load("seal.json").filter((vector: any) => vector.name.startsWith("Materios preprod block"));
+  assert.ok(real.length >= 3);
+  assert.ok(new Set(real.map((vector: any) => vector.input.author)).size >= 3, "seals of three authorities");
+  for (const vector of real) assert.equal(vector.expected.valid, true, vector.name);
+  assert.equal(named("seal.json", "a preprod header whose state root was changed").expected.refused_by, "equation");
+  for (const step of ["not-marked", "s-range", "key-encoding", "equation"]) {
+    assert.ok(load("seal.json").some((vector: any) => vector.expected.refused_by === step), step);
+  }
+  assert.ok(load("seal.json").some((vector: any) => vector.expected.refused === "bad-seal"));
+});
+
+test("MAP-3, MAP-10 and MAP-12: inline and hash datums, bytes that do not match and bytes that are not there", () => {
+  const preprod = named("registration.json", "the registration of Materios preprod seat 74379dc2");
+  assert.equal(preprod.expected.datum, "inline");
+  assert.equal(preprod.expected.pool_id, "9dad1298e000107e55a0efbd8b6fc5c0be08901303b25dbfb89dbe71");
+  assert.equal(preprod.expected.valid, true);
+  assert.equal(named("registration.json", "an inline registration").expected.valid, true);
+  assert.deepEqual(
+    { datum: named("registration.json", "a registration by datum hash, its preimage in the creating transaction").expected.datum, valid: true },
+    { datum: "hash", valid: true },
+  );
+  assert.deepEqual(named("registration.json", "a transaction whose body does not hash to the transaction id").expected, { refused: "datum-unavailable" });
+  assert.deepEqual(named("registration.json", "the creating transaction cannot be had").expected, { refused: "datum-unavailable" });
+  assert.deepEqual(named("registration.json", "a datum hash whose preimage no witness carries").expected, { datum: "unpublished" });
+  const permissioned = named("registration.json", "the permissioned candidates of Materios preprod");
+  assert.ok(permissioned.expected.keys.includes("03f2c1c50d62f023c637afe79996843157c6914e929605cde3c53de47a6896fc0e"));
+  const steps = new Set(load("registration.json").map((vector: any) => vector.expected.refused_by));
+  for (const step of ["datum", "aura-key", "grandpa-key", "sidechain-key", "cold-signature", "sidechain-signature", "registration-utxo"]) {
+    assert.ok(steps.has(step), step);
+  }
+  assert.equal(named("registration.json", "a 31-byte Aura key, a bad cold-key signature and an unspent registration UTxO").expected.refused_by, "aura-key");
+  assert.equal(named("registration.json", "a bad cold-key signature and a bad sidechain signature").expected.refused_by, "cold-signature");
+  assert.equal(named("registration.json", "a bad sidechain signature and an unspent registration UTxO").expected.refused_by, "sidechain-signature");
+});
+
+test("DIF-1 to DIF-3: the synthetic period is one canonical statement from its record files and transactions", () => {
+  const [fixture] = load("period-fixture.json");
+  const statement = JSON.parse(fixture.expected.text);
+  assert.equal(statement.period_eras, 1);
+  assert.equal(statement.hold_blocks, 2);
+  assert.equal(statement.evidence.finalized_head.number, 14402);
+  assert.deepEqual(fixture.input.records.map((file: any) => file.path), ["period-fixture/records-0000000001.jsonl", "period-fixture/records-0000014401.jsonl"]);
+  for (const file of fixture.input.records) {
+    assert.equal(blake2b(readFileSync(join(DIR, file.path)), 32).toString("hex"), file.blake2b, file.path);
+  }
+  assert.ok(statement.leaves.length >= 2 && statement.evidence.blocks_unpaid > 0);
+  const altered = { ...fixture, input: { ...fixture.input, records: [{ ...fixture.input.records[0], blake2b: "00".repeat(32) }, fixture.input.records[1]] } };
+  assert.notDeepEqual(checkFile("period-fixture.json", [altered]), []);
+});
+
+test("section 11: the vector table counts every file", () => {
+  const spec = readFileSync(join(import.meta.dirname, "../../docs/REWARD_CLAIM_SPEC.md"), "utf8");
+  const table = spec.split("## 11. Vectors")[1].split("## 12.")[0];
+  let total = 0;
+  for (const name of VECTOR_FILES) {
+    const row = table.split("\n").find((line) => line.startsWith(`| \`${name}\` |`));
+    assert.ok(row, `no row for ${name}`);
+    const count = Number(row.split("|")[2].trim());
+    assert.equal(count, load(name).length, name);
+    total += count;
+  }
+  assert.match(table, new RegExp(`${total} vectors in ${VECTOR_FILES.length} files`));
+});
+
+test("MAP-9 and DIF-2: one bad seal inside the period refuses the whole period", async () => {
+  const { fixtureFilesWithBadSeal } = await import("./generate.ts");
+  const [fixture] = load("period-fixture.json");
+  const dir = mkdtempSync(join(tmpdir(), "reward-fixture-"));
+  try {
+    const files = fixtureFilesWithBadSeal();
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), text);
+    }
+    const records = fixture.input.records.map((file: any) => ({ ...file, blake2b: blake2b(Buffer.from(files[file.path]), 32).toString("hex") }));
+    const refused = { ...fixture, input: { ...fixture.input, records }, expected: { refused: "bad-seal" } };
+    assert.deepEqual(checkFile("period-fixture.json", [refused], dir), []);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+const refusalsOf = (file: string) => new Set(load(file).map((vector: any) => vector.expected.refused));
+
+test("F1 (POST-10, EXP-3, CAN-4): an output paid to the treasury carries no datum and no reference script", () => {
+  const refused = refusalsOf("value.json");
+  for (const code of ["treasury-datum", "treasury-reference-script", "return-datum", "return-reference-script"]) assert.ok(refused.has(code), code);
+  assert.equal(named("value.json", "treasury: the change output carries a datum hash").expected.refused, "treasury-datum");
+  assert.equal(named("value.json", "return: an expired pot's output carries a datum hash").expected.refused, "return-datum");
+  assert.deepEqual(named("value.json", "return: the pot's whole value back to the treasury").expected, { accepted: true });
+});
+
+test("F3 (POST-10, POST-13, EXP-3): treasury values hold lovelace and cMATRA only, and a post spends a bounded number of them", () => {
+  const refused = refusalsOf("value.json");
+  for (const code of ["treasury-input-asset", "treasury-output-asset", "treasury-cmatra", "too-many-treasury-inputs", "too-many-treasury-outputs", "return-asset", "pot-asset"]) {
+    assert.ok(refused.has(code), code);
+  }
+  assert.equal(named("value.json", "treasury: a junk asset in the change output").expected.refused, "treasury-output-asset");
+  assert.equal(named("value.json", "treasury: an input that holds a junk asset").expected.refused, "treasury-input-asset");
+  assert.deepEqual(named("value.json", "treasury: MAX_TREASURY_INPUTS inputs into one output").expected, { accepted: true });
+});
+
+test("F2 (POST-12): a period is posted no earlier than its hold block could have been made", () => {
+  for (const eras of [5, 1]) {
+    const at = named("time.json", `post-clock: period_eras ${eras}, lower bound at the earliest time`);
+    const early = named("time.json", `post-clock: period_eras ${eras}, lower bound one millisecond early`);
+    assert.deepEqual(at.expected, { accepted: true });
+    assert.deepEqual(early.expected, { refused: "too-early" });
+    assert.equal(BigInt(at.input.lo) - BigInt(early.input.lo), 1n);
+    assert.equal(at.input.period_eras, eras);
+  }
+  assert.deepEqual(named("time.json", "post-chain: one validity window posts one period and refuses the next").expected, { posted: 1 });
+  assert.ok(named("time.json", "post-chain: a backlog whose periods have all ended posts at once").expected.posted >= 5);
+});
+
+test("F2 (REG-1, section 9.1): the registry datum carries the chain clock and is version 3", () => {
+  const datum = named("plutus-data.json", "the registry datum at mint");
+  assert.equal(datum.expected.data.fields.length, 23);
+  assert.equal(datum.expected.data.fields[0].int, "3");
+  assert.equal(datum.input.value.slot_ms, "6000");
+  for (const code of ["bad-clock", "bad-version"]) assert.ok(refusalsOf("registry-mint.json").has(code), code);
 });

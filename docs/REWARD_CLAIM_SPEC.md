@@ -1,12 +1,12 @@
-# Reward claim interface, revision 2
+# Reward claim interface, revision 3
 
 This document is the normative interface for paying Materios block authors in cMATRA on Cardano without trusting a single payer. Every implementation lane builds against it and against the vectors in `tools/reward-vectors/vectors/`. Where this text and a vector disagree, that is a defect in this lane. Stop and report it; neither side wins by default.
 
-The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Rules are numbered so that tests can cite them. A rule's number never changes; a removed rule keeps its number and is marked removed. Section 14 lists every rule that revision 2 changed or added, and section 15 says what each build lane has to change.
+The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Rules are numbered so that tests can cite them. A rule's number never changes; a removed rule keeps its number and is marked removed. Section 14 lists every rule that revision 3 changed or added, section 15 says what each build lane has to change, and section 16 keeps the list of revision 2.
 
-Revision 2 changes bytes: the root digest, the statement file, the 8746 anchor and the registry datum all carry version 2. Nothing made under revision 1 is accepted under revision 2.
+Revision 3 changes one encoding: the registry datum gains `chain_start_ms` and `slot_ms` (POST-12) and carries version 3, so no registry minted under revision 2 is a revision 3 registry. The root digest, the statement file, the 8746 anchor and the record keep version 2 and their bytes. Revision 3 also changes which Cardano outputs count as registrations (MAP-3, MAP-10, MAP-12), so a statement built under revision 2's literal reading of MAP-3 can differ from the one revision 3 builds, and it closes three ways to freeze or drain the treasury that a red team of lane C found (POST-10, POST-12, POST-13, EXP-3).
 
-Code citations are relative to the repository root at `origin/main` 6ae94d8. Partner-chains citations are to the dependency pinned in `partnerchain/Cargo.lock` (tag v1.5.1, commit 20e607f). Citations of lane C are to `cardano/reward-claim/` at 52650c2a, and of lane B1 to `tools/reward-statement/` at fe30dd80.
+Code citations are relative to the repository root at `origin/main` 6ae94d8. Partner-chains citations are to the dependency pinned in `partnerchain/Cargo.lock` (tag v1.5.1, commit 20e607f), or to its vendored copy under `partnerchain/vendor/`. Substrate citations are to polkadot-sdk tag `polkadot-stable2409-4` (commit c455194), the pin of `partnerchain/Cargo.lock`, under `substrate/`, and to the crates it locks: schnorrkel 0.11.5, merlin 3.0.0 and secp256k1 0.28.2. Citations of lane C are to `cardano/reward-claim/` at d72f2b0f, of lane B1 to `tools/reward-statement/` at 626cc4f6, and of lane B2 to `tools/reward-recomputer/` at 3e5e5227.
 
 ## 1. Model
 
@@ -14,7 +14,7 @@ Once per period, an off-chain builder computes how many finalized Materios block
 
 The same statement is published under Cardano metadata label 8746. Plutus cannot read metadata, so that copy is for watchers: a guardian compares it, the posted root and its own recomputation, and cancels the pot before it opens if they differ.
 
-Trust: a claim is correct if M of N signers are honest, or if the guardian cancels a wrong pot before it opens. A colluding signer quorum can misallocate at most one period's cap per period. It cannot reach the rest of the treasury, pay a pool's leaf to an address the pool did not choose, or cause a leaf to be paid twice. The guardian can only send an unopened pot back to the treasury and clear a pending signer rotation.
+Trust: a claim is correct if M of N signers are honest, or if the guardian cancels a wrong pot before it opens. A colluding signer quorum can move at most `period_cap` for each period that can have ended: by any time `t`, at most `period_cap` times the number of periods `p` whose earliest posting time `chain_start_ms + hold_block(p) × slot_ms` (POST-12) is at or before `t`, less what the guardian cancels. A Materios block takes at least one slot, so no honest post waits longer than the chain itself, a backlog after an outage is posted at once, and a quorum can never post ahead of the chain's clock. It cannot reach the rest of the treasury, freeze it, pay a pool's leaf to an address the pool did not choose, or cause a leaf to be paid twice. The guardian can only send an unopened pot back to the treasury and clear a pending signer rotation.
 
 This interface changes nothing in the runtime. A root committed by the runtime is a later lane and will be a new statement source under the same leaf, tree and digest encodings.
 
@@ -33,6 +33,7 @@ This interface changes nothing in the runtime. A root committed by the runtime i
 | `CARDANO_STABILITY_BLOCKS` | 2160 | Cardano security parameter k |
 | `MAX_POST_VALIDITY_MS` | 3 600 000 | OPEN-3 |
 | `MAX_POT_LOVELACE` | 5 000 000 | the most lovelace the treasury gives a pot (POST-10) |
+| `MAX_TREASURY_INPUTS` | 8 | the most treasury inputs a post spends (POST-13) |
 | `REGISTRY_NAME` | the 15 ASCII bytes `reward-registry` (`7265776172642d7265676973747279`) | asset name of the registry NFT (REG-5) |
 
 `ERAS_PER_PERIOD`, `PERIOD_BLOCKS` and `HOLD_BLOCKS` were constants in revision 1. They are removed: the period length and the holding delay are deployment parameters.
@@ -51,6 +52,8 @@ A deployment fixes these values once. With a registry they are fields of the reg
 | `claim_delay_ms`, `claim_window_ms`, `rotation_delay_ms` | delays on Cardano (OPEN-3) | 0 to `MAX_AMOUNT` |
 | the signer set and the guardian set | ENC-12, REG-1 | |
 | `first_period` | the first period the deployment's digest chain covers | 0 to 2^32 − 1 |
+| `chain_start_ms` | a POSIX time in milliseconds no later than one slot before the slot of Materios block 1: `(slot(1) − 1) × slot_ms` or less (DEP-4) | 0 to `MAX_AMOUNT` |
+| `slot_ms` | the Materios slot length, `SLOT_MS` | 1 to `MAX_AMOUNT` |
 
 `period_blocks = ERA_LENGTH × period_eras`.
 
@@ -70,6 +73,8 @@ These are the values decided for the mainnet deployment. They are inputs to the 
 
 `rate` and `period_cap` are stored in base units: with `d` decimals, `rate = 5 × 10^d` and `period_cap = 360 000 × 10^d`. The cMATRA policy id and its decimals are deployment inputs that this document does not set; `d` can be at most 13 for the cap to stay below `MAX_AMOUNT`. Because the cap equals the rate times the blocks of a period, AMT-2 never scales a mainnet period down. A period pays at most 360 000 cMATRA and a year has 73 periods, so the bucket lasts at least 319 periods, a little over four years, and longer for every block authored by a seat that earns nothing (MAP-6).
 
+Protocol parameters, informative, as read from preprod Koios `cli_protocol_params` on 2026-11-23 (protocol version 11): `maxTxExecutionUnits` 17 500 000 memory and 10 000 000 000 steps, `maxBlockExecutionUnits` 77 500 000 and 20 000 000 000, `maxValueSize` 5000 bytes, `maxTxSize` 16 384 bytes, `utxoCostPerByte` 4310. The red team of lane C measured against a mainnet transaction limit of 16 500 000 memory and 10 000 000 000 steps, which this lane did not read from mainnet. Lane C measures against the lower of the two networks' limits.
+
 Preprod may use `period_eras` 1, a period of one day. A deployment that changes `period_eras` SHOULD keep `period_cap = rate × 14400 × period_eras`. The vectors use `period_eras` 5 with `hold_blocks` 14400 by default and carry cases for `period_eras` 1; their rate of 2500000 and cap of 10^12 are arbitrary numbers.
 
 ## 3. Hashes and signatures
@@ -79,6 +84,8 @@ Preprod may use `period_eras` 1, a period of one day. A deployment that changes 
 | Leaf, node and empty hashes; root digest; rotation digest; record, set and configuration digests | BLAKE2b-256 (RFC 7693, 32-byte digest, no key) | Plutus V3 builtin `blake2b_256`; one function for the whole interface |
 | Pool id from a cold verification key | BLAKE2b-224 (28-byte digest, no key) | It is how Cardano derives a pool id and a key hash, so the pool id equals the hash a required signer is listed under; Plutus V3 builtin `blake2b_224`. Partner-chains derives the same value at `MainchainKeyHash::from_vkey` |
 | Root-signer, rotation, claim and registration signatures | Ed25519 (RFC 8032), verified as HSH-4 says | Plutus builtin `verify_ed25519_signature`; the key type of a Cardano cold key |
+| The sidechain signature of a registration (MAP-3 check 3) | secp256k1 ECDSA by public-key recovery over BLAKE2b-256, verified as HSH-5 says | the runtime's check; the registration tooling signs so |
+| The Aura seal of a Materios header (MAP-9) | sr25519 (Schnorrkel over Ristretto255, Merlin transcript), verified as HSH-6 says | Substrate's Aura authority key type |
 
 - **HSH-1.** BLAKE2b-256 is not BLAKE2b-512 truncated: the digest length is part of the parameter block. An implementation MUST use a real 32-byte (or 28-byte) BLAKE2b. `node:crypto` offers only `blake2b512` and rejects other lengths, which is why `tools/reward-vectors/blake2b.ts` exists.
 - **HSH-2.** SHA-256 is not used anywhere in this interface. The checkpoint tree in operator-kit (`daemon/merkle.py`: SHA-256, a single leaf is its own root, an odd level duplicates its last node, no leaf or node tags) MUST NOT be reused for reward statements. Duplicating the last node makes two different leaf lists hash to the same root, and without tags an interior node can be presented as a leaf.
@@ -112,6 +119,34 @@ Preprod may use `period_eras` 1, a period of one day. A deployment that changes 
   Substrate verifies a registration with the ZIP-215 rules, which accept non-canonical encodings, points of small order and any signature that satisfies the equation after multiplying by 8. A registration that Substrate accepts and HSH-4 refuses earns nothing. That is deliberate: such a signature can only be made on purpose, and paying it would make the statement depend on which library a recomputer links. `ed25519.json` holds signatures of each kind; `zip215_accepts` in their input is informative and is computed by the generator only.
 
   A library that already checks steps 1 and 6 as written (OpenSSL through `node:crypto` does) needs only the byte tests of steps 2 to 5 in front of it. A library that multiplies by the cofactor, or that does not reduce `k`, gives other answers for a key with a small-order component and MUST NOT be used.
+
+### 3.2 The sidechain signature
+
+- **HSH-5.** The sidechain signature of MAP-3 check 3 is decided exactly as the runtime decides it. `verify_sidechain_signature` (`vendor/authority-selection-inherents/src/filter_invalid_candidates.rs:247-266`) appends a recovery byte `v` of 27 and then 28 to the 64 signature bytes and calls `ecdsa::Signature::verify` (sp_runtime `primitives/runtime/src/traits.rs:129-139`), which hashes the message with BLAKE2b-256 and calls the host function `secp256k1_ecdsa_recover_compressed` version 2 (`primitives/io/src/lib.rs:1192-1205`). That maps `v` 27 and 28 to recovery ids 0 and 1, parses `r ‖ s` as a compact recoverable signature, recovers the key with libsecp256k1 and compares its 33-byte compressed encoding with the signer's key. With the key `K` (the datum's `sidechain_pub_key`), the signature `σ` (its `sidechain_signature`) and the message `M` (the same CBOR bytes MAP-3 check 2 covers), the signature is valid when all of these hold, checked in this order. The name in brackets is the `refused_by` value in `secp256k1.json`.
+  1. `K` is 33 bytes [`key-length`]. The runtime refuses another length before any signature (`:182-184`); MAP-3 names that step `sidechain-key`.
+  2. `σ` is 64 bytes [`signature-length`] (`:252-253`). A 65-byte signature that carries its own `v` is refused.
+  3. `r` and `s`, the two 32-byte halves of `σ` read big-endian, satisfy `1 ≤ r < n` [`r-range`] and `1 ≤ s < n` [`s-range`], where `n` is the order of secp256k1. libsecp256k1 refuses an `r` or `s` of `n` or more when it parses the signature and refuses 0 when it recovers.
+  4. `e` is BLAKE2b-256 of `M`, read big-endian and reduced modulo `n`. The message is not hashed with SHA-256, and the hash is not hashed again.
+  5. `r` is the x-coordinate of a point of the curve [`no-point`].
+  6. For recovery id 0 and then 1, `R` is the point with x-coordinate `r` and an even (id 0) or odd (id 1) y-coordinate, and `Q = r⁻¹(sR − eG)`. The signature is valid if, for either id, `Q` is not the identity and its compressed encoding is `K` byte for byte [`other-key`].
+
+  There is no low-s rule: libsecp256k1 recovers from a signature with `s > n/2`, and the runtime accepts it, so HSH-5 accepts it. Recovery ids 2 and 3, whose `R` has x-coordinate `r + n`, are never tried. A `K` whose first byte is not `02` or `03`, or that encodes no point, is never the recovered key and is refused as `other-key`. Where `K` encodes a point `Q`, the rule is the same as: `X = [e/s]G + [r/s]Q` is not the identity and the x-coordinate of `X` is `r` itself, not merely `r` modulo `n`; the checker computes it that way.
+
+  Known to match: lane B2's `reward_recomputer/secp256k1.py`, the generator's `generate-crypto.ts` (both by recovery) and the checker's `check-curves.ts` (by the equation above) agree on every entry of `secp256k1.json`, which holds the sidechain signature of a real preprod registration. A verifier that enforces low s (libsecp256k1's `secp256k1_ecdsa_verify`, BIP 62) refuses signatures the runtime accepts and MUST NOT be used as it is. A verifier that accepts an `X` whose x-coordinate is `r + n` differs from HSH-5 only on signatures that need a nonce whose point has an x-coordinate of `n` or more, which nobody can find (about one nonce in 2^127).
+
+### 3.3 The Aura seal
+
+- **HSH-6.** A seal is decided exactly as `sp_core::sr25519::Pair::verify` decides it (`primitives/core/src/sr25519.rs:261-265`), which Aura calls with the header's pre-hash (`client/consensus/aura/src/standalone.rs:313-315`). With the public key `A` (32 bytes), the message `m` (the 32-byte pre-hash of MAP-9) and the signature `σ` (64 bytes), the seal is valid when all of these hold, checked in this order. The name in brackets is the `refused_by` value in `seal.json`.
+  1. `σ` is 64 bytes [`signature-length`].
+  2. The top bit of `σ[63]` is set [`not-marked`]: schnorrkel's `Signature::from_bytes` (`schnorrkel-0.11.5/src/sign.rs:115-133`) refuses a signature without it, which is how it tells sr25519 from Ed25519.
+  3. `s`, the bytes `σ[32..64]` with that bit cleared, read little-endian, is below `L = 2^252 + 27742317777372353535851937790883648493` [`s-range`] (`check_scalar`, `sign.rs:64-79`).
+  4. `A` is a canonical Ristretto255 encoding: RFC 9496 section 4.3.1 decodes it [`key-encoding`] (`PublicKey::from_bytes`).
+  5. The challenge `k` comes from a Merlin 3.0 transcript, which is STROBE-128 over Keccak-f[1600] with the protocol label `Merlin v1.0`: `T = Transcript::new("SigningContext")`, then `T.append_message("", "substrate")`, `T.append_message("sign-bytes", m)`, `T.append_message("proto-name", "Schnorr-sig")`, `T.append_message("sign:pk", A)`, `T.append_message("sign:R", σ[0..32])`, and `k` is the 64 bytes of `T.challenge_bytes("sign:c")` read little-endian and reduced modulo `L`. This is schnorrkel's `verify_simple` under the signing context `substrate` (`SIGNING_CTX`, `sr25519.rs:49`; `context.rs:190-206`; `sign.rs:228-258`) on Merlin's `append_message` and `challenge_bytes` (`merlin-3.0.0/src/transcript.rs:69-100`, `:175-179`).
+  6. `R' = [s]B − [k]A`, with `B` the Ristretto255 base point, encodes by RFC 9496 section 4.3.2 to exactly the bytes `σ[0..32]` [`equation`]. `σ[0..32]` is compared as bytes and is never decoded.
+
+  The verdict and the pre-hash are normative. The step names are informative for an implementation whose library reports only a verdict; one that names a step names the first that fails.
+
+  Known to match: py-sr25519-bindings 0.2.3 (`sr25519.verify(signature, message, public_key)`), the generator's `generate-crypto.ts` and the checker's `check-curves.ts`. All three accept the four preprod seals of `seal.json` and refuse its tampered ones, the generator accepts all 501 seals of lane B1's preprod record file `records-0002861399.jsonl`, and py-sr25519-bindings accepts signatures the generator makes. Lane B2 verifies real preprod seals with py-sr25519-bindings. Lane B1 has no sr25519. A Schnorrkel verifier that does not take the signing context `substrate` and the `sign-bytes` label, or that accepts an unmarked signature (schnorrkel's `verify_simple_preaudit_deprecated`), MUST NOT be used.
 
 ## 4. Encodings
 
@@ -170,7 +205,7 @@ root_digest = BLAKE2b-256(
 ```
 
 - **ENC-10.** The preimage is the one above: the tag ends in `v2`, and `period_eras` and `hold_blocks` stand between the registry NFT and the period. `prev_digest` is the registry's `last_digest`: the digest of the statement posted for `period − 1`, or 32 zero bytes for the first period a registry accepts.
-- **ENC-11.** With a registry, `registry_policy` is the registry script hash and `registry_name` is `REGISTRY_NAME` (REG-5). Before a registry exists (the interim, where FPS pays from a float against the same statements), `registry_policy` is 28 zero bytes and `registry_name` is empty, and `prev_digest` is 32 zero bytes for the period `first_period`. A registry never accepts an interim digest because its own policy id is in the preimage. The digest chain starts again from zero bytes when a registry is deployed.
+- **ENC-11.** With a registry, `registry_policy` is the registry script hash and `registry_name` is `REGISTRY_NAME` (REG-5). Before a registry exists (the interim, where FPS pays from a float against the same statements), `registry_policy` is 28 zero bytes and `registry_name` is empty, and `prev_digest` is 32 zero bytes for the period `first_period`. A registry never accepts an interim digest because its own policy id is in the preimage. The digest chain starts again from zero bytes when a registry is deployed. The two fields are a pair: a configuration with the zero policy id and a name, or with another policy id and a name other than `REGISTRY_NAME`, names no deployment and is refused as `bad-parameters` (BLD-15 step 1). The root digest itself encodes any name of 0 to 32 bytes, which `digest.json` pins.
 
 The length byte stays in the preimage so that the interim and a registry share one layout. `digest.json` also encodes a 32-byte name, which no registry has, to pin the layout for every length.
 
@@ -241,21 +276,26 @@ From a Materios node the implementer operates, for every block `n` of the period
 
 Once per period, at the state of `last_block(p)`: `Sidechain.GenesisUtxo` and `SessionCommitteeManagement.MainChainScriptsConfiguration` (`committee_candidate_address`, `permissioned_candidates_policy_id`).
 
-From Cardano, up to the snapshot of MAP-5:
+From Cardano, up to the snapshot of MAP-5, each output with the bytes of the transaction that created it and the block that transaction is in (MAP-12):
 
-4. Every transaction output ever created at `committee_candidate_address` that carries an inline datum, with the inputs of the transaction that created it and the block it is in. Spent outputs are included.
-5. Every output ever created that holds a token of `permissioned_candidates_policy_id`, with its datum.
+4. Every transaction output ever created at `committee_candidate_address`, whatever datum it carries: inline, by hash, or none. Spent outputs are included.
+5. Every output ever created that holds a token of `permissioned_candidates_policy_id`, whatever datum it carries.
 
 ### 6.2 Rules
 
 - **MAP-1 (author).** Let `A = Aura.Authorities` at the parent of `n` and `s` the slot of `n`. The author index is `i = s mod len(A)` and the author key is `A[i]`. This is the pallet's rule (`orinq-receipts/src/lib.rs:1210-1218`). `OrinqReceipts` has pallet index 11 and the session pallet index 17 (`runtime/src/lib.rs:1488`, `:1497`), so the pallet reads the authority set before any rotation in block `n`: the set at the parent state. An empty `A` has no author and the period is refused with `author-not-in-authority-set`.
 - **MAP-2 (seat).** Let `C = CurrentCommittee.committee` at the parent of `n`. The block's seat is `C[i]` if `len(C) == len(A)` and `C[i].keys.aura == A[i]`. Otherwise the block is unattributed. The committee and the session's validator list are replaced together, in order (`rotate_committee_to_next_epoch`, `vendor/pallet-session-validator-management/src/lib.rs:421`), so a mismatch means that assumption broke.
-- **MAP-3 (valid registration).** A registration is an output of item 4 whose datum decodes as `RegisterValidatorDatum::V0` (partner-chains `toolkit/primitives/plutus-data/src/registered_candidates.rs:38`) and which passes the three checks of `validate_registration_data` (`vendor/authority-selection-inherents/src/filter_invalid_candidates.rs:169`):
-  1. `stake_ownership.signature` is an Ed25519 signature, valid under HSH-4, by `stake_ownership.pub_key` (the pool's cold key) over the CBOR encoding of the Plutus datum of `RegisterValidatorSignedMessage { genesis_utxo, sidechain_pub_key, registration_utxo }` (`:17`, `:222`);
-  2. `sidechain_signature` is an ECDSA signature by `sidechain_pub_key` over the same bytes (`:247`);
-  3. `registration_utxo` is one of the inputs of the transaction that created the output (`:268`).
+- **MAP-3 (valid registration).** A registration is an output of item 4 that carries a datum, inline or by hash, whose bytes MAP-10 and MAP-12 establish and which decode as `RegisterValidatorDatum::V0`: the versioned form `[own_pkh, appendix, 0]` or the legacy constructor (partner-chains `toolkit/primitives/plutus-data/src/registered_candidates.rs:119-170`, `lib.rs:94-102`). It is valid when it passes the checks of `validate_registration_data` (`vendor/authority-selection-inherents/src/filter_invalid_candidates.rs:169-207`) in that function's order. The name in brackets is the `refused_by` value in `registration.json`; a datum that does not decode is refused as [`datum`].
+  1. `aura_pub_key` is 32 bytes [`aura-key`], `grandpa_pub_key` is 32 bytes [`grandpa-key`] and `sidechain_pub_key` is 33 bytes [`sidechain-key`] (`:174-185`).
+  2. `stake_ownership.signature` is 64 bytes and an Ed25519 signature, valid under HSH-4, by `stake_ownership.pub_key` (the pool's cold key) over `M`, the CBOR encoding of the Plutus datum of `RegisterValidatorSignedMessage { genesis_utxo, sidechain_pub_key, registration_utxo }` as `serialiseData` writes it (`:17-22`, `:187-196`, `:222-241`) [`cold-signature`].
+  3. `sidechain_signature` is valid under HSH-5 for `sidechain_pub_key` over `M` (`:197-201`) [`sidechain-signature`].
+  4. `registration_utxo` is one of the inputs of the transaction that created the output, as that transaction's body lists them (`:268-274`) [`registration-utxo`].
 
-  Stake is not checked. Materios state already records which seats sat, so the Ariadne selection is never re-run. Check 1 is stricter than the runtime's (HSH-4): a registration the runtime accepted can earn nothing here.
+  An output of item 4 that carries no datum, or a datum hash whose preimage its creating transaction does not carry (MAP-10), is not a registration and is skipped; the period is not refused. Stake is not checked. Materios state already records which seats sat, so the Ariadne selection is never re-run. Check 2 is stricter than the runtime's (HSH-4): a registration the runtime accepted can earn nothing here.
+
+  The runtime counts a registration by hash as it counts an inline one. The db-sync follower, the node's default (`node/src/main_chain_follower.rs:26-60`), selects each output's datum with `LEFT JOIN datum ON tx_out.data_hash = datum.hash` (`vendor/db-sync-follower/src/db_model.rs:515`, `:526`). db-sync sets `tx_out.data_hash` for an output with a datum hash and for one with an inline datum, and its `datum` table holds every datum it has seen inline or in a witness set. `parse_candidates` (`vendor/db-sync-follower/src/candidates/mod.rs:242-277`) then requires a datum and decodes it the same way whichever kind the output carries; an output with no datum it can find is logged and skipped (`:246-249`, `:269-274`). The yaci follower reads only the inline datum (`vendor/yaci-follower/src/db_model.rs:155`, `:162-165`, `:474`) and does not see a registration by hash (OPEN-18).
+
+  Every registration and every permissioned candidates output on Materios preprod is inline on chain: the body of each creating transaction holds the datum option `[1, #6.24(bytes)]`. Koios preprod reports these outputs with `inline_datum` set to `{"bytes": null, "value": null}` and with a `datum_hash`, the hash of the inline datum. That report is why lane B1 counted them (it fetched the bytes by hash) and lane B2 did not (it took the missing bytes to mean no inline datum). Neither reading of the report is safe, which is why MAP-12 takes outputs from the transaction's own bytes. `registration.json` holds the preprod registration of seat `74379dc2…` read that way: inline, valid, pool `9dad1298e000107e55a0efbd8b6fc5c0be08901303b25dbfb89dbe71`.
 - **MAP-4 (pool of a seat).** A registration matches a seat when its `sidechain_pub_key`, `aura_pub_key` and `grandpa_pub_key` equal the seat's cross-chain key, Aura key and GRANDPA key. Let `K` be the set of distinct `stake_ownership.pub_key` values over all valid registrations in the snapshot that match the seat. If `K` has exactly one key `k`, the seat's pool is `BLAKE2b-224(k)`. If `K` is empty or has more than one key, the seat has no pool.
 
   The Aura key alone is not a binding: the registration signatures do not cover it, so anyone could register another operator's Aura key. The cross-chain key is covered by both signatures, and its signature is bound to a transaction input only its holder's registration can spend. Only the holder of a cross-chain key can create a second match, so an ambiguous seat is self-inflicted (OPEN-6).
@@ -263,12 +303,20 @@ From Cardano, up to the snapshot of MAP-5:
 - **MAP-6 (permissioned seats earn nothing).** A seat has no pool if its cross-chain key appears in the permissioned candidates list of any output of item 5 in the snapshot (OPEN-5). The genesis committee, a pinned committee (`runtime/src/lib.rs:945`) and every permissioned seat therefore earn nothing unless a pool registered the same three keys and the key was never listed as permissioned. This covers FPS's own seats, which are all permissioned.
 - **MAP-7 (count).** `blocks(P)` is the number of blocks in the period whose seat's pool is `P`. A pool with several seats has one leaf. Blocks that are unattributed or whose seat has no pool are counted in the statement's evidence as `blocks_unpaid` and paid to no one; their share is never moved out of the treasury.
 - **MAP-8.** An implementation MAY cache parent-state reads across blocks only if it proves the two storage values unchanged between them (for example by comparing storage hashes at each block). It MUST NOT assume they change only at fixed block numbers.
-- **MAP-9 (Aura seal).** The last digest log of a header is the seal: SCALE `DigestItem::Seal` (first byte `0x05`), engine id `aura`, and a 64-byte sr25519 signature. It is valid when it verifies, under the Schnorrkel signing context `substrate`, by the author key `A[i]` of MAP-1, over the BLAKE2b-256 hash of the SCALE-encoded header with the seal log removed. A header whose last log is not such a seal, or whose seal does not verify, is refused with `bad-seal`.
+- **MAP-9 (Aura seal).** The last digest log of a header is the seal: SCALE `DigestItem::Seal` (first byte `0x05`), engine id `aura`, and a SCALE `Vec<u8>` payload of exactly 64 bytes, so that the log is the 69 bytes `05 61757261 0101` followed by the signature. Substrate decodes the payload with `DecodeAll` (`primitives/runtime/src/generic/digest.rs:376-380`), so a payload of another length is no seal. Aura pops the last log and hashes what remains (`client/consensus/aura/src/standalone.rs:297-313`): the pre-hash is BLAKE2b-256 of the SCALE-encoded header with that log removed, its digest length prefix counting one log fewer. The seal is valid when HSH-6 accepts it for the author key `A[i]` of MAP-1 and the 32-byte pre-hash as the message. A header whose last log is not such a seal, or whose seal HSH-6 refuses, is refused with `bad-seal`. `seal.json` holds four preprod headers with their seals and authors, a seal the generator made, and seals and headers that fail each step.
 
   A recomputer (lane B2) MUST verify the seal of every block of the period. A builder SHOULD. A builder that does not says so in its report; its statement is still checked by recomputers that do. Without the seal, the author is whoever the slot arithmetic names, and a header that claims another slot is caught only by its hash being finalized.
-- **MAP-10 (datum source).** The bytes of a datum, its CBOR as it is on chain, are what counts. An implementation MAY read a provider's JSON form of a datum only if it encodes that form to CBOR and the BLAKE2b-256 of the result equals the datum hash the chain records for the output. Otherwise it MUST obtain the bytes, check them against that hash, and decode them itself. When it can do neither for an output of item 4 or 5 it refuses the period with `datum-unavailable`; it does not skip the output.
+- **MAP-10 (datum source).** The bytes of a datum, its CBOR as it is on chain, are what counts, and they come from the transaction that created the output (MAP-12). An inline datum's bytes are the bytes the output carries in the transaction body. The bytes of a datum by hash `h` are the element of the creating transaction's witness-set Plutus data whose BLAKE2b-256, taken over that element's own encoding, is `h`; the implementation MUST check that hash. An output whose datum hash no element of its creating transaction's witness set matches carries no datum this interface reads: it is not a registration (item 4), it lists no permissioned candidate (item 5), and the period is not refused. When the implementation cannot obtain the creating transaction, or the bytes it obtains do not hash to the transaction id, it refuses the period with `datum-unavailable`; it does not skip the output.
 
-  A provider can return a JSON form that no longer encodes to the on-chain bytes, because JSON does not keep the choice between definite and indefinite lengths. The check above catches that and a provider that returns another datum altogether.
+  A provider's JSON form of a datum, its datum hash field and its datum lookup by hash are not sources. JSON does not keep the choice between definite and indefinite lengths, and preprod Koios reports inline datums as missing (MAP-3).
+
+  The preimage of a hash counts only from the creating transaction, for two reasons. Anyone can create an output at the candidate address with a datum hash whose preimage was never published; if such an output refused the period, every later period would be refused too, for the price of one output. And a preimage published later, in another transaction's witness set, would make the statement depend on when it was built. A registrant who wants its registration counted publishes the preimage in the registration's own transaction, so only a registrant can lose a registration this way. The runtime's db-sync path would take a preimage published later; such a registration earns nothing here.
+- **MAP-12 (Cardano transaction bytes).** An implementation reads every output of items 4 and 5, and the inputs MAP-3 check 4 needs, from the bytes of the transaction that created the output, taken from its own Cardano source (REC-1):
+  1. The transaction id is BLAKE2b-256 of the transaction body exactly as it is encoded in those bytes. It MUST equal the id under which the source listed the transaction; otherwise the bytes are not that transaction's and the period is refused with `datum-unavailable`.
+  2. The body gives the inputs (key 0, a list or a tag-258 set of `[transaction_id, index]`) and the outputs (key 1). An output is a map (key 0 address, key 1 value, key 2 datum option) or a legacy list `[address, value, datum_hash?]`. The address is compared byte for byte with the payload of the bech32 text of `committee_candidate_address`; the value holds a token of `permissioned_candidates_policy_id` when its multi-asset map has that policy; the datum option is `[0, h]` or a bare `h` for a hash and `[1, #6.24(bytes)]` for an inline datum.
+  3. The witness set, the second element of the transaction, gives the Plutus data (key 4, a list or a tag-258 set) that MAP-10 searches for a preimage.
+
+  A provider's JSON form of the outputs, inputs or datums is not used. The provider still decides which transactions exist and which block holds each, and so the snapshot boundary of MAP-5 and whether items 4 and 5 are complete; two recomputers on independent sources check each other on that (REC-1, REC-4). Koios serves the bytes as `tx_cbor`. `registration.json` holds the preprod registration and permissioned candidates transactions, and synthetic transactions with a datum by hash, with an unpublished preimage, with no datum and with bytes that are not the named transaction's.
 
 ### 6.3 State availability
 
@@ -332,11 +380,11 @@ A recorder follows the finalized head of a node its operator runs and appends on
   )
   ```
 
-- **RCD-2 (file).** A record file is UTF-8 text with one record per line and a line feed after every record. A line is the JSON object with the keys of RCD-1 in the order of the table and no whitespace. `set` is `{"authorities":[...],"committee":[{"cross_chain":...,"aura":...,"grandpa":...}]}` and `main_chain` is `{"genesis_utxo":{"tx_hash":...,"index":n},"committee_candidate_address":...,"permissioned_candidates_policy_id":...}`. `number`, `v` and `index` are JSON numbers. `set` MUST be present in the first record of a file and in every record whose `set_digest` differs from the previous record's; the same holds for `main_chain`. A recorder MAY start a new file at any block; its first record continues the chain through `prev`.
+- **RCD-2 (file).** A record file is UTF-8 text with one record per line and a line feed after every record. A line is the JSON object with the keys of RCD-1 in the order of the table and no whitespace. `set` is `{"authorities":[...],"committee":[{"cross_chain":...,"aura":...,"grandpa":...}]}` and `main_chain` is `{"genesis_utxo":{"tx_hash":...,"index":n},"committee_candidate_address":...,"permissioned_candidates_policy_id":...}`. `number`, `v` and `index` are JSON numbers. `set` MUST be present in the first record of a file and in every record whose `set_digest` differs from the previous record's; the same holds for `main_chain`. A recorder starts a new file when it starts and at the first block of every era (block `14400·e + 1`), and names each file `records-<n>.jsonl`, where `<n>` is the number of the file's first record in ten decimal digits with leading zeros. The first record of a file continues the chain through `prev`. A reader takes the files of its directory in the order of those numbers and reads no other file there.
 - **RCD-3 (writing).** A recorder writes a record only for a block at or below its node's finalized head, and only from state it read from its own node. When it cannot read the parent state of the next block (it was down for longer than the node keeps states), it stops. It does not skip the block, and the file cannot serve any period that contains it.
 - **RCD-4 (reading).** A reader takes the lines of one or more files in order from the first line of a file, and for each record checks, in this order: the line is the canonical line of its content (`not-canonical`); `v` is 1 (`bad-record`); `hash` is the hash of the header fields (`header-hash-mismatch`); the header has one Aura pre-runtime digest (`missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`) and `slot` is its payload (`bad-record`); `set` hashes to `set_digest`, or is `null` with `set_digest` equal to the previous record's, and likewise `main_chain` (`bad-record`); the set in force is not empty (`author-not-in-authority-set`) and `author` is the key the set and the slot give (`bad-record`); `record` is the record hash (`record-hash-mismatch`); `prev` is the previous record's `record` (`record-chain-broken`); `number` is the previous record's plus one (`block-gap`); `parent_hash` is the previous record's `hash` (`broken-chain`). The first line read is exempt from the three checks against a previous record, and must carry `set` and `main_chain`.
-- **RCD-5 (use).** A statement for period `p` may be built from record files only if the records read under RCD-4 include one for every block from `first_block(p)` to `last_block(p)` (`block-gap`), the `parent_hash` of the record of `first_block(p)` is the hash of block `first_block(p) − 1` as the implementer's own node reports it at or below its finalized head (`broken-chain`), and the `hash` of the record of `last_block(p)` is the hash reached in step 3 of PER-7 (`not-finalized`). The records then stand in for steps 4 of PER-7 and for items 1 and 3 of section 6.1, and the record of `last_block(p)`, with the latest `main_chain` at or before it, for the once-per-period read. PER-7 steps 1 to 3 are still run against the live node. The seal of MAP-9 is checked from `digest_logs`.
-- **RCD-6 (whose records).** A record file is evidence only to the operator whose recorder wrote it. A recomputer MUST NOT build from a record file made by the builder or by any other party (REC-1). The hash chain makes a file tamper-evident to its owner, and nothing more.
+- **RCD-5 (use).** A statement for period `p` may be built from record files only if the records read under RCD-4 include one for every block from `first_block(p)` to `last_block(p)` (`block-gap`), the `parent_hash` of the record of `first_block(p)` is the hash of block `first_block(p) − 1` as the implementer's own node reports it at or below its finalized head (`broken-chain`), and the `hash` of the record of `last_block(p)` is the hash reached in step 3 of PER-7 (`not-finalized`). The records then stand in for steps 4 of PER-7 and for items 1 and 3 of section 6.1, and the record of `last_block(p)`, with the latest `main_chain` at or before it, for the once-per-period read. Nothing is taken from a record file before every line read from it has passed RCD-4 and the three checks above have passed: the configuration of the once-per-period read comes after them (BLD-15 step 7). PER-7 steps 1 to 3 are still run against the live node. The seal of MAP-9 is checked from `digest_logs`.
+- **RCD-6 (whose records).** A record file is evidence only to the operator whose recorder wrote it. A recomputer MUST NOT build from a record file made by the builder or by any other party (REC-1). The hash chain makes a file tamper-evident to its owner, and nothing more. The rule is operational, because no code can tell who wrote a file: an implementation reads record files only from the one directory its configuration names, its own recorder writes there and nothing else does, and the operator runbook (lane F) says so. The record files of the differential fixture (section 11.1) are the one exception: they are test input, shared on purpose, and never evidence.
 
 `record.json` gives the header hash of a real Materios preprod block, the two digests, three records with their lines, and whole chains. The record entries of `negative.json` break one check each.
 
@@ -401,12 +449,14 @@ A recomputer or signer applies these checks in this order and refuses with the f
 | **STM-5** | Every `amount` equals AMT-2 applied to the leaves' `blocks`, the `rate` and the `period_cap` | `amount-mismatch` |
 | **STM-6** | `total` equals the sum of the amounts | `total-mismatch` |
 | **STM-7** | `root` equals the root of the leaves (ENC-6) | `root-mismatch` |
-| **STM-8** | The signatures satisfy ENC-13 over the root digest built from the checker's own `genesis_hash`, registry NFT, period parameters, next period and last digest. Checked only where a signer set is known | `duplicate-signature`, `unsorted-signatures`, `unknown-signer`, `bad-signature`, `insufficient-signatures` |
-| **STM-9** | The leaves equal the ones the checker derived itself under sections 5 and 6 | (recomputer only; see REC-4) |
+| **STM-8** | The signatures present satisfy ENC-13's checks of each pair over the root digest built from the checker's own `genesis_hash`, registry NFT, period parameters, next period and last digest; where the statement must be complete, there are at least `threshold` of them. Checked only where a signer set is known | `duplicate-signature`, `unsorted-signatures`, `unknown-signer`, `bad-signature`, then `insufficient-signatures` where the statement must be complete |
+| **STM-9** | The leaves equal the ones the checker derived itself under sections 5 and 6 (recomputer only; REC-4) | `leaves-mismatch` |
 
 A statement signed for another chain, another registry, another previous digest or other period parameters fails STM-8 as `bad-signature`.
 
 Where a signer set is known: the builder holds no signer set. It runs STM-1 and STM-8 only when one is supplied to it, and otherwise runs every other check and writes a statement with an empty `signatures` list. A recomputer that signs for a registry MUST take the signer set from that registry's datum and MUST run STM-1, and STM-8 over the signatures already on the statement (REC-9). In the interim no signer set exists on chain; whoever pays from the float checks signatures against the keys it has configured.
+
+Where the statement must be complete: a statement is collected by adding signatures to it, so it is complete only when it is posted or paid. STM-8 refuses `insufficient-signatures` at posting (POST-5, BLD-7), when paying from the float, and when a statement is checked as final (lane B2's `check-statement`). A recomputer that adds its own signature checks every pair already present and not their number. That is lane B2's reading, adopted: the threshold protects the treasury, and it is enforced where the treasury is spent.
 
 The `statement.json` vectors hold the fields these checks read, not whole files. Their expected value names the digest, the 8746 anchor, and `posts`: `pot` when `total > 0` and `empty` when it is 0 (AMT-6).
 
@@ -455,7 +505,9 @@ There are three scripts: the registry (one UTxO, identified by the registry NFT)
 
 - **INP-1.** Every input that pays the fee of a post, claim, expire, cancel or rotation, and every other input that is not the registry, the treasury or the pot as the transition allows, MUST be held by a verification key. A transaction that takes its fee from a native-script address is refused by POST-11, ROT-2 or POT-1. Funding (FND-1) runs no script and may come from any address.
 
-Lovelace may be added to the registry in any registry transition and to a pot in a claim. It is never removed, and no other quantity may differ from what the rules state (REG-2, CLM-9). `value.json` holds accepted and refused values for both, and for the treasury's lovelace in a post (POST-10).
+Lovelace may be added to the registry in any registry transition and to a pot in a claim. It is never removed, and no other quantity may differ from what the rules state (REG-2, CLM-9). `value.json` holds accepted and refused values for both, for the treasury inputs and outputs of a post (POST-10, POST-13), and for the output that returns a pot to the treasury (EXP-3, CAN-4).
+
+- **OUT-1 (outputs that are spent later).** Every output a transition pays to one of the three scripts carries a datum the scripts fix or no datum at all, and no reference script. The registry's continuation carries an inline `RegistryDatum` fixed by REG-2 and REG-3, a new pot an inline `PotDatum` fixed by POST-8, and a pot's continuation an inline datum fixed by CLM-9. An output paid to the treasury carries no datum (POST-10, EXP-3, CAN-4). Under Plutus V3 a script output with no datum can be spent (CIP-69), but one whose datum hash has no known preimage can never be: a treasury output with a datum hash would freeze everything in it. An output paid to a key (a claim's beneficiary, CLM-10) is the payee's to spend.
 
 Time bounds are the transaction's validity interval in POSIX milliseconds.
 
@@ -465,6 +517,7 @@ Time bounds are the transaction's validity interval in POSIX milliseconds.
   | Rule | Transition | Comparison |
   |---|---|---|
   | POST-7, ROT-3 | post, propose | `hi − lo ≤ MAX_POST_VALIDITY_MS` |
+  | POST-12 | post | `lo ≥ chain_start_ms + ((next_period + 1) × period_eras × 14400 + hold_blocks) × slot_ms` |
   | POST-8 | post | `open_time = hi + claim_delay_ms`, `expiry = open_time + claim_window_ms` |
   | ROT-3 | propose | `effective_time = hi + rotation_delay_ms` |
   | CLM-2 | claim | `lo ≥ open_time` and `hi < expiry` |
@@ -481,7 +534,7 @@ Time bounds are the transaction's validity interval in POSIX milliseconds.
 
 | # | Field | Type | Changes |
 |---|---|---|---|
-| 0 | `version` | `Int` = 2 | never |
+| 0 | `version` | `Int` = 3 | never |
 | 1 | `genesis_hash` | `Bytes(32)` | never |
 | 2 | `cmatra_policy` | `Bytes(28)` | never |
 | 3 | `cmatra_name` | `Bytes` (0 to 32) | never |
@@ -502,6 +555,8 @@ Time bounds are the transaction's validity interval in POSIX milliseconds.
 | 18 | `pending` | `Pending` | ProposeRotation, ActivateRotation, VetoRotation |
 | 19 | `period_eras` | `Int` | never |
 | 20 | `hold_blocks` | `Int` | never |
+| 21 | `chain_start_ms` | `Int` | never |
+| 22 | `slot_ms` | `Int` | never |
 
 `Pending` = constructor 0 `[]` (no rotation) or constructor 1 `[signers: List<Bytes(32)>, threshold: Int, effective_time: Int]`.
 
@@ -528,7 +583,7 @@ The registry script takes one parameter, `seed: OutputReference`, the output who
   | the output is at the registry script | `not-at-registry` |
   | the output holds no other asset | `extra-asset` |
   | the output has no reference script | `reference-script` |
-  | `version` is 2 | `bad-version` |
+  | `version` is 3 | `bad-version` |
   | `genesis_hash` is 32 bytes, `cmatra_policy` 28 bytes, `cmatra_name` at most 32 bytes | `bad-datum-bytes` |
   | `0 ≤ rate ≤ MAX_AMOUNT` | `bad-rate` |
   | `0 ≤ period_cap ≤ MAX_AMOUNT` | `bad-period-cap` |
@@ -541,6 +596,7 @@ The registry script takes one parameter, `seed: OutputReference`, the output who
   | `rotation_nonce` is 0 | `nonzero-nonce` |
   | `pending` is no rotation | `pending-rotation` |
   | `period_eras` and `hold_blocks` are in the ranges of section 2.2 | `bad-parameters` |
+  | `chain_start_ms` and `slot_ms` are in the ranges of section 2.2 | `bad-clock` |
 
   The mint checks all of them because none can be corrected later (REG-3). It cannot check that `treasury` and `pot` are the real scripts; section 9.8 does.
 - **REG-2.** Every registry transition has exactly one input holding the registry NFT and puts it back in output 0: at the same address (payment and stake credential), with an inline datum and no reference script, holding exactly the same quantity of every asset other than lovelace, and at least as much lovelace as the input (`asset-changed`, `lovelace-removed` in `value.json`). Anyone may add lovelace in any transition; no transition can take any out.
@@ -560,8 +616,12 @@ The registry script takes one parameter, `seed: OutputReference`, the output who
 - **POST-7.** `lo` and `hi` are finite and `hi − lo ≤ MAX_POST_VALIDITY_MS` (TIM-2).
 - **POST-8.** If `total > 0`, output 1 is the pot: at the datum's `pot` address exactly (payment and stake credential), with no reference script, holding exactly `total` of the cMATRA asset, lovelace, and no other asset. Its inline datum is the `PotDatum` of section 9.4 with every field fixed by the registry: the registry NFT, `period = next_period` (before the increment), `root`, `leaf_count`, `remaining = total`, `claimed` = `ceil(leaf_count / 8)` zero bytes, `open_time = hi + claim_delay_ms`, `expiry = open_time + claim_window_ms`, and the datum's cMATRA asset, `treasury`, `guardians` and `guardian_threshold`. The pot's lovelace has no upper bound; what the treasury may give toward it has one (POST-10).
 - **POST-9.** If `total == 0`, no output has the payment credential of the datum's `pot` address, under any stake credential, and no input has the treasury's payment credential.
-- **POST-10 (conservation).** Let `IN` be the sum of the values of all inputs whose payment credential is the treasury script, and `OUT` the sum of the values of all outputs whose address equals `treasury` exactly (payment and stake credential). Then cMATRA in `OUT` equals cMATRA in `IN` minus `total`; lovelace in `OUT` is at least lovelace in `IN` minus the smaller of the pot's lovelace and `MAX_POT_LOVELACE` (`treasury-lovelace` in `value.json`); every other asset in `OUT` is at least its quantity in `IN`. Treasury outputs carry no reference script.
+- **POST-10 (conservation).** Let `IN` be the sum of the values of all inputs whose payment credential is the treasury script, and `OUT` the sum of the values of all outputs whose address equals `treasury` exactly (payment and stake credential). Every treasury input holds lovelace and the cMATRA asset and nothing else (`treasury-input-asset` in `value.json`), and so does every treasury output (`treasury-output-asset`). cMATRA in `OUT` equals cMATRA in `IN` minus `total` (`treasury-cmatra`); lovelace in `OUT` is at least lovelace in `IN` minus the smaller of the pot's lovelace and `MAX_POT_LOVELACE` (`treasury-lovelace`). Treasury outputs carry no datum (`treasury-datum`) and no reference script (`treasury-reference-script`), as OUT-1 requires.
+
+  Why no other asset: comparing values costs a validator time that grows with the square of the number of assets in them. With "every other asset at least its quantity", about 75 assets minted by anyone into one treasury output (390 bytes, under `maxValueSize`) put every later post over the memory limit, for good; the red team measured 16 039 257 memory units for 74 such assets and a refusal at 76 (`skeptics/s3/measure_s3_fine.log` of its run). A UTxO that anyone sends to the treasury address with another asset is never spent by a post. That is harmless: it holds only what its sender gave, and the treasury's own funds stay in clean outputs. A post builder (BLD-7) and the deployment verifier never select such a UTxO, and funding (BLD-10) never makes one.
 - **POST-11.** The only script inputs are the registry input and treasury inputs (INP-1).
+- **POST-12 (the chain's clock).** `lo` is finite and at least `chain_start_ms + hold_block(next_period) × slot_ms`, which is `chain_start_ms + ((next_period + 1) × period_eras × 14400 + hold_blocks) × slot_ms` (TIM-2; `too-early` in `time.json`). A Materios block has a later slot than its parent, and block 1's slot starts at least `slot_ms` after `chain_start_ms` (section 2.2), so block `n` cannot exist before `chain_start_ms + n × slot_ms`. A statement for period `p` needs block `hold_block(p)` finalized (PER-4), so an honest post is never refused. A quorum that signs future periods cannot post them before they could have ended, and so can never move more than the trust paragraph of section 1 states. Without this rule a quorum could post periods `p, p + 1, …, p + k` in one validity window, each moving `period_cap`, and the guardian would have to cancel each before its open time, with every cancelled period lost (OPEN-4). The root digest does not carry `chain_start_ms` or `slot_ms`: they are fields of the registry datum, which the digest binds through the registry NFT (REG-5) and which never change (REG-3).
+- **POST-13.** A post spends at most `MAX_TREASURY_INPUTS` treasury inputs (`too-many-treasury-inputs`) and pays at most one output to `treasury` (`too-many-treasury-outputs`). The second bound keeps posts from splitting the treasury into pieces too small for the first. The red team measured a post of five leaves with one treasury input at 583 685 memory units and 387 851 209 steps (3.5% and 3.9% of the mainnet limits). With values of lovelace and cMATRA only, each further treasury input adds a constant cost; the worst case this rule allows (eight inputs, a pot of 1024 leaves, 16 guardians and 16 signatures) was not measured here, because this lane may not run Aiken on this host, and lane C measures it (section 15.1).
 
 Inputs are recognized by payment credential because anyone can send funds to the treasury script under a different stake credential, and those funds still belong to the treasury. Outputs are matched on the whole address so that a transaction cannot move treasury funds to an address that delegates their stake elsewhere. The pot of a period is output 1 of the transaction that posted it. A watcher identifies it that way and never by its address alone, since anyone can pay to the pot script.
 
@@ -569,8 +629,8 @@ The ledger sets the least lovelace a pot may hold; the registry does not check i
 
 ### 9.3 Treasury
 
-- **TRS-1.** A treasury UTxO may be spent only in a transaction that also spends the UTxO holding the registry NFT. The treasury validator checks nothing else; POST-10 and ROT-2 do the rest. The treasury datum and redeemer are any Plutus Data and are ignored, and a UTxO with no datum is spendable.
-- **FND-1 (fund).** Funding is a plain payment of cMATRA and ada to the `treasury` address. It runs no script and needs no datum, so the offline multisig station, which signs only plain payments, can do it.
+- **TRS-1.** A treasury UTxO may be spent only in a transaction that also spends the UTxO holding the registry NFT. The treasury validator checks nothing else; POST-10, POST-13 and ROT-2 do the rest. The treasury datum and redeemer are any Plutus Data and are ignored, and a UTxO with no datum is spendable.
+- **FND-1 (fund).** Funding is a plain payment of cMATRA and ada to the `treasury` address, with no datum, no reference script and no other asset (OUT-1, POST-10). It runs no script, so the offline multisig station, which signs only plain payments, can do it. A payment with a datum hash freezes what it pays; one with another asset is never spent by a post.
 - **FND-2.** There is no withdrawal other than POST-10. No key can take funds out of the treasury.
 
 ### 9.4 Pot datum
@@ -628,7 +688,7 @@ The pot remains after its last claim with `remaining = 0` and returns its ada to
 
 - **EXP-1.** POT-1 and POT-2 hold.
 - **EXP-2.** `lo` is finite and `lo ≥ expiry` (TIM-2).
-- **EXP-3.** Output 0 is at the datum's `treasury` address exactly, carries no reference script, and holds at least the pot input's whole value (every asset, including lovelace).
+- **EXP-3.** The pot input holds lovelace and the cMATRA asset and nothing else (`pot-asset` in `value.json`). Output 0 is at the datum's `treasury` address exactly, carries no datum (`return-datum`) and no reference script (`return-reference-script`), holds lovelace and the cMATRA asset and nothing else (`return-asset`), and holds at least the pot input's cMATRA (`return-cmatra`) and lovelace (`return-lovelace`). A real pot never holds another asset (POST-8, CLM-9); an output that someone else sent to the pot address with one cannot be expired or cancelled, which costs only its sender. Without the datum rule anyone could expire a pot into a treasury output with a datum hash that has no preimage and freeze its remainder.
 - **EXP-4.** No signature is required. Anyone may expire a pot.
 - **CAN-1.** POT-1 and POT-2 hold.
 - **CAN-2.** `hi` is finite and `hi < open_time` (TIM-2).
@@ -651,9 +711,9 @@ CLM-2 and CAN-2 are disjoint, so no claim can precede a cancel and no cancel can
 Nothing on chain can check that the registry datum names the real treasury and pot, or that the parameters are the ones that were announced. A deployment verifier does, off chain, from the compiled blueprint (`cardano/reward-claim/plutus.json`) and the chain.
 
 - **DEP-1.** The registry script is the blueprint's registry with `seed` applied, `seed` was spent by the transaction that minted the NFT, the NFT's policy id is that script's hash, its asset name is `REGISTRY_NAME`, and exactly one unit exists.
-- **DEP-2.** The payment credential of the datum's `pot` address is the hash of the blueprint's pot script. The payment credential of the datum's `treasury` address is the hash of the blueprint's treasury script with the registry policy id applied. Both stake credentials are the ones the deployment published.
-- **DEP-3.** The registry UTxO is at the registry script, under the stake credential the deployment published, and its datum decodes as section 9.1 with `version` 2.
-- **DEP-4.** `genesis_hash` is the Materios chain's, the cMATRA asset is the real one, and `rate`, `period_cap`, `period_eras`, `hold_blocks`, the three delays, the guardians and their threshold, the signers and their threshold, and `next_period` (the deployment's `first_period`) equal the published values.
+- **DEP-2.** The payment credential of the datum's `pot` address is the hash of the blueprint's pot script. The payment credential of the datum's `treasury` address is the hash of the blueprint's treasury script with the registry policy id applied. Both stake credentials are the ones the deployment published. The treasury's stake credential is not the treasury script itself: the treasury validator has no withdrawal purpose, so rewards earned under that credential could never be withdrawn.
+- **DEP-3.** The registry UTxO is at the registry script, under the stake credential the deployment published, and its datum decodes as section 9.1 with `version` 3.
+- **DEP-4.** `genesis_hash` is the Materios chain's, the cMATRA asset is the real one, and `rate`, `period_cap`, `period_eras`, `hold_blocks`, the three delays, the guardians and their threshold, the signers and their threshold, and `next_period` (the deployment's `first_period`) equal the published values. `slot_ms` is the runtime's `SLOT_MS` and `chain_start_ms` is at most `(slot(1) − 1) × slot_ms`, where `slot(1)` is the Aura slot of Materios block 1 read from the verifier's own node; a later `chain_start_ms` would refuse honest posts, an earlier one lets a quorum post a little sooner and nothing else.
 - **DEP-5.** The registry holds the lovelace REG-2 recommends, and a pot datum of `MAX_LEAVES` leaves with the deployment's guardians fits the transaction size limit together with a post's signatures.
 - **DEP-6.** Until DEP-1 to DEP-5 pass, nothing is paid to the treasury address (FND-1), no signer signs a statement for the registry (REC-9), and no statement builder is configured with its policy id. A verifier that finds a difference reports the field and both values.
 
@@ -665,11 +725,11 @@ A refusal is a code from this document and a free-text detail. The code is norma
 
 - **BLD-1.** The node's genesis hash is not the configured one, or (once a registry exists) not the registry's `genesis_hash`: `genesis-mismatch`.
 - **BLD-2.** PER-4 or PER-7 does not hold: `hold-not-reached`, `not-finalized`, `header-hash-mismatch`, `broken-chain`. The blocks handed to the statement are not exactly the period's, once each: `block-out-of-period`, `duplicate-block`, `block-gap`.
-- **BLD-3.** MAP-5's stability bound does not hold, or the Cardano source cannot return spent outputs, or a datum cannot be had as MAP-10 requires: `cardano-not-stable`, `cardano-no-spent-outputs`, `datum-unavailable`.
+- **BLD-3.** MAP-5's stability bound does not hold, or the Cardano source cannot return spent outputs, or a creating transaction cannot be had or is not the transaction its id names, as MAP-10 and MAP-12 require: `cardano-not-stable`, `cardano-no-spent-outputs`, `datum-unavailable`.
 - **BLD-4.** A header in the period has no `aura` pre-runtime digest, more than one, or one whose payload is not a SCALE `u64`: `missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`. A seal that is checked and does not verify: `bad-seal` (MAP-9). An empty authority set: `author-not-in-authority-set` (MAP-1).
 - **BLD-5.** The statement would need more than `MAX_LEAVES` leaves (`too-many-leaves`), or the statement it built fails any of STM-10 and STM-2 to STM-7, or STM-1 and STM-8 when a signer set was supplied to it (the codes of section 7.2).
-- **BLD-6 (with a registry).** The builder reads the registry datum from its own Cardano source: the unspent output holding the registry NFT. It refuses with `parameter-mismatch` when the datum's `genesis_hash`, `period_eras`, `hold_blocks`, `rate` or `period_cap` differ from its configuration, with `wrong-period` when `period` is not the datum's `next_period`, and with `wrong-prev-digest` when the previous digest BLD-13 derives from its own files is not the datum's `last_digest`. The statement's `prev_digest` is the datum's `last_digest`.
-- **BLD-13 (the builder's own chain).** The builder keeps one statement file per period and derives the next period and the previous digest from them and from `first_period`. For `period < first_period` it refuses with `wrong-period`. For `period == first_period` the previous digest is 32 zero bytes. Otherwise it needs its own file for `period − 1`: with none it refuses with `wrong-period`; if that file is not canonical (STM-12), is not for `period − 1`, has another `genesis_hash`, registry NFT, `period_eras` or `hold_blocks` than the configuration, or its `digest` is not the root digest of its own fields, it refuses with `wrong-prev-digest`. The previous digest is that file's `digest`. In the interim this is the only source of the next period and the last digest, and the digest uses the zero registry id of ENC-11. With a registry, BLD-6 is applied as well. `sequence.json` holds these cases.
+- **BLD-6 (with a registry).** The builder reads the registry datum from its own Cardano source: the unspent output holding the registry NFT. It refuses with `parameter-mismatch` when not exactly one unspent output holds the NFT, when that output carries no inline datum or one that is not a version 3 `RegistryDatum` (section 9.1), and when the datum's `genesis_hash`, `period_eras`, `hold_blocks`, `rate` or `period_cap` differ from its configuration. It refuses with `wrong-period` when `period` is not the datum's `next_period`, and with `wrong-prev-digest` when the previous digest BLD-13 derives from its own files is not the datum's `last_digest`. The statement's `prev_digest` is the datum's `last_digest`. Using `parameter-mismatch` for the holder and the datum is lane B1's reading, adopted: either way the builder is not looking at the registry it was configured for.
+- **BLD-13 (the builder's own chain).** The builder keeps one statement file per period and derives the next period and the previous digest from them and from `first_period`. For `period < first_period` it refuses with `wrong-period`. For `period == first_period` the previous digest is 32 zero bytes. Otherwise it needs its own file for `period − 1`: with none it refuses with `wrong-period`; if that file is not canonical (STM-12), its evidence fails STM-11, it is not for `period − 1`, it has another `genesis_hash`, registry NFT, `period_eras` or `hold_blocks` than the configuration, or its `digest` is not the root digest of its own fields, it refuses with `wrong-prev-digest`. The previous digest is that file's `digest`. In the interim this is the only source of the next period and the last digest, and the digest uses the zero registry id of ENC-11. With a registry, BLD-6 is applied as well. `sequence.json` holds these cases.
 - **BLD-14.** State the period needs is not available: `state-unavailable` (MAP-11). A record file fails RCD-4 or RCD-5: the codes named there.
 - **BLD-12.** Any leaf has a kind other than `0x01`: `reserved-kind`, `unknown-kind`.
 - **BLD-15 (order).** Where more than one refusal applies, the builder reports the one from the earliest step below. Within a step that ranges over blocks, any failing block may be the one reported; for one block the codes apply in the order listed.
@@ -682,40 +742,44 @@ A refusal is a code from this document and a free-text detail. The code is norma
   | 4 | the registry, when one exists (BLD-6) | `parameter-mismatch`, `wrong-period`, `wrong-prev-digest` |
   | 5 | the holding delay (PER-4) | `hold-not-reached` |
   | 6 | the hold block and the walk down to the last block (PER-7 steps 2 and 3) | `not-finalized`, `header-hash-mismatch`, `broken-chain` |
-  | 7 | the Cardano snapshot (MAP-5, MAP-10) | `state-unavailable` (the once-per-period read), `cardano-no-spent-outputs`, `cardano-not-stable`, `datum-unavailable` |
-  | 8 | the period's blocks (PER-7 step 4, section 6.1, or RCD-4 and RCD-5) | `state-unavailable`, `not-canonical`, `not-finalized`, `header-hash-mismatch`, `missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`, `bad-record`, `author-not-in-authority-set`, `bad-seal`, `record-hash-mismatch`, `record-chain-broken`, `block-out-of-period`, `duplicate-block`, `block-gap`, `broken-chain` |
-  | 9 | the statement (BLD-5) | `too-many-leaves`, then the codes of section 7.2 in its order |
-  | 10 | the output directory | `period-already-built` |
+  | 7 | the record files, when the period is read from them: every line read under RCD-4, then RCD-5 | `not-canonical`, `bad-record`, `header-hash-mismatch`, `missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`, `author-not-in-authority-set`, `record-hash-mismatch`, `record-chain-broken`, `block-gap`, `broken-chain`, `not-finalized` |
+  | 8 | the Cardano snapshot (MAP-5, MAP-10, MAP-12) | `state-unavailable` (the once-per-period read), `cardano-no-spent-outputs`, `cardano-not-stable`, `datum-unavailable` |
+  | 9 | the period's blocks (PER-7 step 4 and section 6.1, or the records of step 7) | `state-unavailable`, `not-finalized`, `header-hash-mismatch`, `missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`, `author-not-in-authority-set`, `bad-seal`, `block-out-of-period`, `duplicate-block`, `block-gap`, `broken-chain` |
+  | 10 | the statement (BLD-5) | `too-many-leaves`, then the codes of section 7.2 in its order |
+  | 11 | the output directory | `period-already-built` |
+
+  Step 7 comes before the Cardano snapshot because the snapshot's configuration is read from the records (RCD-5): a record file that fails RCD-4 is reported as such, and no Cardano read is made with a configuration nobody has checked. Lane B1 at 626cc4f6 reads that configuration before it checks the files; the outcome is still a refusal, but the code it reports for a damaged file can be a Cardano one.
 
   `period-already-built`: a file for the period exists and, with its signatures removed, is not byte for byte the statement just built. Building a period again and getting the same bytes changes nothing and is not a refusal.
 
 ### 10.2 Transaction builders
 
-- **BLD-7 (post).** The signatures fail ENC-13, the treasury inputs hold less than `total` cMATRA, a fee input is not key-held (INP-1), or the transaction it built does not satisfy POST-1 to POST-11 when evaluated against the compiled scripts. For `total == 0` it builds a post with no pot and no treasury input (POST-9).
+- **BLD-7 (post).** The signatures fail ENC-13, the treasury inputs it may select (at most `MAX_TREASURY_INPUTS`, each holding lovelace and cMATRA only) hold less than `total` cMATRA, a fee input is not key-held (INP-1), the time is before the period's earliest posting time (POST-12), or the transaction it built does not satisfy POST-1 to POST-13 when evaluated against the compiled scripts. It pays the change to one treasury output with no datum and no reference script. For `total == 0` it builds a post with no pot and no treasury input (POST-9).
 - **BLD-8 (claim).** The leaf is not in the statement, the proof does not fold to the pot's root, the leaf's bit is set, the amount is zero, the validity interval does not satisfy CLM-2 as TIM-2 reads it, the beneficiary is not a key-payment Shelley address, or the authorization does not verify for the leaf's `pool_id`. A claim builder never accepts a beneficiary from the statement or from a signer: it comes from the pool operator's own input or signed message.
-- **BLD-9 (expire, cancel).** The time condition of EXP-2 or CAN-2 does not hold, or the output would not be the datum's `treasury` address.
-- **BLD-10 (fund).** The destination is not the registry's `treasury` address byte for byte, or the transaction carries a datum, a script or a reference script, or the deployment has not passed section 9.8.
+- **BLD-9 (expire, cancel).** The time condition of EXP-2 or CAN-2 does not hold, the pot holds another asset, or the output would not be the datum's `treasury` address with no datum, no reference script and lovelace and cMATRA only (EXP-3).
+- **BLD-10 (fund).** The destination is not the registry's `treasury` address byte for byte, or the transaction carries a datum, a script or a reference script, or the output to the treasury holds an asset other than lovelace and cMATRA, or the deployment has not passed section 9.8.
 - **BLD-11 (rotate).** The proposed set fails ENC-12, a rotation is already pending, or the signatures were made over a different `rotation_nonce`.
 
 ### 10.3 Independent recomputer and signer
 
-A recomputer MUST refuse to sign, and MUST report the difference, when:
+A recomputer MUST refuse to sign, and MUST report the difference, when one of these holds. The code in brackets is its refusal; the codes of lane B2 at 3e5e5227 are adopted.
 
-- **REC-1.** Any of BLD-1 to BLD-4 or BLD-14 applies to its own node, its own record files and its own Cardano source. It MUST NOT take headers, state, records or registrations from the builder or from a node it does not operate.
-- **REC-2.** The statement fails any of STM-12, STM-11, STM-10 and STM-2 to STM-7.
-- **REC-3.** It cannot derive the statement itself (missing state for a parent block, a pruned node with no record file of its own, an unreadable datum). It does not sign what it could not recompute.
-- **REC-4.** The leaves it derived differ from the statement's in any byte, or the statement file it would write, with the signatures removed, differs from the one it was given in any byte. Evidence is part of that comparison.
-- **REC-5.** The digest it computed differs from the one it is asked to sign, or from the one anchored under label 8746 for that period.
-- **REC-6.** It has already signed a different digest for the same registry and period. A signer signs at most one digest per period.
-- **REC-7.** The registry's `next_period` or `last_digest` is not what the statement assumes.
-- **REC-8.** The Aura seal of any block of the period does not verify (MAP-9). A recomputer that cannot verify sr25519 does not sign.
-- **REC-9.** It signs for a registry and does not have the signer set from that registry's datum, read from its own Cardano source, or its own key is not in that set, or STM-1 or STM-8 fails for the signatures already on the statement, or the deployment has not passed section 9.8.
+- **REC-1.** Any of BLD-1 to BLD-4 or BLD-14 applies to its own node, its own record files and its own Cardano source [the codes named there]. It MUST NOT take headers, state, records or registrations from the builder or from a node it does not operate. Like RCD-6, the rule is operational: no code can tell which node answered or who wrote a file, so a recomputer takes its node and Cardano endpoints and its record directory from its own configuration only, and the signer runbook (lane F) says that each points at something its operator runs.
+- **REC-2.** The statement fails any of STM-12, STM-11, STM-10 and STM-2 to STM-7 [the codes of section 7.2].
+- **REC-3.** It cannot derive the statement itself (missing state for a parent block, a pruned node with no record file of its own, a creating transaction it cannot have) [`state-unavailable`, `datum-unavailable`]. It does not sign what it could not recompute.
+- **REC-4.** The leaves it derived differ from the statement's in any byte (STM-9) [`leaves-mismatch`], or the statement file it would write, with the signatures removed, differs from the one it was given in any byte [`statement-mismatch`]. Evidence is part of that comparison.
+- **REC-5.** The digest it computed differs from the one it is asked to sign [`digest-mismatch`], or from the one anchored under label 8746 for that period [`anchor-mismatch`].
+- **REC-6.** It has already signed a different digest for the same registry and period [`already-signed`]. A signer signs at most one digest per period.
+- **REC-7.** The registry's `next_period` or `last_digest` is not what the statement assumes [`wrong-period`, `wrong-prev-digest`].
+- **REC-8.** The Aura seal of any block of the period does not verify (MAP-9) [`bad-seal`]. A recomputer that cannot verify sr25519 does not sign [`seal-unverified`].
+- **REC-9.** It signs for a registry and does not have the signer set from that registry's datum, read from its own Cardano source [`signer-set-unavailable`], or its own key is not in that set [`not-a-signer`], or STM-1 or STM-8 fails for the signatures already on the statement [the codes of STM-1 and STM-8, without `insufficient-signatures`], or the deployment has not passed section 9.8 [`deployment-unverified`].
+- **REC-10.** Its signing key cannot be read, or the file holds no Ed25519 secret key whose public key is the one it signs as [`bad-key-file`].
 
 The recomputer is written from this document by a different author and model than the builder and shares no code with it.
 
 ## 11. Vectors
 
-`tools/reward-vectors/` holds a generator (`generate.ts`), an independent checker (`check.ts`) and the vectors. They need Node 24.2 or later and nothing else. The repository has no `@noble/hashes`, and `node:crypto` has no 32-byte BLAKE2b, so `blake2b.ts` implements RFC 7693 and is tested against the RFC's vector and against `node:crypto`'s 64-byte BLAKE2b. The generator does Ed25519 with its own curve arithmetic; the checker screens bytes and calls `node:crypto`.
+`tools/reward-vectors/` holds a generator (`generate.ts`, with `generate-crypto.ts` and `generate-cardano.ts`), an independent checker (`check.ts`, with `check-curves.ts` and `check-cardano.ts`) and the vectors. They need Node 24.2 or later and nothing else. The repository has no `@noble/hashes`, and `node:crypto` has no 32-byte BLAKE2b, so `blake2b.ts` implements RFC 7693 and is tested against the RFC's vector and against `node:crypto`'s 64-byte BLAKE2b; it is the one file the two sides share. The generator does Ed25519, secp256k1 and sr25519 with its own arithmetic, recovering secp256k1 keys in affine coordinates and signing sr25519 on extended Edwards coordinates, and builds and reads Cardano transactions with its own CBOR. The checker screens Ed25519 bytes and calls `node:crypto`, checks secp256k1 by the verification equation in Jacobian coordinates and sr25519 on projective coordinates with its own Keccak, and reads transactions and datums with its own CBOR reader over hex. `preprod-inputs.json` holds the real preprod headers and transactions the generator reads, with where they came from.
 
 ```
 node tools/reward-vectors/check.ts
@@ -739,18 +803,33 @@ Each vector is `{ name, input, expected }`. `expected` is either the recomputed 
 | `statement-file.json` | 7 | whole statement files in canonical form, and a statement with an undefined key that has none | STM-11, STM-12 |
 | `sequence.json` | 12 | the previous digest from the builder's own files and from a registry | BLD-6, BLD-13 |
 | `claim.json` | 7 | accepted claims and the pot state after them | CLM-3 to CLM-7, CLM-9 |
-| `post.json` | 15 | what a registry does with a post: digest, next period, pot or none | POST-2 to POST-6, POST-8, POST-9 |
-| `value.json` | 21 | lovelace and assets of the registry, the pot and the treasury across a transition | REG-2, CLM-9, POST-10 |
-| `time.json` | 24 | every time comparison at its boundary | TIM-1, TIM-2 |
-| `plutus-data.json` | 22 | every datum, redeemer and address shape, as data and as CBOR | ENC-14, sections 9.1 and 9.4 |
-| `registry-mint.json` | 31 | the constraints of the registry mint | REG-1, REG-5 |
+| `post.json` | 15 | what a registry does with a post: digest, next period, pot or none; each refused post carries a quorum over its own fields, so it is refused only by the rule it names | POST-2 to POST-6, POST-8, POST-9 |
+| `value.json` | 40 | lovelace and assets of the registry, the pot and the treasury across a transition; the treasury inputs and outputs of a post, each a post with a pot, with junk assets, datums, reference scripts and too many inputs or outputs; the output that returns a pot | REG-2, CLM-9, POST-10, POST-13, EXP-3, CAN-4, OUT-1 |
+| `time.json` | 32 | every time comparison at its boundary; the earliest posting time at and one millisecond before it for `period_eras` 5 and 1; how many periods one validity window can post | TIM-1, TIM-2, POST-12 |
+| `plutus-data.json` | 22 | every datum, redeemer and address shape, as data and as CBOR; the registry datum of version 3 with its 23 fields | ENC-14, sections 9.1 and 9.4 |
+| `registry-mint.json` | 35 | the constraints of the registry mint, with the revision 2 version and the clock fields refused | REG-1, REG-5 |
 | `ed25519.json` | 20 | strict Ed25519 verification, step by step | HSH-4 |
 | `record.json` | 12 | header hash, set and configuration digests, records, record chains | RCD-1 to RCD-5 |
+| `secp256k1.json` | 16 | the sidechain signature of a preprod registration; both recovery ids; a high `s`; every refusal step | HSH-5 |
+| `seal.json` | 14 | four preprod headers with their seals and authors, a seal the generator made, a tampered header, every refusal step and every malformed seal log | MAP-9, HSH-6 |
+| `registration.json` | 29 | the preprod registration of seat `74379dc2…` and the preprod permissioned candidates, from their transactions' bytes; inline, by hash, unpublished and missing datums; a transaction that is not the one named, one that cannot be had, and one whose datum option is neither kind; every MAP-3 step, and three registrations that fail two or three checks, to pin their order | MAP-3, MAP-6, MAP-10, MAP-12, HSH-5 |
+| `period-fixture.json` | 1 | a whole period of `period_eras` 1 and `hold_blocks` 2 from two record files and ten Cardano transactions, and its statement file | DIF-1 to DIF-3 |
 | `negative.json` | 73 | statements (26), claims (11), statement files (18) and record chains (18) that must be refused, with the code | STM-*, CLM-*, RCD-*, MAP-1 |
 
-357 vectors in 21 files. Revision 1 had 114 in 12.
+448 vectors in 25 files, and the two record files of `vectors/period-fixture/`. Revision 2 had 357 in 21.
 
-The keys in the vectors are derived from public labels in `generate.ts` and protect nothing. No vector covers the Aura seal (MAP-9): the tools have no sr25519. No vector covers the ECDSA signature of MAP-3.
+The keys in the vectors are derived from public labels in `generate.ts` and protect nothing.
+
+### 11.1 Cross-implementation differential
+
+Lanes B1 and B2 are written by different authors and share no code. The differential is how they show they read this document the same way.
+
+- **DIF-1 (input).** `period-fixture.json` holds one period's inputs: the deployment (`config`: the interim registry id, `period_eras` 1, `hold_blocks` 2, `rate`, `period_cap`, `first_period` and `period` 0), the node (`genesis_hash`, `finalized_number`, `parent_of_first`), the record files (`records`: a path under `vectors/` and its BLAKE2b-256 for each) and the Cardano source (`cardano`: `tip_height`; `blocks`, each with `height`, `hash`, `slot` and `time` in Unix seconds; `transactions`, each with `block_height`, `tx_hash` and `tx_cbor`). Its `expected.text` is the statement file.
+- **DIF-2 (procedure).** Each implementation builds the period with its own code, changing only where the inputs come from. Its record reader reads the record files in their order (RCD-4, RCD-5). The node is the records: its genesis hash and finalized head are those of `node`, its block at each number is that number's record, and the block before the first is `parent_of_first`. Its Cardano reader answers from `cardano`: the snapshot of MAP-5 is the blocks whose `time × 1000 ≤ T_p`, its last block is the one with the greatest height among them, stability is `tip_height` minus that height, and items 4 and 5 are the outputs of the transactions at or below that height, read from `tx_cbor` under MAP-12. Every seal is verified (MAP-9). The statement file it writes MUST be `expected.text` byte for byte, so the two lanes' files are byte-identical to each other. Each lane runs this as a test of its own, and a change that breaks it is a defect in that lane or in this document, reported as section 12 says.
+- **DIF-3 (what the fixture holds).** Five seats in sets that change at block 7201, three blocks (10001 to 10003) whose committee order disagrees with the authorities (MAP-2), a slot skipped every seventh block, two record files split at the first block of era 1, an inline registration, two registrations by hash with their preimages, a seat both registered and permissioned (MAP-6), a seat registered under two cold keys (MAP-4), a registration with a bad cold-key signature, an output whose datum hash has no preimage, a registration after the snapshot that would make a paid seat ambiguous if it were counted, and a stability margin of exactly 2160 blocks. Two pools earn leaves and 5143 blocks are unpaid.
+- **DIF-4 (a recorded period).** The fixture does not replace the comparison on a real period. For a recorded preprod period, each implementation runs on its own node, its own record files and its own Cardano source, and the two statement files MUST be byte-identical (REC-4).
+
+A period is at least one era: `period_eras` is 1 or more, and `ERA_LENGTH` is the runtime's 14400 blocks, which a test cannot shorten. `hold_blocks` has no floor; 0 is allowed (PER-3), and the fixture uses 2 so that the walk of PER-7 crosses blocks past the period. The first record file holds 14400 records, about 14 MB.
 
 ## 12. Lanes
 
@@ -758,9 +837,9 @@ Each lane implements the rules listed and tests them against the vectors named. 
 
 | Lane | Builds | Rules it MUST implement | Vectors it MUST pass |
 |---|---|---|---|
-| C: Aiken contracts (`cardano/reward-claim/`) | registry, treasury and pot validators, the registry NFT policy, leaf and Merkle libraries, the committee signature check with threshold at least 1 | HSH-1 to HSH-3; ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; REG-1 to REG-5; POST-1 to POST-11; TRS-1; POT-1, POT-2; CLM-1 to CLM-10; EXP-1 to EXP-4; CAN-1 to CAN-4; ROT-1 to ROT-6 | `leaf`, `node`, `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, and the claim entries of `negative`; one failing test per numbered rule |
-| B1: statement builder (`tools/reward-statement/`) | statement file and 8746 anchor from a node or its own record files and a Cardano source; the recorder | HSH-4; PER-1 to PER-7; MAP-1 to MAP-11 (MAP-9 as SHOULD); RCD-1 to RCD-6; AMT-1 to AMT-6; ENC-1 to ENC-11; STM-1 to STM-7, STM-10 to STM-12; ANC-1 to ANC-3; BLD-1 to BLD-6, BLD-12 to BLD-15 | `leaf`, `node`, `tree`, `digest`, `amounts`, `period`, `statement`, `statement-file`, `sequence`, `ed25519`, `record`, and the statement, statement-file and record entries of `negative` |
-| B2: independent recomputer and signer (operator-kit) | the same statement from a second node, and the signature | everything in B1 except ANC-1, with MAP-9 as MUST; STM-8, STM-9; ENC-12, ENC-13; REC-1 to REC-9 | the same as B1; a differential test that B1 and B2 write byte-identical statement files for a recorded period |
+| C: Aiken contracts (`cardano/reward-claim/`) | registry, treasury and pot validators, the registry NFT policy, leaf and Merkle libraries, the committee signature check with threshold at least 1 | HSH-1 to HSH-3; ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; REG-1 to REG-5; POST-1 to POST-13; OUT-1; TRS-1; POT-1, POT-2; CLM-1 to CLM-10; EXP-1 to EXP-4; CAN-1 to CAN-4; ROT-1 to ROT-6 | `leaf`, `node`, `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, and the claim entries of `negative`, every entry through the validator; one failing test per numbered rule |
+| B1: statement builder (`tools/reward-statement/`) | statement file and 8746 anchor from a node or its own record files and a Cardano source; the recorder | HSH-4, HSH-5, and HSH-6 where it verifies seals; PER-1 to PER-7; MAP-1 to MAP-12 (MAP-9 as SHOULD); RCD-1 to RCD-6; AMT-1 to AMT-6; ENC-1 to ENC-11; STM-1 to STM-7, STM-10 to STM-12; ANC-1 to ANC-3; BLD-1 to BLD-6, BLD-12 to BLD-15; DIF-2 | `leaf`, `node`, `tree`, `digest`, `amounts`, `period`, `statement`, `statement-file`, `sequence`, `ed25519`, `record`, `secp256k1`, `registration`, `period-fixture`, `seal` where it verifies seals, and the statement, statement-file and record entries of `negative` |
+| B2: independent recomputer and signer (`tools/reward-recomputer/`) | the same statement from a second node, and the signature | everything in B1 except ANC-1, with MAP-9 and HSH-6 as MUST; STM-8, STM-9; ENC-12, ENC-13; REC-1 to REC-10; DIF-2, DIF-4 | the same as B1 with `seal`; DIF-4 on a recorded period |
 | D: transaction builders, claim CLI and deployment verifier (`tools/reward-claim/`) | post-root, claim, expire, cancel, rotate and fund transactions; the checks of section 9.8 | ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; FND-1, FND-2; DEP-1 to DEP-6; BLD-7 to BLD-12; and it MUST produce transactions that satisfy every POST, CLM, EXP, CAN and ROT rule when evaluated against lane C's blueprint | `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, `negative` |
 | A: runtime root (after genesis) | an on-chain authorship root per era | PER-1 to PER-3; MAP-1; ENC-2 to ENC-6. It replaces the parent-state reads of section 6.1 item 3 and fills `authorship_root` of RCD-1; the Cardano side is unchanged | `leaf`, `node`, `tree`, `period` |
 | F: operator documentation | the claim, signer, recorder and deployment runbooks | describes AUT-2 and AUT-3, FND-1, INP-1, REC-6, section 6.3, section 9.8 and the guardian duties of ANC-3 | none |
@@ -788,10 +867,145 @@ Each is decided by default here so that the lanes can proceed. Changing a defaul
 - **OPEN-15. Plutus builtins.** Closed by lane C: `integerToByteString`, `readBit`, `writeBits`, `replicateByte`, `blake2b_256`, `blake2b_224` and `verifyEd25519Signature` are available in Plutus V3 as compiled by Aiken v1.1.22, and the encodings needed no arithmetic fallback. Lane C ran them in Aiken's machine and on no network.
 - **OPEN-16. Unattributed blocks.** Default: a block that fails MAP-2 is unpaid and counted, and the statement is still produced. Refusing the whole period instead would let one inconsistent block stall every pool's reward.
 - **OPEN-17. The interim signer set.** Before a registry exists no signer set is on chain (section 7.2). Which keys the float's payer checks statements against is an operational decision this interface does not fix.
+- **OPEN-18. The yaci follower and registrations by hash. OPEN, for the runtime lane.** The launch manifest lets each authority run its node on `MAIN_CHAIN_FOLLOWER` `db-sync` or `yaci` (`tools/launch-preflight/README.md`, rule 9). The db-sync follower reads a registration's datum whether it is inline or by hash; the yaci follower reads only inline datums (MAP-3). A registration by hash would be a candidate to db-sync nodes and not to yaci nodes, so the two would compute different Ariadne inputs, which is the disagreement `vendor/yaci-follower/src/db_model.rs:409-412` warns wedges GRANDPA finality. Every preprod registration today is inline, so no current period is affected. This interface counts registrations by hash (MAP-3), as the db-sync follower does. The fix belongs to the follower: read `datum.datum` for a hash datum, or refuse to start next to a db-sync quorum.
+- **OPEN-19. Malformed Aura pre-runtime items.** Default: a header with an `aura` pre-runtime item whose payload is not exactly a SCALE `u64`, or with two such items, refuses the period (`bad-aura-digest`, `duplicate-aura-digest`; RCD-4, BLD-4). Substrate's Aura client ignores an `aura` pre-runtime item that does not decode (`DecodeAll`, `primitives/runtime/src/generic/digest.rs:396-400`; `client/consensus/aura/src/standalone.rs:170-187`), and `pallet_aura` reads the first such item with `Decode`, which accepts a longer payload (`frame/aura/src/lib.rs:233-243`). An authority could therefore author a block that Materios imports and every implementation of this interface refuses, which stops the reward of that period for every pool until a later revision says how to read it. Not changed in revision 3; the alternative, reading the slot exactly as `pallet_aura` reads it, needs its own vectors.
 
-## 14. Changes in revision 2
+## 14. Changes in revision 3
 
-Every rule whose meaning or bytes changed, and every rule added. A rule not listed here reads as it did in revision 1. No rule is removed. Three constants are removed (`ERAS_PER_PERIOD`, `PERIOD_BLOCKS`, `HOLD_BLOCKS`); `MAX_GUARDIANS` and `REGISTRY_NAME` are added; `MAX_POT_LOVELACE` now bounds the treasury's share and not the pot.
+Every rule whose meaning changed, and every rule added. A rule not listed here reads as it did in revision 2. No rule is removed. The one encoding that changes is the registry datum (version 3). Lane reports are cited by lane: C (lane C's README, "Where the spec could not be followed as written", at d72f2b0f), B1 and B2 (the issues lanes B1 and B2 raised against revision 2), P1 for the disagreement between them on preprod, and RT for the red team of lane C.
+
+### The disagreement on preprod (P1)
+
+Lane B1 mapped preprod seat `74379dc2…`, 96 blocks of its survey, to pool `9dad1298e000107e55a0efbd8b6fc5c0be08901303b25dbfb89dbe71`; lane B2, following MAP-3's "inline datum" literally, would have paid that seat nothing. The decision: a registration may carry its datum inline or by hash, a hash datum's bytes are checked against the hash, and bytes that cannot be proven refuse the period with `datum-unavailable`. Revision 3 makes that decision and adds what checking it found:
+
+- The registration of seat `74379dc2…` is inline on chain. So are the other seven preprod registrations and the seven preprod permissioned candidates outputs: each creating transaction's body holds datum option `[1, #6.24(bytes)]`. Koios preprod reports them as `inline_datum: {"bytes": null, "value": null}` with a `datum_hash`. B1 read the bytes back through `datum_info`; B2 took `{"bytes": null}` to mean "not inline". B2's reading is not adopted: it is false on the chain this interface pays from. MAP-12 reads outputs from the transaction's bytes instead.
+- The runtime counts registrations by hash through its default db-sync follower (MAP-3, with citations). The yaci follower does not (OPEN-18).
+- "Cannot prove the bytes" is made exact so that it cannot be used to stop rewards. A hash datum's preimage comes from the creating transaction's witness set (MAP-10). A creating transaction that cannot be had, or whose bytes do not hash to its id, refuses the period. A hash whose preimage the creating transaction does not carry is no registration and does not refuse the period: refusing would let anyone stop every later period with one output at the candidate address.
+
+### The red team of lane C (RT)
+
+A red team ran against lane C at d72f2b0f and returned BLOCK with three exploits, each a flaw of revision 2 as well as of the code. The decisions are written here, with vectors.
+
+- **F1, critical: a treasury output with a datum hash.** POST-10 checked only that treasury outputs carry no reference script, and EXP-3 and CAN-4 the same for a pot's return. Under Conway a Plutus-locked output whose datum hash has no known preimage can never be spent, so one post, by anyone who holds a signed statement, could put the whole treasury change in such an output, and anyone could expire a pot into one. Now every output paid to the treasury carries no datum and no reference script (OUT-1, POST-10, EXP-3, CAN-4). The registry's continuation, a new pot and a pot's continuation already carry inline datums the rules fix (REG-2, REG-3, POST-8, CLM-9), which OUT-1 states.
+- **F3, critical: junk assets.** POST-10 let any other asset reach the treasury if its quantity did not fall, and the cost of comparing values grows with the square of the number of assets: about 75 self-minted assets in one change output put every later post over the memory limit, for good, and F1's fix does not stop it. Now every treasury input and output, and a pot's return, holds lovelace and cMATRA only (POST-10, EXP-3); a post spends at most `MAX_TREASURY_INPUTS` = 8 treasury inputs and pays one treasury output (POST-13). A UTxO someone sends to the treasury address with another asset is never spent, which costs only its sender.
+- **F2, high: posts not tied to time.** A colluding quorum could post periods `p` to `p + k` in one validity window, `k` caps instead of one, each needing its own cancel within 48 hours and each lost once cancelled. Now the registry datum carries `chain_start_ms` and `slot_ms` (version 3), and a post's lower bound is at least the earliest time the period's hold block could exist (POST-12). The trust paragraph of section 1 says what that bounds. The root digest is unchanged: the registry NFT in it already binds the datum.
+- **Smaller.** Lane C's `measure.ts` measured against a limit of 14 000 000 memory units; section 2.3 states the networks' current limits, and lane C measures against the lower. The deployment verifier refuses a treasury whose stake credential is the treasury script (DEP-2).
+
+### Changed
+
+| Rule | What changed | Answers |
+|---|---|---|
+| MAP-3 | A registration's datum is inline or by hash, read under MAP-10 and MAP-12; the checks are named and ordered as `validate_registration_data` orders them, with the key lengths first; check 3 is HSH-5; check 4 reads the inputs from the transaction body; the runtime's handling of hash datums is cited | P1, B1 |
+| MAP-9 | The seal log is exactly `05 61757261 0101` and 64 bytes, as `DecodeAll` requires; the pre-hash is the header with that log popped; verification is HSH-6 | B2 |
+| MAP-10 | Datum bytes come from the creating transaction: inline from its body, by hash from its witness set; an unpublished preimage is no datum; a transaction that cannot be had or is not the one named refuses with `datum-unavailable`; provider JSON, datum hash fields and datum lookups are not sources | P1, B1 ("MAP-10 trusts the provider's reported datum hash"), B2 (Koios `{"bytes": null}`) |
+| Section 6.1 items 4 and 5 | Outputs whatever their datum, each with its creating transaction's bytes | P1 |
+| ENC-11 | The registry policy id and name are a pair; another pair is `bad-parameters` | B1 |
+| RCD-2 | Files are named `records-<first block, ten digits>.jsonl`, a new one at each era's first block; a reader reads them in that order | B1 |
+| RCD-5 | Nothing is taken from a record file before its lines pass RCD-4 and RCD-5 | B1 (BLD-15 and RCD-5 order) |
+| RCD-6 | Stated as an operational rule; the differential fixture's files are the one shared record file | B1 |
+| STM-8 | The pairs present are checked wherever a signer set is known; the threshold only where the statement must be complete: at posting, when paying from the float, and in a check of a final statement | B2 |
+| STM-9 | Refuses with `leaves-mismatch` | B2 |
+| BLD-3 | `datum-unavailable` covers a creating transaction that cannot be had or is not the one named | P1 |
+| BLD-6 | `parameter-mismatch` also when not exactly one unspent output holds the NFT, or its datum is not a version 3 `RegistryDatum` | B1 |
+| BLD-13 | A previous file whose evidence fails STM-11 is `wrong-prev-digest` | B1 |
+| BLD-15 | The record files are a step of their own (7), before the Cardano snapshot (8); the later steps renumber | B1 |
+| REC-1 | Stated as an operational rule | B2 |
+| REC-1 to REC-9 | Each names its refusal code: `leaves-mismatch`, `statement-mismatch`, `digest-mismatch`, `anchor-mismatch`, `already-signed`, `seal-unverified`, `signer-set-unavailable`, `not-a-signer`, `deployment-unverified` | B2 |
+| Section 3 | The table lists the secp256k1 and sr25519 signatures | B2 |
+| `post.json` | "more leaves than MAX_LEAVES", "no leaves but a total" and "no leaves but a root that is not the empty hash" carry a quorum over their own fields, so only POST-2 or POST-3 refuses them | C point 1 |
+| Section 1 | The trust paragraph bounds a colluding quorum by the chain's clock | RT F2 |
+| Section 2 | `MAX_TREASURY_INPUTS`; the deployment parameters `chain_start_ms` and `slot_ms`; current protocol parameters, informative | RT F2, F3 |
+| Section 9.1, REG-1 | `RegistryDatum` is version 3 with fields 21 `chain_start_ms` and 22 `slot_ms`, fixed at mint; the mint refuses them out of range as `bad-clock` | RT F2 |
+| POST-10 | Treasury inputs and outputs hold lovelace and cMATRA only; treasury outputs carry no datum; cMATRA is conserved exactly as before | RT F1, F3 |
+| EXP-3, CAN-4 | The pot input and the returning output hold lovelace and cMATRA only; the output carries no datum | RT F1, F3 |
+| TRS-1, FND-1 | Funding carries no datum and no other asset | RT F1, F3 |
+| TIM-2 | A row for POST-12 | RT F2 |
+| DEP-2, DEP-3, DEP-4 | No treasury staked under its own script; version 3; `chain_start_ms` and `slot_ms` checked against the chain | RT |
+| BLD-6 | The registry datum is version 3 | RT F2 |
+| BLD-7, BLD-9, BLD-10 | The transaction builders select clean treasury inputs, pay one clean change output, wait for POST-12, and fund with clean outputs | RT |
+| `value.json` | The two empty-period treasury entries, which POST-9 makes impossible, are replaced by "the treasury gains lovelace in a post" and "a pot of exactly MAX_POT_LOVELACE takes all of it"; the checker refuses a treasury entry without a pot | C point 2 |
+
+### Added
+
+| Rule | What it says | Answers |
+|---|---|---|
+| HSH-5 | The sidechain signature: BLAKE2b-256 of the CBOR message, recovery ids 0 and 1, `s` above `n/2` accepted, step by step | B2 (it implemented the runtime's behaviour, which this rule confirms from `filter_invalid_candidates.rs`, sp_runtime and sp_io) |
+| HSH-6 | The Aura seal: Schnorrkel's `verify_simple` under the signing context `substrate`, the Merlin transcript, the marker bit, and the libraries known to match | B2 |
+| MAP-12 | Outputs, inputs and datums are read from the creating transaction's bytes, whose body hashes to its id | P1, B1, B2 |
+| REC-10 | An unreadable signing key refuses with `bad-key-file` | B2 |
+| OUT-1 | Outputs paid to a script that is spent later carry a fixed datum or none, and no reference script | RT F1 |
+| POST-12 | A period is posted no earlier than its hold block could exist | RT F2 |
+| POST-13 | At most `MAX_TREASURY_INPUTS` treasury inputs and one treasury output per post | RT F3 |
+| DIF-1 to DIF-4 | The cross-implementation differential: a synthetic full period both lanes reproduce byte for byte, and the comparison on a recorded period | the lane plan of revision 2 named the differential without saying how |
+| OPEN-18 | The yaci follower ignores registrations by hash | found checking P1 |
+| OPEN-19 | A malformed Aura pre-runtime item refuses a period that Materios imports | found checking MAP-9 |
+
+### Read as the lane implemented it, and why that is safe
+
+- STM-8 for a statement still collecting signatures (B2): a signer that checks the pairs present and not their number signs nothing the registry would post without a quorum.
+- The REC refusal codes (B2): codes are normative, so B2's names become the interface's; none changes when a recomputer refuses.
+- REC-1 and RCD-6 as operational rules (B2, B1): no implementation can prove where a file or an answer came from; the configuration and the runbook carry the rule.
+- BLD-6's codes (B1): both are refusals, before anything is built.
+- RCD-2 file naming (B1): the recorder already writes one file per era under that name; a reader now relies on it.
+
+Not adopted: B2's reading of Koios `{"bytes": null}` as "not inline", which is false on preprod; and B1's order of reading the configuration from records before checking them (BLD-15 step 7).
+
+## 15. Change lists for the lanes
+
+Each item names the rule, the file at the cited commit, and the change. Tests come first: the item's vectors or a test named after the rule must fail before the code changes.
+
+### 15.1 Lane C: contracts (`cardano/reward-claim/`, from d72f2b0f)
+
+The registry and pot scripts change, so their hashes, the pot script hash in every claim message, and the blueprint change. The red team's tests (`redteam_test.ak` of its run) are the RED for items 3 to 6: each exploit must succeed against d72f2b0f and fail after the change.
+
+1. **`lib/types.ak`, `RegistryDatum`, `lib/fixture.ak` (section 9.1).** Append `chain_start_ms: Int` and `slot_ms: Int` as fields 21 and 22; `version` is 3.
+2. **`validators/registry.ak`, `mint` (REG-1).** `datum.version == 3`; `0 <= chain_start_ms <= max_amount` and `1 <= slot_ms <= max_amount`, else the mint fails (`bad-clock`).
+3. **`validators/registry.ak`, `PostRoot`, `post_10` (POST-10, OUT-1).** Each treasury input's value, without lovelace, is at most one asset, the datum's cMATRA; each treasury output's likewise; each treasury output has `NoDatum` and no reference script. Replace "every other asset at least its quantity" with these, and keep the cMATRA equation and the lovelace bound.
+4. **`validators/registry.ak`, `PostRoot` (POST-13).** Count the treasury inputs (at most 8) and the outputs at `treasury` (at most 1).
+5. **`validators/registry.ak`, `PostRoot` (POST-12).** `lo >= datum.chain_start_ms + ((datum.next_period + 1) * datum.period_eras * 14400 + datum.hold_blocks) * datum.slot_ms`, with `lo` finite.
+6. **`validators/pot.ak`, `Expire` and `Cancel` (EXP-3, CAN-4).** The pot input's value without lovelace is at most the cMATRA asset; output 0 has `NoDatum`, no reference script, lovelace and cMATRA only, and at least the input's cMATRA and lovelace. Replace "at least the whole value".
+7. **`generate-tests.ts`.** Replay the new `value.json` shape (`treasury` with `inputs`, `outputs`, `total`, `pot_lovelace`; `return` with `pot` and `output`) through `PostRoot` and through `Expire` and `Cancel`; the POST-2 and POST-3 entries of `post.json` through `PostRoot` with their real signatures, dropping the note that kept them as refusals whatever the reason; the `post-clock` and `post-chain` entries of `time.json` through `PostRoot` (a chain of posts in one validity window must stop after `posted` posts); `registry-mint.json` and `plutus-data.json` with the version 3 datum.
+8. **`validators/registry_test.ak`, `validators/pot_test.ak`.** Tests named after the rules: `post_10_*` for a datum hash, an inline datum, a reference script and a junk asset on the change output and a junk asset on an input; `post_12_*` at and one millisecond before the bound for `period_eras` 5 and 1, and a second post in the same window refused; `post_13_*` for nine inputs and for two treasury outputs; `exp_3_*` and `can_4_*` for a datum hash and a junk asset on output 0 and a junk asset on the pot.
+9. **`mutate.ts`.** A mutant for each new check of items 2 to 6, each killed by a named test and by the replays. The POST-2 and POST-3 mutants are now killed by the `post.json` replays as well.
+10. **`measure.ts`.** Measure against the lower of the networks' `maxTxExecutionUnits` (section 2.3: 16 500 000 memory units on mainnet as the red team gives it, 17 500 000 on preprod), not 14 000 000. Measure the worst post POST-13 allows: eight treasury inputs, one treasury output, a pot of 1024 leaves, 16 guardians and 16 signatures. If it does not fit within half the memory limit, report it; `MAX_TREASURY_INPUTS` is then lowered in a later revision, not in the code.
+11. **`README.md`, `plutus.json`.** Rebuild, re-measure, and update the hashes, the rule table, the vector table (`post.json` 15, `value.json` 40, `time.json` 32, `registry-mint.json` 35, `plutus-data.json` 22) and "Where the spec could not be followed as written", whose two points are answered by section 14.
+
+### 15.2 Lane B1: statement builder (`tools/reward-statement/`, from 626cc4f6)
+
+1. **`src/koios.ts`, `src/cardano.ts` (MAP-10, MAP-12).** For every transaction of `address_txs` and `asset_txs`, fetch its bytes (`tx_cbor`), check that BLAKE2b-256 of the body as encoded is the transaction id, and take its inputs, outputs, datum options and witness-set Plutus data from the bytes. Remove the filter `output.inline_datum === null` (line 151), the `provenDatum` path through the JSON form and `datum_info`, and the use of `tx_info` inputs. An output by hash whose preimage the witness set does not carry is skipped; a transaction that cannot be had or does not hash to its id refuses with `datum-unavailable`. Replay `registration.json`.
+2. **`src/registration.ts` (MAP-3).** Order the checks and name the defects as MAP-3 does: `datum`, `aura-key`, `grandpa-key`, `sidechain-key`, `cold-signature`, `sidechain-signature`, `registration-utxo`.
+3. **`src/secp256k1.ts` (HSH-5).** Replay `secp256k1.json`: a high `s` is valid and both recovery ids are tried.
+4. **`src/substrate.ts` (MAP-9, HSH-6).** RECOMMENDED, as before: verify seals. If the builder takes an sr25519 verifier, replay `seal.json`; otherwise its report keeps saying the seals were not verified.
+5. **`src/pipeline.ts`, `computePeriod` (BLD-15, RCD-5).** When the period is read from record files, run `periodFromFiles` before `snapshotAt` reads the configuration from them, so that a damaged file refuses with its RCD-4 code before any Cardano read.
+6. **`src/pipeline.ts`, `previousDigest` (BLD-13).** A previous statement file whose evidence fails STM-11 refuses with `wrong-prev-digest`.
+7. **`src/cli.ts` and the configuration (ENC-11).** A configuration whose registry policy id and name are not one of the two pairs ENC-11 allows refuses with `bad-parameters` before any read.
+8. **`src/records.ts` (RCD-2).** The reader takes only files named `records-<ten digits>.jsonl`, in the order of those numbers.
+9. **`test/` (DIF-2).** A test that builds `period-fixture.json` through an adapter (a `MateriosReader` answering from the records, a `CardanoReader` answering from the fixture's blocks and transactions) and requires the statement file to be `expected.text` byte for byte. Lane B1's `periodRecords` already reads the fixture's 14400 period records under RCD-4 and RCD-5.
+10. **`src/cardano.ts` (BLD-6).** The registry datum is version 3 with 23 fields; `chain_start_ms` and `slot_ms` are read and not compared with the configuration, which does not carry them.
+11. **`test/vectors.test.ts`.** The counts: `post` 15, `secp256k1` 16, `registration` 29, `period-fixture` 1, and `seal` 14 if item 4 is done.
+
+### 15.3 Lane B2: recomputer and signer (`tools/reward-recomputer/`, from 3e5e5227)
+
+1. **`reward_recomputer/cardano.py` (MAP-10, MAP-12).** Replace `has_inline_datum` and `datum_bytes`: fetch each candidate and permissioned transaction's `tx_cbor`, check its body hash against the id, and read outputs, inputs, datum options and witness-set datums from the bytes. With that, preprod seat `74379dc2…` maps to pool `9dad1298e000107e55a0efbd8b6fc5c0be08901303b25dbfb89dbe71`, as `registration.json` records. Replay `registration.json`.
+2. **`reward_recomputer/registration.py` (MAP-3).** The order and names of MAP-3's checks, as in B1 item 2.
+3. **`reward_recomputer/secp256k1.py` (HSH-5).** No change: it agrees with every entry of `secp256k1.json`. Replay the file.
+4. **`reward_recomputer/seal.py` (MAP-9, HSH-6).** Replay `seal.json`: the pre-hash, the verdict, and `bad-seal` for a malformed seal log. py-sr25519-bindings reports only a verdict, so the step names are not compared (HSH-6).
+5. **STM-8, REC-1 to REC-10.** No change: revision 3 adopts the codes and the STM-8 reading as built.
+6. **`tests/` (DIF-2).** A test that recomputes `period-fixture.json` through an adapter over the fixture's records and transactions and requires `expected.text` byte for byte. Lane B2's `summarize_period` already reads the fixture's records under RCD-4 and RCD-5.
+7. **DIF-4.** Once B1 and B2 both pass DIF-2, compare their statement files for a recorded preprod period, each on its own node, record files and Cardano source.
+8. **`reward_recomputer/cardano.py`, the registry datum (REC-9).** Decode the version 3 datum with its 23 fields when reading the signer set.
+
+### 15.4 Lane D: transaction builders (`tools/reward-claim/`)
+
+1. **BLD-7.** Select only treasury inputs that hold lovelace and cMATRA, at most eight; pay the change to one treasury output with no datum and no reference script; set the lower bound at or after POST-12's time.
+2. **BLD-9.** Refuse a pot that holds another asset; pay output 0 with no datum and no reference script.
+3. **BLD-10.** Fund with outputs of lovelace and cMATRA only, with no datum.
+4. **DEP-2, DEP-4.** Refuse a treasury staked under its own script; check `chain_start_ms` against block 1's Aura slot and `slot_ms` against `SLOT_MS`.
+5. Replay `value.json`, `time.json`, `registry-mint.json` and `plutus-data.json` in their revision 3 shapes.
+
+## 16. Changes in revision 2
+
+Kept from revision 2. Every rule whose meaning or bytes changed in revision 2, and every rule it added. A rule not listed here or in section 14 reads as it did in revision 1. No rule is removed. Three constants are removed (`ERAS_PER_PERIOD`, `PERIOD_BLOCKS`, `HOLD_BLOCKS`); `MAX_GUARDIANS` and `REGISTRY_NAME` are added; `MAX_POT_LOVELACE` now bounds the treasury's share and not the pot.
 
 Lane reports are cited as C1 to C9 (contracts) and B1 to B10 (statement builder).
 
@@ -873,45 +1087,3 @@ Lane reports are cited as C1 to C9 (contracts) and B1 to B10 (statement builder)
 
 - **The pot's lovelace (POST-8, POST-10).** The decision allowed lovelace to be added to the registry in any transition and to a pot in a claim. That left one way for a rise in the ledger minimum to stop posts: revision 1 capped a new pot's lovelace at `MAX_POT_LOVELACE`, and a pot of 1024 leaves with 16 guardians already needs about 4.8 ada. Revision 2 removes the cap on the pot and keeps it on what the treasury contributes, which is what the constant was for.
 - **`MAX_GUARDIANS` (REG-1).** Revision 1 did not bound the guardian list. Every pot carries it, so its size sets the pot's minimum ada and the size of every post. Revision 2 bounds it at 16, the same as the signer set.
-
-## 15. Change lists for the lanes
-
-Each item names the rule, the file as it stands at the cited commit, and the change. Tests come first in each lane: the item's vectors or a test named after the rule must fail before the code changes.
-
-### 15.1 Lane C: contracts (`cardano/reward-claim/`, from 52650c2a)
-
-Nothing changes in `lib/leaf.ak`, `lib/merkle.ak`, `lib/bitmap.ak`, `lib/uint.ak`, `lib/committee.ak`, `lib/spending.ak`, `validators/treasury.ak`, the rotation digest, the claim message, or the time comparisons.
-
-1. **`lib/types.ak`, `RegistryDatum` (section 9.1).** Append `period_eras: Int` and `hold_blocks: Int` after `pending`, in that order, as fields 19 and 20. No other type changes.
-2. **`lib/digest.ak`, `root_preimage` and `root_digest` (ENC-10).** Change the tag to `"MATERIOS-REWARD-ROOT-v2"`. Add parameters `period_eras: Int` and `hold_blocks: Int` and write `u32(period_eras)` then `u32(hold_blocks)` between `registry_nft(...)` and `u32(period)`. `rotation_preimage` and `claim_message` stay as they are.
-3. **`validators/registry.ak`, `mint` (REG-1, REG-5).** Add: the minted asset name equals the constant `"reward-registry"`; `datum.version == 2` (was 1); `datum.rate <= uint.max_amount`; `list.length(datum.guardians) <= 16`; `datum.next_period <= 4294967295`; `datum.period_eras >= 1` and `14400 * datum.period_eras <= 4294967295`; `0 <= datum.hold_blocks <= 4294967295`; the home output's value without lovelace equals exactly one unit of the NFT. Keep every existing check.
-4. **`validators/registry.ak`, `spend`, `reg_2` (REG-2).** Replace `continuation.value == own.output.value` with: the values without lovelace are equal, and `lovelace_of(continuation.value) >= lovelace_of(own.output.value)`.
-5. **`validators/registry.ak`, `PostRoot`, `signed` (POST-4).** Pass `datum.period_eras` and `datum.hold_blocks` to `digest.root_digest`.
-6. **`validators/registry.ak`, `PostRoot`, `post_3` (POST-3).** The `else` branch becomes `True`: when `leaf_count > 0` the total may be 0. The `leaf_count == 0` branch is unchanged.
-7. **`validators/registry.ak`, `PostRoot`, `post_8_9` (POST-8, POST-9).** Branch on `total > 0`, not on `leaf_count > 0`. In the pot branch remove `assets.lovelace_of(pot.value) <= max_pot_lovelace`. In the no-pot branch replace `output.address == datum.pot` with a comparison of `output.address.payment_credential` to `datum.pot.payment_credential`.
-8. **`validators/registry.ak`, `PostRoot`, `post_10` (POST-10).** The lovelace line becomes `lovelace_of(treasury_out) >= lovelace_of(treasury_in) - min(pot_lovelace, max_pot_lovelace)`.
-9. **`validators/pot.ak`, `Claim`, `clm_9` (CLM-9).** Replace `first.value == kept` with: `assets.without_lovelace(first.value) == assets.without_lovelace(kept)` and `assets.lovelace_of(first.value) >= assets.lovelace_of(own.output.value)`. This changes the pot script hash, which is in every claim message.
-10. **Time (TIM-1 to TIM-3).** No code change: the comparisons are the ones built. Add one test per row of `time.json` at its boundary, through the validators.
-11. **`lib/fixture.ak`.** `registry_datum` and `posted` gain the two fields; `version` is 2; the NFT name is `"reward-registry"`; the registry input's lovelace can differ from the output's in the REG-2 tests.
-12. **`generate-tests.ts`.** `leaf.json`: three new entries are refused as `no-encoding` (an amount of 2^63, an index of 2^32, a 27-byte pool id); the replay now treats every refused entry as a kind refusal, so these three become `fail` tests that call `leaf.encode` and expect it to fail. `digest.json`: inputs carry `period_eras` and `hold_blocks`, and one vector is refused (`bad-parameters`), which `u32` cannot tell from an encodable value, so it is shown as a mint constraint instead. `statement.json`: the context carries the two parameters, there are 9 vectors, and one has no signer set and is skipped. `negative.json`: filter by `input.type`; there are 26 statement entries (the registry sees the 12 about period, signatures and signer sets), 11 claim entries, and two new types to skip. `claim.json` has 7. New replays: `post.json` (through `PostRoot`), `value.json` (REG-2, CLM-9, POST-10), `time.json`, `plutus-data.json` (compare `cbor.serialise` of the value with `cbor`), `registry-mint.json` (through `mint`).
-13. **`validators/registry_test.ak`, `validators/pot_test.ak`.** New or changed tests, named after the rule: `reg_1_*` for each new constraint; `reg_2_*` for lovelace added, lovelace removed and an asset changed; `reg_5_*` for the name; `post_3_*` for an all-zero statement accepted without a pot, which replaces the `fail` test `post_3_leaves_and_no_total` (that post is now valid); `post_8_*` for a pot above `MAX_POT_LOVELACE` accepted; `post_9_*` for an output at the pot script under another stake credential refused, and for an all-zero statement with a pot refused; `post_10_*` for the treasury's share; `clm_9_*` for lovelace added, lovelace removed, another asset; `post_4_*` for signatures made under other period parameters refused.
-14. **`mutate.ts`.** Add a mutant for each new or changed check (each line of items 3 to 9). Remove the mutant "leaves and a total of zero" (`total != 0` to `True`), whose replacement is now the code. "No leaves but a total" is no longer redundant: once item 7 branches on `total > 0`, a post with no leaves and a positive total would move the total into a pot that nobody can claim, so drop its `redundantWith`; the existing `fail` test `post_3_no_leaves_and_a_total` must then fail at `post_3` and kill it. The run must again end with no mutant unnoticed.
-15. **`measure.ts`, `README.md`, `plutus.json`.** Rebuild the blueprint, re-measure, and update the hashes, the rule table, the vector table and "Where the spec could not be followed as written", whose nine points are answered by section 14.
-
-### 15.2 Lane B1: statement builder (`tools/reward-statement/`, from fe30dd80)
-
-1. **`src/period.ts` (PER-2 to PER-4, PER-6).** Remove `ERAS_PER_PERIOD`, `PERIOD_BLOCKS` and `HOLD_BLOCKS`. `periodBounds`, `locateBlock` and `isBuildable` take `{ period_eras, hold_blocks }`. The result field `earliest_finalized_head` is renamed `hold_block`. `period-range` is `last_block + hold_blocks > 2^32 − 1`. Out-of-range parameters refuse with `bad-parameters`.
-2. **`src/encoding.ts`, `rootDigest` (ENC-10).** `ROOT_TAG` is `MATERIOS-REWARD-ROOT-v2`; `RootDigestFields` gains `period_eras` and `hold_blocks`, written as two `u32` after the registry name.
-3. **`src/amounts.ts` (AMT-2, STM-4).** `payable` and `allocate` take the period's block count; a count above it refuses with `blocks-range`. `allocate` returns `posts` (`pot` or `empty`) as `amounts.json` expects.
-4. **`src/ed25519.ts` (new; HSH-4).** One strict verifier: the byte tests of steps 1 to 5, then `node:crypto`. `src/registration.ts` `ed25519Valid` and `src/statement.ts` `ed25519Valid` both become calls to it. Replay `ed25519.json`.
-5. **`src/statement.ts` (STM-1, STM-8, STM-10, ANC-1).** `Statement.version` is 2 and the type gains `period_eras` and `hold_blocks`; `RegistryContext` gains them too. `checkStatement` refuses `parameter-mismatch` after STM-1 and before STM-2, bounds `blocks` by the context's period, returns the v2 anchor (`v: 2`, `eras`, `hold`) and `posts`. The `signers === undefined` path stays as built.
-6. **`src/builder.ts` (STM-11, STM-12).** `BuildInput` gains the two parameters. `serializeStatement` writes them after `registry_name`. Add a reader that parses a statement file and refuses `not-canonical` when its bytes are not `serializeStatement` of what it parsed, or a field has the wrong type or an unknown or missing key, then `evidence-mismatch` per STM-11. `src/pipeline.ts` `readStatement` uses it; today it is a bare `JSON.parse`. `serializeStatement` refuses `not-canonical` for an object with a key the version does not define, where today it would drop the key. Replay `statement-file.json` (one entry is that refusal) and the statement-file entries of `negative.json`.
-7. **`src/pipeline.ts`, `Config` and `previousDigest` (BLD-13).** `Config` gains `period_eras` and `hold_blocks`. `sameDeployment` also compares them. Replay `sequence.json`.
-8. **`src/pipeline.ts`, `computePeriod` (PER-7).** The hold block comes from the node by number, as built. Replace the direct read of the last block's hash with the walk of PER-7 step 3 from the hold block down to `last_block`, checking each header hash, and hand that hash to `readBlockFacts`. `evidence.finalized_head` is already the hold block.
-9. **`src/pipeline.ts` and `src/cardano.ts` (BLD-6).** When `registry_policy` is not the zero id, read the registry datum from the Cardano source and refuse `parameter-mismatch`, `wrong-period` or `wrong-prev-digest` as BLD-6 says. This needs one new read on `CardanoReader` and its Koios implementation.
-10. **`src/koios.ts`, `src/registration.ts` (MAP-10).** For every candidate and permissioned datum, either obtain the datum bytes and check their BLAKE2b-256 against the output's datum hash, or encode the JSON form to CBOR and check that hash. Refuse the period with `datum-unavailable` when neither matches. Today the JSON form is used unchecked.
-11. **`src/records.ts` (new; RCD-1 to RCD-6) and `src/cli.ts`.** A `record` command that follows the node's finalized head and appends records, and a `records` setting that lets `build` and `verify` read a period from record files under RCD-4 and RCD-5. `readBlockFacts` keeps its node path and refuses `state-unavailable` as built when neither source has the state. Replay `record.json` and the record entries of `negative.json`.
-12. **`src/substrate.ts` (MAP-9).** RECOMMENDED: verify the Aura seal. It needs an sr25519 verifier, which the standard library lacks; if it is left out, the report says the seals were not verified. `attributeBlocks` keeps `author-not-in-authority-set` for an empty set.
-13. **Order of checks (BLD-15).** The order built matches steps 2, 3, 5, 6, 7, 8, 9 and 10. Step 4 is new (item 9), and step 1 must come before the first file or node read.
-14. **`src/cli.ts`, `evidence/preprod-config.json`.** The configuration gains `period_eras` and `hold_blocks`, both required, with no default. The usage text names them.
-15. **Tests.** `test/vectors.test.ts`: the counts are `leaf` 8, `digest` 10, `amounts` 15, `period` 39, `statement` 9, `negative` statement entries 26 and record entries 18; `period.json` and `amounts.json` inputs carry parameters; add the new files. `test/rules.test.ts`, `test/pipeline.test.ts`, `test/mutants.ts`: one test and one mutant per item above.

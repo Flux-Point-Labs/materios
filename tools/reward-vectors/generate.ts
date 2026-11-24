@@ -2,9 +2,58 @@
 // label and exists only to make the vectors reproducible.
 
 import { createHash, createPrivateKey, createPublicKey, sign, type KeyObject } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { blake2b } from "./blake2b.ts";
+import {
+  type DatumOption,
+  type OutputRef,
+  type PlutusData,
+  type Registration,
+  type TxOutput,
+  Malformed,
+  bech32,
+  buildTransaction,
+  cborTx,
+  cborData,
+  con,
+  datumOf,
+  decodeCbor,
+  decodePermissioned,
+  decodeRegistration,
+  permissionedDatum,
+  plutusFrom,
+  readTransaction,
+  registrationDatum,
+  registrationMessage,
+} from "./generate-cardano.ts";
+import {
+  BASE,
+  FP,
+  IDENTITY,
+  ORDER,
+  type Point,
+  addPoints,
+  affine,
+  decodePoint,
+  encodePoint,
+  littleEndian,
+  mod,
+  multiply,
+  negate,
+  samePoint,
+  SECP_N,
+  scalarBytes,
+  secpLift,
+  secpPublic,
+  secpRecoveryId,
+  secpSign,
+  secpVerdict,
+  sr25519Public,
+  sr25519Sign,
+  sr25519Verdict,
+  xOf,
+} from "./generate-crypto.ts";
 
 type Leaf = { kind: number; index: number; pool_id: string; blocks: number; amount: string };
 type Vector = { name: string; input: unknown; expected: unknown };
@@ -154,75 +203,9 @@ function leavesFor(pools: { pool_id: string; blocks: number }[], rate: bigint, c
   };
 }
 
-// Ed25519 in extended coordinates. It signs with scalars the vectors need
-// (a key of mixed order, a chosen R) and decides strict and ZIP-215
-// acceptance by arithmetic, with no list of special encodings.
-const FP = (1n << 255n) - 19n;
-const ORDER = (1n << 252n) + 27742317777372353535851937790883648493n;
-type Point = { x: bigint; y: bigint; z: bigint; t: bigint };
-
-const mod = (value: bigint, m = FP) => ((value % m) + m) % m;
-function power(base: bigint, exponent: bigint): bigint {
-  let [result, square] = [1n, mod(base)];
-  for (let e = exponent; e > 0n; e >>= 1n) {
-    if (e & 1n) result = mod(result * square);
-    square = mod(square * square);
-  }
-  return result;
-}
-const inverse = (value: bigint) => power(value, FP - 2n);
-const CURVE_D = mod(-121665n * inverse(121666n));
-const SQRT_MINUS_ONE = power(2n, (FP - 1n) / 4n);
-const affine = (x: bigint, y: bigint): Point => ({ x, y, z: 1n, t: mod(x * y) });
-const IDENTITY = affine(0n, 1n);
-
-// The unified addition for a = -1, which is complete on this curve.
-function addPoints(p: Point, q: Point): Point {
-  const a = mod((p.y - p.x) * (q.y - q.x));
-  const b = mod((p.y + p.x) * (q.y + q.x));
-  const c = mod(2n * CURVE_D * p.t * q.t);
-  const d = mod(2n * p.z * q.z);
-  const [e, f, g, h] = [b - a, d - c, d + c, b + a];
-  return { x: mod(e * f), y: mod(g * h), z: mod(f * g), t: mod(e * h) };
-}
-const negate = (p: Point): Point => ({ x: mod(-p.x), y: p.y, z: p.z, t: mod(-p.t) });
-function multiply(scalar: bigint, point: Point): Point {
-  let [result, doubling] = [IDENTITY, point];
-  for (let k = scalar; k > 0n; k >>= 1n) {
-    if (k & 1n) result = addPoints(result, doubling);
-    doubling = addPoints(doubling, doubling);
-  }
-  return result;
-}
-const samePoint = (p: Point, q: Point) => mod(p.x * q.z - q.x * p.z) === 0n && mod(p.y * q.z - q.y * p.z) === 0n;
-
-function xOf(y: bigint, odd: boolean): bigint | null {
-  const square = mod((y * y - 1n) * inverse(CURVE_D * y * y + 1n));
-  let x = power(square, (FP + 3n) / 8n);
-  if (mod(x * x) !== square) x = mod(x * SQRT_MINUS_ONE);
-  if (mod(x * x) !== square) return null;
-  return (x & 1n) === (odd ? 1n : 0n) ? x : mod(-x);
-}
-
-const littleEndian = (bytes: Buffer) => BigInt(`0x${Buffer.from(bytes).reverse().toString("hex")}`);
-const scalarBytes = (value: bigint) => Buffer.from(value.toString(16).padStart(64, "0"), "hex").reverse();
-function encodePoint(p: Point): Buffer {
-  const scale = inverse(p.z);
-  return scalarBytes(mod(p.y * scale) | ((mod(p.x * scale) & 1n) << 255n));
-}
-
-// The point an encoding names when every encoding is taken (ZIP-215), and
-// whether RFC 8032 takes it: y below the field prime, and no sign on x = 0.
-function decodePoint(bytes: Buffer): { point: Point; canonical: boolean } | null {
-  const value = littleEndian(bytes);
-  const odd = value >> 255n === 1n;
-  const y = value & ((1n << 255n) - 1n);
-  const x = xOf(mod(y), odd);
-  if (x === null) return null;
-  return { point: affine(x, mod(y)), canonical: y < FP && !(x === 0n && odd) };
-}
-
-const BASE = affine(xOf(mod(4n * inverse(5n)), false)!, mod(4n * inverse(5n)));
+// Ed25519 signing with scalars the vectors need (a key of mixed order, a
+// chosen R), and strict and ZIP-215 acceptance decided by arithmetic, with
+// no list of special encodings.
 const sha512 = (...parts: Buffer[]) => createHash("sha512").update(Buffer.concat(parts)).digest();
 const challenge = (r: Buffer, vkey: Buffer, message: Buffer) => littleEndian(sha512(r, vkey, message)) % ORDER;
 
@@ -322,47 +305,14 @@ function ed25519Vectors(): Vector[] {
   });
 }
 
-// Plutus Data: a bigint is an integer, a Buffer a byte string, an array a
-// list, and `{ constr, fields }` a constructor.
-type PlutusData = bigint | Buffer | PlutusData[] | { constr: number; fields: PlutusData[] };
 type Detailed = { int: string } | { bytes: string } | { list: Detailed[] } | { constructor: number; fields: Detailed[] };
 
-const con = (constr: number, ...fields: PlutusData[]): PlutusData => ({ constr, fields });
 
 function detailed(data: PlutusData): Detailed {
   if (typeof data === "bigint") return { int: data.toString() };
   if (Buffer.isBuffer(data)) return { bytes: data.toString("hex") };
   if (Array.isArray(data)) return { list: data.map(detailed) };
   return { constructor: data.constr, fields: data.fields.map(detailed) };
-}
-
-function cborHeader(major: number, argument: number | bigint): Buffer {
-  const value = BigInt(argument);
-  if (value < 24n) return Buffer.from([(major << 5) | Number(value)]);
-  const width = value < 0x100n ? 1 : value < 0x10000n ? 2 : value < 0x100000000n ? 4 : 8;
-  const out = Buffer.alloc(9);
-  out[0] = (major << 5) | (23 + [1, 2, 4, 8].indexOf(width) + 1);
-  out.writeBigUInt64BE(value, 1);
-  return Buffer.concat([out.subarray(0, 1), out.subarray(9 - width)]);
-}
-
-const BREAK = Buffer.from([0xff]);
-const cborSequence = (items: PlutusData[]) =>
-  items.length === 0 ? Buffer.from([0x80]) : Buffer.concat([Buffer.from([0x9f]), ...items.map(cborData), BREAK]);
-
-function cborData(data: PlutusData): Buffer {
-  if (typeof data === "bigint") return cborHeader(0, data);
-  if (Buffer.isBuffer(data)) {
-    if (data.length <= 64) return Buffer.concat([cborHeader(2, data.length), data]);
-    const chunks: Buffer[] = [];
-    for (let at = 0; at < data.length; at += 64) {
-      const chunk = data.subarray(at, at + 64);
-      chunks.push(cborHeader(2, chunk.length), chunk);
-    }
-    return Buffer.concat([Buffer.from([0x5f]), ...chunks, BREAK]);
-  }
-  if (Array.isArray(data)) return cborSequence(data);
-  return Buffer.concat([cborHeader(6, data.constr < 7 ? 121 + data.constr : 1280 + data.constr - 7), cborSequence(data.fields)]);
 }
 
 type Credential = { kind: "key" | "script"; hash: string };
@@ -398,6 +348,8 @@ type RegistryDatum = {
   pending: null | { signers: string[]; threshold: number; effective_time: string };
   period_eras: number;
   hold_blocks: number;
+  chain_start_ms: string;
+  slot_ms: string;
 };
 
 const registryDatum = (d: RegistryDatum) =>
@@ -408,7 +360,7 @@ const registryDatum = (d: RegistryDatum) =>
     byteList(d.guardians), whole(d.guardian_threshold), byteList(d.signers), whole(d.threshold),
     whole(d.next_period), hex(d.last_digest), whole(d.rotation_nonce),
     d.pending === null ? con(0) : con(1, byteList(d.pending.signers), whole(d.pending.threshold), whole(d.pending.effective_time)),
-    whole(d.period_eras), whole(d.hold_blocks),
+    whole(d.period_eras), whole(d.hold_blocks), whole(d.chain_start_ms), whole(d.slot_ms),
   );
 
 type PotDatum = {
@@ -607,6 +559,479 @@ function statementText(s: StatementFile): string {
   };
   return `${JSON.stringify(ordered, null, 2)}\n`;
 }
+
+type Preprod = {
+  seal_headers: (Header & { author: string; hash: string })[];
+  genesis_utxo: OutputRef;
+  committee_candidate_address: string;
+  permissioned_candidates_policy_id: string;
+  registration_tx: { tx_hash: string; tx_cbor: string };
+  permissioned_tx: { tx_hash: string; tx_cbor: string };
+};
+const PREPROD: Preprod = JSON.parse(readFileSync(join(import.meta.dirname, "preprod-inputs.json"), "utf8"));
+
+const bigEndianOf = (bytes: Buffer) => BigInt(`0x${bytes.toString("hex")}`);
+const secpSecret = (name: string) => (bigEndianOf(label(`secp256k1 key: ${name}`, 32)) % (SECP_N - 1n)) + 1n;
+const secpNonce = (name: string) => (bigEndianOf(label(`secp256k1 nonce: ${name}`, 32)) % (SECP_N - 1n)) + 1n;
+const lowS = (signature: Buffer) => {
+  const s = bigEndianOf(signature.subarray(32));
+  return s > SECP_N / 2n ? withS(signature, SECP_N - s) : signature;
+};
+const withS = (signature: Buffer, s: bigint) =>
+  Buffer.concat([signature.subarray(0, 32), Buffer.from(s.toString(16).padStart(64, "0"), "hex")]);
+
+// HSH-5: the sidechain signature, decided as the runtime decides it.
+function secp256k1Vectors(): Vector[] {
+  const secret = secpSecret("a cross-chain key");
+  const key = secpPublic(secret);
+  const message = Buffer.from("materios reward vectors: a registration message");
+  const prehash = blake2b(message, 32);
+  const signedWith = (id: 0 | 1) => {
+    for (let i = 0; ; i += 1) {
+      const signature = lowS(secpSign(secret, prehash, secpNonce(`recovery id ${id}, attempt ${i}`)));
+      if (secpRecoveryId(key, prehash, signature) === id) return signature;
+    }
+  };
+  const [first, second] = [signedWith(0), signedWith(1)];
+  const r = (value: bigint) => Buffer.concat([Buffer.from(value.toString(16).padStart(64, "0"), "hex"), first.subarray(32)]);
+  let noPoint = 1n;
+  while (secpLift(noPoint, false) !== null) noPoint += 1n;
+  const tx = readTransaction(hex(PREPROD.registration_tx.tx_cbor));
+  const registered = decodeRegistration(plutusFrom(decodeCbor((tx.outputs[0].datum as { bytes: Buffer }).bytes)))!;
+  const registrationText = registrationMessage(PREPROD.genesis_utxo, registered.sidechain_key, registered.registration_utxo);
+  const otherKey = secpPublic(secpSecret("another cross-chain key"));
+  const flipped = Buffer.from(key);
+  flipped[0] ^= 1;
+  const cases: [string, Buffer, Buffer, Buffer][] = [
+    ["the sidechain signature of a Materios preprod registration", registered.sidechain_key, registrationText, registered.sidechain_signature],
+    ["a low-s signature that recovers with id 0", key, message, first],
+    ["a low-s signature that recovers with id 1", key, message, second],
+    ["the same signature with s replaced by n - s", key, message, withS(first, SECP_N - bigEndianOf(first.subarray(32)))],
+    ["a signature over another message", key, Buffer.from("another message"), first],
+    ["a signature checked against another key", otherKey, message, first],
+    ["a key with the other parity prefix", flipped, message, first],
+    ["a key whose prefix is 04", Buffer.concat([Buffer.from([4]), key.subarray(1)]), message, first],
+    ["a signature over the SHA-256 of the message", key, message, lowS(secpSign(secret, createHash("sha256").update(message).digest(), secpNonce("sha-256")))],
+    ["r = 0", key, message, r(0n)],
+    ["r = n", key, message, r(SECP_N)],
+    ["s = 0", key, message, withS(first, 0n)],
+    ["s = n", key, message, withS(first, SECP_N)],
+    ["r that is the x of no curve point", key, message, r(noPoint)],
+    ["a 65-byte signature that carries v", key, message, Buffer.concat([first, Buffer.from([27])])],
+    ["an uncompressed 65-byte key", Buffer.concat([Buffer.from([4]), key.subarray(1), Buffer.alloc(32)]), message, first],
+  ];
+  return cases.map(([name, publicKey, signed, signature]) => ({
+    name,
+    input: { public_key: publicKey.toString("hex"), message: signed.toString("hex"), signature: signature.toString("hex") },
+    expected: secpVerdict(publicKey, blake2b(signed, 32), signature),
+  }));
+}
+
+const SEAL_PREFIX = `05${Buffer.from("aura").toString("hex")}0101`;
+const sealLog = (signature: Buffer) => SEAL_PREFIX + signature.toString("hex");
+
+// MAP-9 and HSH-6 as the generator decides them.
+function sealOutcome(header: Header, author: string) {
+  const last = header.digest_logs.at(-1);
+  if (last === undefined || !last.startsWith(SEAL_PREFIX) || last.length !== SEAL_PREFIX.length + 128) return { refused: "bad-seal" };
+  const preHash = hashHeader({ ...header, digest_logs: header.digest_logs.slice(0, -1) });
+  return { pre_hash: preHash, ...sr25519Verdict(hex(author), hex(preHash), hex(last.slice(SEAL_PREFIX.length))) };
+}
+
+const sr25519Secret = (name: string) => bigEndianOf(label(`sr25519 key: ${name}`, 64)) % ORDER;
+function sealed(header: Header, secret: bigint, publicKey: Buffer): Header {
+  const preHash = hex(hashHeader(header));
+  const nonce = bigEndianOf(blake2b(Buffer.concat([scalarBytes(secret), preHash, Buffer.from("seal nonce")]), 64)) % ORDER;
+  return { ...header, digest_logs: [...header.digest_logs, sealLog(sr25519Sign(secret, publicKey, preHash, nonce))] };
+}
+
+function sealVectors(): Vector[] {
+  const real = PREPROD.seal_headers.map(({ author, hash: _hash, ...header }) => ({ header, author }));
+  const [one, two] = real;
+  const sealOf = (header: Header) => header.digest_logs.at(-1)!.slice(SEAL_PREFIX.length);
+  const withSeal = (header: Header, signature: string) => ({ ...header, digest_logs: [...header.digest_logs.slice(0, -1), SEAL_PREFIX + signature] });
+  const signature = hex(sealOf(one.header));
+  const unmarked = Buffer.from(signature);
+  unmarked[63] &= 0x7f;
+  const sPlusL = Buffer.concat([signature.subarray(0, 32), scalarBytes(littleEndian(unmarked.subarray(32)) + ORDER)]);
+  sPlusL[63] |= 0x80;
+  const notRistretto = hex(one.author);
+  notRistretto[0] |= 1;
+  const secret = sr25519Secret("an aura key");
+  const synthetic = sealed({ number: 7, parent_hash: labelHex("block 6", 32), state_root: labelHex("state root 7", 32), extrinsics_root: labelHex("extrinsics root 7", 32), digest_logs: [slotLog(299_000_007n)] }, secret, sr25519Public(secret));
+  const cases: [string, Header, string][] = [
+    ...real.map(({ header, author }): [string, Header, string] => [`Materios preprod block ${header.number}`, header, author]),
+    ["a seal the generator made", synthetic, sr25519Public(secret).toString("hex")],
+    ["a preprod header whose state root was changed", { ...one.header, state_root: labelHex("another state root", 32) }, one.author],
+    ["a preprod seal checked against another authority's key", one.header, two.author],
+    ["a preprod seal whose marker bit is cleared", withSeal(one.header, unmarked.toString("hex")), one.author],
+    ["a preprod seal whose s is increased by the group order", withSeal(one.header, sPlusL.toString("hex")), one.author],
+    ["an author key that is not a Ristretto encoding", one.header, notRistretto.toString("hex")],
+    ["a header whose last log is not the seal", { ...one.header, digest_logs: [one.header.digest_logs.at(-1)!, ...one.header.digest_logs.slice(0, -1)] }, one.author],
+    ["a seal whose payload is 65 bytes", { ...one.header, digest_logs: [...one.header.digest_logs.slice(0, -1), `05${Buffer.from("aura").toString("hex")}0501${sealOf(one.header)}00`] }, one.author],
+    ["a seal under another engine id", { ...one.header, digest_logs: [...one.header.digest_logs.slice(0, -1), `05${Buffer.from("BABE").toString("hex")}0101${sealOf(one.header)}`] }, one.author],
+    ["a header with no logs", { ...one.header, digest_logs: [] }, one.author],
+  ];
+  return cases.map(([name, header, author]) => ({ name, input: { header, author }, expected: sealOutcome(header, author) }));
+}
+
+// MAP-12: the transaction the input names, or null when its bytes are missing,
+// are not a transaction, or are another transaction.
+function transactionNamed(input: { tx_hash: string; tx_cbor: string | null }) {
+  if (input.tx_cbor === null) return null;
+  let tx: ReturnType<typeof readTransaction>;
+  try {
+    tx = readTransaction(hex(input.tx_cbor));
+  } catch (error) {
+    if (error instanceof Malformed) return null;
+    throw error;
+  }
+  return tx.tx_hash === input.tx_hash ? tx : null;
+}
+
+function decodedRegistration(bytes: Buffer): Registration | null {
+  try {
+    return decodeRegistration(plutusFrom(decodeCbor(bytes)));
+  } catch (error) {
+    if (error instanceof Malformed) return null;
+    throw error;
+  }
+}
+
+// MAP-3, MAP-10 and MAP-12 as the generator decides them.
+function registrationOutcome(input: { genesis_utxo: OutputRef; committee_candidate_address: string; tx_hash: string; tx_cbor: string | null; output_index: number }) {
+  const tx = transactionNamed(input);
+  if (tx === null) return { refused: "datum-unavailable" };
+  const output = tx.outputs[input.output_index];
+  if (bech32("addr_test", output.address) !== input.committee_candidate_address) return { candidate: false };
+  const datum = datumOf(output, tx.witnessDatums);
+  if (!("bytes" in datum)) return { datum: datum.kind };
+  const invalid = (step: string) => ({ datum: datum.kind, valid: false, refused_by: step });
+  const r = decodedRegistration(datum.bytes);
+  if (r === null) return invalid("datum");
+  if (r.aura.length !== 32) return invalid("aura-key");
+  if (r.grandpa.length !== 32) return invalid("grandpa-key");
+  if (r.sidechain_key.length !== 33) return invalid("sidechain-key");
+  const message = registrationMessage(input.genesis_utxo, r.sidechain_key, r.registration_utxo);
+  const cold = r.cold_signature.length === 64
+    ? verdicts({ vkey: r.cold_vkey.toString("hex"), message: message.toString("hex"), signature: r.cold_signature.toString("hex") }).strict.valid
+    : false;
+  if (!cold) return invalid("cold-signature");
+  if (!secpVerdict(r.sidechain_key, blake2b(message, 32), r.sidechain_signature).valid) return invalid("sidechain-signature");
+  if (!tx.inputs.some((i) => i.tx_hash === r.registration_utxo.tx_hash && i.index === r.registration_utxo.index)) return invalid("registration-utxo");
+  return {
+    datum: datum.kind,
+    valid: true,
+    pool_id: blake2b(r.cold_vkey, 28).toString("hex"),
+    cross_chain: r.sidechain_key.toString("hex"),
+    aura: r.aura.toString("hex"),
+    grandpa: r.grandpa.toString("hex"),
+  };
+}
+
+function permissionedOutcome(input: { permissioned_candidates_policy_id: string; tx_hash: string; tx_cbor: string | null; output_index: number }) {
+  const tx = transactionNamed(input);
+  if (tx === null) return { refused: "datum-unavailable" };
+  const output = tx.outputs[input.output_index];
+  if (!output.assets.some((a) => a.policy.toString("hex") === input.permissioned_candidates_policy_id)) return { holds_token: false };
+  const datum = datumOf(output, tx.witnessDatums);
+  if (!("bytes" in datum)) return { datum: datum.kind };
+  return { datum: datum.kind, keys: (decodePermissioned(plutusFrom(decodeCbor(datum.bytes))) ?? []).map((k) => k.toString("hex")) };
+}
+
+const scriptAddress = (name: string) => Buffer.concat([Buffer.from([0x70]), label(name, 28)]);
+const keyAddress = (name: string) => Buffer.concat([Buffer.from([0x60]), label(name, 28)]);
+const inline = (data: PlutusData): DatumOption => ({ kind: "inline", bytes: cborData(data) });
+const byHash = (data: PlutusData): DatumOption => ({ kind: "hash", hash: blake2b(cborData(data), 32) });
+
+// A registration datum signed as partner-chains' registration tooling signs it.
+function signedRegistration(
+  pool: { key: KeyObject; vkey: string },
+  sidechainSecret: bigint,
+  seat: { aura: Buffer; grandpa: Buffer },
+  genesis: OutputRef,
+  utxo: OutputRef,
+  change: { coldMessage?: Buffer; sidechainPrehash?: Buffer; sidechainKey?: Buffer } = {},
+): Registration {
+  const sidechainKey = change.sidechainKey ?? secpPublic(sidechainSecret);
+  const message = registrationMessage(genesis, sidechainKey, utxo);
+  return {
+    own_pkh: blake2b(hex(pool.vkey), 28),
+    cold_vkey: hex(pool.vkey),
+    cold_signature: sign(null, change.coldMessage ?? message, pool.key),
+    sidechain_key: sidechainKey,
+    sidechain_signature: lowS(secpSign(sidechainSecret, change.sidechainPrehash ?? blake2b(message, 32), secpNonce(`registration ${pool.vkey} ${utxo.tx_hash}`))),
+    registration_utxo: utxo,
+    aura: seat.aura,
+    grandpa: seat.grandpa,
+  };
+}
+
+const lovelaceOutput = (address: Buffer, datum: DatumOption): TxOutput => ({ address, lovelace: 2_000_000n, assets: [], datum });
+
+function registrationVectors(): Vector[] {
+  const genesis: OutputRef = { tx_hash: labelHex("registration vectors: genesis utxo", 32), index: 1 };
+  const candidate = scriptAddress("registration vectors: candidate address");
+  const candidateText = bech32("addr_test", candidate);
+  const pool = testKey("registration vectors: a pool's cold key");
+  const sidechain = secpSecret("registration vectors: a cross-chain key");
+  const seat = { aura: label("registration vectors: an aura key", 32), grandpa: label("registration vectors: a grandpa key", 32) };
+  const utxo: OutputRef = { tx_hash: labelHex("registration vectors: the registration utxo", 32), index: 0 };
+  const fee: OutputRef = { tx_hash: labelHex("registration vectors: a fee input", 32), index: 3 };
+  const good = signedRegistration(pool, sidechain, seat, genesis, utxo);
+  const datum = registrationDatum(good);
+  const tx = (outputs: TxOutput[], witnesses: Buffer[] = [], inputs: OutputRef[] = [utxo, fee]) => buildTransaction(inputs, outputs, witnesses);
+  const at = (d: DatumOption, address = candidate) => tx([lovelaceOutput(address, d)]);
+  const registrationCase = (name: string, built: { tx_hash: string; cbor: Buffer | null }, chain: { genesis?: OutputRef; address?: string } = {}): Vector => {
+    const input = {
+      op: "registration",
+      genesis_utxo: chain.genesis ?? genesis,
+      committee_candidate_address: chain.address ?? candidateText,
+      tx_hash: built.tx_hash,
+      tx_cbor: built.cbor === null ? null : built.cbor.toString("hex"),
+      output_index: 0,
+    };
+    return { name, input, expected: registrationOutcome(input) };
+  };
+  const variant = (change: Parameters<typeof signedRegistration>[5], seatChange: Partial<typeof seat> = {}) =>
+    at(inline(registrationDatum(signedRegistration(pool, sidechain, { ...seat, ...seatChange }, genesis, utxo, change))));
+  const hashed = tx([lovelaceOutput(candidate, byHash(datum))], [cborData(datum)]);
+  const highS = { ...good, sidechain_signature: withS(good.sidechain_signature, SECP_N - bigEndianOf(good.sidechain_signature.subarray(32))) };
+  const sPlusL = Buffer.concat([good.cold_signature.subarray(0, 32), scalarBytes(littleEndian(good.cold_signature.subarray(32)) + ORDER)]);
+  const legacy = con(0, con(0, good.cold_vkey, good.cold_signature), good.sidechain_key, good.sidechain_signature,
+    con(0, con(0, hex(utxo.tx_hash)), BigInt(utxo.index)), good.own_pkh, good.aura, good.grandpa);
+  const versionOne = [good.own_pkh, (datum as PlutusData[])[1], 1n];
+  const preprod = { genesis: PREPROD.genesis_utxo, address: PREPROD.committee_candidate_address };
+  const malformedBody = cborTx({
+    map: [
+      [0n, { tag: 258, value: [[hex(utxo.tx_hash), BigInt(utxo.index)]] }],
+      [1n, [{ map: [[0n, candidate], [1n, 2_000_000n], [2n, [2n, { tag: 24, value: cborData(datum) }]]] }]],
+      [2n, 180_000n],
+    ],
+  });
+  const malformedOption = { tx_hash: blake2b(malformedBody, 32).toString("hex"), cbor: Buffer.concat([Buffer.from([0x84]), malformedBody, cborTx({ map: [] }), cborTx(true), cborTx(null)]) };
+
+  const policy = labelHex("registration vectors: permissioned candidates policy", 28);
+  const listed = permissionedDatum([{ cross_chain: secpPublic(sidechain), aura: seat.aura, grandpa: seat.grandpa }]);
+  const token = { policy: hex(policy), name: Buffer.alloc(0), quantity: 1n };
+  const permissionedTx = (d: DatumOption, witnesses: Buffer[], assets = [token]) =>
+    tx([{ address: scriptAddress("registration vectors: permissioned list address"), lovelace: 2_000_000n, assets, datum: d }], witnesses);
+  const permissionedCase = (name: string, built: { tx_hash: string; cbor: Buffer | null }, policyId = policy): Vector => {
+    const input = { op: "permissioned", permissioned_candidates_policy_id: policyId, tx_hash: built.tx_hash, tx_cbor: built.cbor === null ? null : built.cbor.toString("hex"), output_index: 0 };
+    return { name, input, expected: permissionedOutcome(input) };
+  };
+
+  return [
+    registrationCase("the registration of Materios preprod seat 74379dc2", { tx_hash: PREPROD.registration_tx.tx_hash, cbor: hex(PREPROD.registration_tx.tx_cbor) }, preprod),
+    registrationCase("an inline registration", at(inline(datum))),
+    registrationCase("a registration by datum hash, its preimage in the creating transaction", hashed),
+    registrationCase("a legacy datum without a version", at(inline(legacy))),
+    registrationCase("a sidechain signature with a high s", at(inline(registrationDatum(highS)))),
+    registrationCase("a transaction whose body does not hash to the transaction id", { tx_hash: hashed.tx_hash, cbor: at(inline(datum)).cbor }),
+    registrationCase("the creating transaction cannot be had", { tx_hash: hashed.tx_hash, cbor: null }),
+    registrationCase("a datum hash whose preimage no witness carries", tx([lovelaceOutput(candidate, byHash(datum))])),
+    registrationCase("a witness set that carries another datum", tx([lovelaceOutput(candidate, byHash(datum))], [cborData(legacy)])),
+    registrationCase("an output with no datum", at({ kind: "none" })),
+    registrationCase("a registration datum at another address", at(inline(datum), scriptAddress("registration vectors: another script"))),
+    registrationCase("a datum of version 1", at(inline(versionOne))),
+    registrationCase("a 31-byte Aura key", variant({}, { aura: seat.aura.subarray(1) })),
+    registrationCase("a 33-byte GRANDPA key", variant({}, { grandpa: Buffer.concat([seat.grandpa, Buffer.from([0])]) })),
+    registrationCase("a 32-byte sidechain key", variant({ sidechainKey: secpPublic(sidechain).subarray(1) })),
+    registrationCase("a cold-key signature over another message", variant({ coldMessage: Buffer.from("another message") })),
+    registrationCase("a cold-key signature whose S is increased by the group order", at(inline(registrationDatum({ ...good, cold_signature: sPlusL })))),
+    registrationCase("a registration signed for another partner chain", at(inline(datum)), { genesis: { ...genesis, index: 2 } }),
+    registrationCase("a sidechain signature over the SHA-256 of the message", variant({ sidechainPrehash: createHash("sha256").update(registrationMessage(genesis, secpPublic(sidechain), utxo)).digest() })),
+    registrationCase("a registration UTxO the creating transaction does not spend", tx([lovelaceOutput(candidate, inline(datum))], [], [fee])),
+    registrationCase("a 31-byte Aura key, a bad cold-key signature and an unspent registration UTxO", buildTransaction([fee], [lovelaceOutput(candidate,
+      inline(registrationDatum(signedRegistration(pool, sidechain, { ...seat, aura: seat.aura.subarray(1) }, genesis, utxo, { coldMessage: Buffer.from("another message") }))))], [])),
+    registrationCase("a bad cold-key signature and a bad sidechain signature", variant({ coldMessage: Buffer.from("another message"), sidechainPrehash: blake2b(Buffer.from("another message"), 32) })),
+    registrationCase("a bad sidechain signature and an unspent registration UTxO", buildTransaction([fee], [lovelaceOutput(candidate,
+      inline(registrationDatum(signedRegistration(pool, sidechain, seat, genesis, utxo, { sidechainPrehash: blake2b(Buffer.from("another message"), 32) }))))], [])),
+    registrationCase("a datum option that is neither a hash nor inline", malformedOption),
+    permissionedCase("the permissioned candidates of Materios preprod", { tx_hash: PREPROD.permissioned_tx.tx_hash, cbor: hex(PREPROD.permissioned_tx.tx_cbor) }, PREPROD.permissioned_candidates_policy_id),
+    permissionedCase("permissioned candidates by datum hash", permissionedTx(byHash(listed), [cborData(listed)])),
+    permissionedCase("permissioned candidates by a hash no witness carries", permissionedTx(byHash(listed), [])),
+    permissionedCase("the permissioned candidates transaction cannot be had", { tx_hash: permissionedTx(inline(listed), []).tx_hash, cbor: null }),
+    permissionedCase("an output that holds no token of the policy", permissionedTx(inline(listed), [], [])),
+  ];
+}
+
+// DIF-1 to DIF-3: one period built from record files and Cardano
+// transactions. The generator computes its statement from how it built the
+// period: which seat sits in which slot and which pool it registered for.
+const FIXTURE_FIRST_FILE = "period-fixture/records-0000000001.jsonl";
+const FIXTURE_SECOND_FILE = "period-fixture/records-0000014401.jsonl";
+let fixture: { vector: Vector; files: Record<string, string>; withBadSeal: () => Record<string, string> } | undefined;
+
+function periodFixture() {
+  if (fixture !== undefined) return fixture;
+  const [eras, hold, rate, cap] = [1, 2, 5_000_000n, 72_000_000_000n];
+  const last = ERA_LENGTH * eras;
+  const genesisHash = labelHex("fixture: genesis block", 32);
+  const seats = Array.from({ length: 5 }, (_, i) => {
+    const secret = sr25519Secret(`fixture: seat ${i}`);
+    const aura = sr25519Public(secret);
+    return {
+      secret,
+      auraKey: aura,
+      sidechain: secpSecret(`fixture: seat ${i}`),
+      seat: { cross_chain: secpPublic(secpSecret(`fixture: seat ${i}`)).toString("hex"), aura: aura.toString("hex"), grandpa: labelHex(`fixture: grandpa key ${i}`, 32) },
+    };
+  });
+  const setOf = (authorities: number[], committee: number[]) => ({
+    authorities,
+    committee,
+    set: { authorities: authorities.map((i) => seats[i].seat.aura), committee: committee.map((i) => seats[i].seat) } as AuthoritySet,
+  });
+  const before = setOf([0, 1, 2, 3], [0, 1, 2, 3]);
+  const after = setOf([0, 1, 2, 4], [0, 1, 2, 4]);
+  const swapped = setOf([0, 1, 2, 4], [0, 2, 1, 4]);
+  const setAt = (n: number) => (n <= 7200 ? before : n >= 10001 && n <= 10003 ? swapped : after);
+  const slotAt = (n: number) => 299_100_000n + BigInt(n) + BigInt(Math.floor(n / 7));
+  const mainChain: MainChain = {
+    genesis_utxo: { tx_hash: labelHex("fixture: genesis utxo", 32), index: 0 },
+    committee_candidate_address: bech32("addr_test", scriptAddress("fixture: candidate address")),
+    permissioned_candidates_policy_id: labelHex("fixture: permissioned candidates policy", 28),
+  };
+
+  // The record of block n on parent `parent`; a corrupted seal has the first byte of its R flipped.
+  const recordAt = (n: number, parent: string, prev: string, corrupt = false) => {
+    const { set, authorities } = setAt(n);
+    const author = seats[authorities[Number(slotAt(n) % BigInt(authorities.length))]];
+    const header = sealed(
+      { number: n, parent_hash: parent, state_root: labelHex(`fixture: state root ${n}`, 32), extrinsics_root: labelHex(`fixture: extrinsics root ${n}`, 32), digest_logs: [slotLog(slotAt(n))] },
+      author.secret,
+      author.auraKey,
+    );
+    if (corrupt) {
+      const at = SEAL_PREFIX.length;
+      const log = header.digest_logs[1];
+      header.digest_logs[1] = log.slice(0, at) + (parseInt(log.slice(at, at + 2), 16) ^ 1).toString(16).padStart(2, "0") + log.slice(at + 2);
+    }
+    const startsFile = n === 1 || n === last + 1;
+    return recordOf({ prev, header, set, carries_set: startsFile || setAt(n) !== setAt(n - 1), main_chain: mainChain, carries_main_chain: startsFile });
+  };
+  const lines: string[] = [];
+  const hashes = [genesisHash];
+  const records = ["00".repeat(32)];
+  for (let n = 1; n <= last + hold; n += 1) {
+    const entry = recordAt(n, hashes[n - 1], records[n - 1]);
+    lines.push(entry.line);
+    hashes.push(entry.fields.hash);
+    records.push(entry.record);
+  }
+  const filesOf = (all: string[]) => ({
+    [FIXTURE_FIRST_FILE]: `${all.slice(0, last).join("\n")}\n`,
+    [FIXTURE_SECOND_FILE]: `${all.slice(last).join("\n")}\n`,
+  });
+  const files = filesOf(lines);
+  // The same records with the seal of the period's last block broken and the chain after it rebuilt.
+  const withBadSeal = () => {
+    const tail: string[] = [];
+    let [parent, prev] = [hashes[last - 1], records[last - 1]];
+    for (let n = last; n <= last + hold; n += 1) {
+      const entry = recordAt(n, parent, prev, n === last);
+      tail.push(entry.line);
+      [parent, prev] = [entry.fields.hash, entry.record];
+    }
+    return filesOf([...lines.slice(0, last - 1), ...tail]);
+  };
+
+  const time = Number(slotAt(last) * 6n);
+  const cardanoBlocks = [[4_100_000, time - 900], [4_100_001, time - 400], [4_100_002, time], [4_100_003, time + 20]].map(([height, at]) => ({
+    height,
+    hash: labelHex(`fixture: cardano block ${height}`, 32),
+    slot: at - 1_654_041_600,
+    time: at,
+  }));
+  const pools = Array.from({ length: 8 }, (_, i) => testKey(`fixture: pool ${i}`));
+  const fee = (i: number): OutputRef => ({ tx_hash: labelHex(`fixture: fee input ${i}`, 32), index: 0 });
+  const candidate = scriptAddress("fixture: candidate address");
+  const transactions: { block_height: number; tx_hash: string; tx_cbor: string }[] = [];
+  const register = (height: number, pool: number, seat: number, how: "inline" | "hash", change: Parameters<typeof signedRegistration>[5] = {}) => {
+    const utxo: OutputRef = { tx_hash: labelHex(`fixture: registration utxo ${transactions.length}`, 32), index: 1 };
+    const s = seats[seat];
+    const datum = registrationDatum(signedRegistration(pools[pool], s.sidechain, { aura: hex(s.seat.aura), grandpa: hex(s.seat.grandpa) }, mainChain.genesis_utxo, utxo, change));
+    const built = how === "inline"
+      ? buildTransaction([utxo, fee(transactions.length)], [lovelaceOutput(candidate, inline(datum))], [])
+      : buildTransaction([utxo, fee(transactions.length)], [lovelaceOutput(candidate, byHash(datum))], [cborData(datum)]);
+    transactions.push({ block_height: height, tx_hash: built.tx_hash, tx_cbor: built.cbor.toString("hex") });
+  };
+  register(4_100_000, 1, 0, "inline");
+  register(4_100_000, 1, 3, "hash");
+  register(4_100_000, 4, 4, "inline");
+  register(4_100_001, 2, 1, "hash");
+  register(4_100_001, 3, 2, "inline");
+  register(4_100_001, 6, 4, "inline");
+  const listed = permissionedDatum([{ cross_chain: hex(seats[2].seat.cross_chain), aura: hex(seats[2].seat.aura), grandpa: hex(seats[2].seat.grandpa) }]);
+  const permissioned = buildTransaction(
+    [fee(100)],
+    [{ address: scriptAddress("fixture: permissioned list address"), lovelace: 2_000_000n, assets: [{ policy: hex(mainChain.permissioned_candidates_policy_id), name: Buffer.alloc(0), quantity: 1n }], datum: inline(listed) }],
+    [],
+  );
+  transactions.push({ block_height: 4_100_001, tx_hash: permissioned.tx_hash, tx_cbor: permissioned.cbor.toString("hex") });
+  register(4_100_002, 5, 1, "inline", { coldMessage: Buffer.from("fixture: another message") });
+  const unpublished = buildTransaction([fee(101)], [lovelaceOutput(candidate, byHash(con(0)))], []);
+  transactions.push({ block_height: 4_100_002, tx_hash: unpublished.tx_hash, tx_cbor: unpublished.cbor.toString("hex") });
+  register(4_100_003, 7, 0, "inline");
+
+  const poolOfSeat = new Map([[0, pools[1].vkey], [1, pools[2].vkey], [3, pools[1].vkey]]);
+  const counts = new Map<string, number>();
+  for (let n = 1; n <= last; n += 1) {
+    const { authorities, committee } = setAt(n);
+    const i = Number(slotAt(n) % BigInt(authorities.length));
+    const vkey = committee[i] === authorities[i] ? poolOfSeat.get(committee[i]) : undefined;
+    if (vkey !== undefined) {
+      const poolId = blake2b(hex(vkey), 28).toString("hex");
+      counts.set(poolId, (counts.get(poolId) ?? 0) + 1);
+    }
+  }
+  const { leaves, total } = leavesFor([...counts].map(([pool_id, blocks]) => ({ pool_id, blocks })), rate, cap);
+  const paid = leaves.reduce((sum, leaf) => sum + leaf.blocks, 0);
+  const deployment: Deployment = { genesis_hash: genesisHash, registry_policy: "00".repeat(28), registry_name: "", period_eras: eras, hold_blocks: hold };
+  const root = merkle(leaves).root;
+  const statement: StatementFile = {
+    version: 2,
+    ...deployment,
+    period: 0,
+    prev_digest: "00".repeat(32),
+    rate: rate.toString(),
+    period_cap: cap.toString(),
+    leaves,
+    leaf_count: leaves.length,
+    root,
+    total,
+    digest: blake2b(rootPreimage({ ...deployment, period: 0, prev_digest: "00".repeat(32), root, total, leaf_count: leaves.length }), 32).toString("hex"),
+    evidence: {
+      first_block: 1,
+      last_block: last,
+      last_block_hash: hashes[last],
+      finalized_head: { number: last + hold, hash: hashes[last + hold] },
+      snapshot_time_ms: (slotAt(last) * 6000n).toString(),
+      cardano_snapshot: { slot: cardanoBlocks[2].slot, block_hash: cardanoBlocks[2].hash },
+      blocks_paid: paid,
+      blocks_unpaid: last - paid,
+    },
+    signatures: [],
+  };
+  const vector: Vector = {
+    name: "one period of period_eras 1 and hold_blocks 2, from two record files and ten Cardano transactions",
+    input: {
+      config: { ...deployment, rate: rate.toString(), period_cap: cap.toString(), first_period: 0, period: 0 },
+      node: { genesis_hash: genesisHash, finalized_number: last + hold, parent_of_first: genesisHash },
+      records: Object.entries(files).map(([path, text]) => ({ path, blake2b: blake2b(Buffer.from(text), 32).toString("hex") })),
+      cardano: { tip_height: cardanoBlocks[2].height + 2160, blocks: cardanoBlocks, transactions },
+    },
+    expected: { text: statementText(statement) },
+  };
+  fixture = { vector, files, withBadSeal };
+  return fixture;
+}
+
+export const buildFiles = () => periodFixture().files;
+
+// The fixture's record files with one bad seal inside the period, for the test that the checker verifies every seal.
+export const fixtureFilesWithBadSeal = () => periodFixture().withBadSeal();
 
 export function buildVectors(): Record<string, Vector[]> {
   const cold = Array.from({ length: 8 }, (_, i) => testKey(`cold key ${i}`))
@@ -962,10 +1387,10 @@ export function buildVectors(): Record<string, Vector[]> {
     postCase("one leaf rounds to zero: a pot for the rest", mixedContext, body(7, mixedLeaves)),
     postCase("a total equal to the cap", { ...context, period_cap: rawThree.toString() }, capBody),
     postCase("period_eras 1: period 38", eraContext, eraBody),
-    refusedPost("more leaves than MAX_LEAVES", "leaf-count", context, { ...redeemerOf(context, fiveBody), leaf_count: 1025 }),
+    refusedPost("more leaves than MAX_LEAVES", "leaf-count", context, redeemerOf(context, { ...fiveBody, leaf_count: 1025 })),
     refusedPost("a total above the cap", "total-over-cap", { ...context, period_cap: (BigInt(fiveBody.total) - 1n).toString() }, redeemerOf(context, fiveBody)),
-    refusedPost("no leaves but a total", "empty-period-total", afterFive, { ...redeemerOf(afterFive, emptyBody), total: "1" }),
-    refusedPost("no leaves but a root that is not the empty hash", "empty-period-root", afterFive, { ...redeemerOf(afterFive, emptyBody), root: fiveBody.root }),
+    refusedPost("no leaves but a total", "empty-period-total", afterFive, redeemerOf(afterFive, { ...emptyBody, total: "1" })),
+    refusedPost("no leaves but a root that is not the empty hash", "empty-period-root", afterFive, redeemerOf(afterFive, { ...emptyBody, root: fiveBody.root })),
     refusedPost("two signatures where three are needed", "insufficient-signatures", context, redeemerOf(context, fiveBody, [0, 1])),
     refusedPost("signatures made for the period after", "bad-signature", context, redeemerOf(context, body(8, five))),
     refusedPost("signatures made under period_eras 1", "bad-signature", context, redeemerOf({ ...context, period_eras: 1 }, fiveBody)),
@@ -985,12 +1410,29 @@ export function buildVectors(): Record<string, Vector[]> {
   });
   const registryValue = (after: object) => ({ rule: "registry", before: registryHeld, after });
   const potValue = (amount: string, after: object, before: object = potHeld) => ({ rule: "pot", cmatra: CMATRA, amount, before, after });
-  const treasuryValue = (pot_lovelace: string, given: string) => ({
-    rule: "treasury",
-    pot_lovelace,
-    before: { lovelace: "900000000", assets: {} },
-    after: { lovelace: (900_000_000n - BigInt(given)).toString(), assets: {} },
+  type Paid = { value: { lovelace: string; assets: Record<string, string> }; datum: "none" | "hash" | "inline"; reference_script: boolean };
+  const held = (lovelace: bigint, cmatra: bigint, extra: Record<string, string> = {}) => ({
+    lovelace: lovelace.toString(),
+    assets: { ...(cmatra > 0n ? { [CMATRA]: cmatra.toString() } : {}), ...extra },
   });
+  const paid = (value: Paid["value"], change: Partial<Paid> = {}): Paid => ({ value, datum: "none", reference_script: false, ...change });
+  const TREASURY_LOVELACE = 900_000_000n;
+  const TREASURY_CMATRA = 50_000_000n;
+  const TOTAL = 1_000_000n;
+  // A post that moves TOTAL cMATRA out of one treasury input and gives `given` lovelace toward a pot of `pot_lovelace`.
+  const treasuryValue = (pot_lovelace: string, given: string, change: { inputs?: Paid["value"][]; outputs?: Paid[] } = {}) => ({
+    rule: "treasury",
+    cmatra: CMATRA,
+    total: TOTAL.toString(),
+    pot_lovelace,
+    inputs: change.inputs ?? [held(TREASURY_LOVELACE, TREASURY_CMATRA)],
+    outputs: change.outputs ?? [paid(held(TREASURY_LOVELACE - BigInt(given), TREASURY_CMATRA - TOTAL))],
+  });
+  const change = (extra: Partial<Paid> = {}, assets: Record<string, string> = {}) =>
+    [paid(held(TREASURY_LOVELACE - 3_000_000n, TREASURY_CMATRA - TOTAL, assets), extra)];
+  const potReturned = held(5_000_000n, 1000n);
+  const returnValue = (output: Paid, pot = potReturned) => ({ rule: "return", cmatra: CMATRA, pot, output });
+  const eight = Array.from({ length: 8 }, () => held(10_000_000n, TOTAL));
   const value: Vector[] = [
     valueCase("registry: the same value", registryValue(registryHeld)),
     valueCase("registry: lovelace added", registryValue({ ...registryHeld, lovelace: "60000000" })),
@@ -1015,17 +1457,37 @@ export function buildVectors(): Record<string, Vector[]> {
     valueCase("treasury: a pot above MAX_POT_LOVELACE takes MAX_POT_LOVELACE and no more", treasuryValue("9000000", "5000000")),
     valueCase("treasury: one lovelace more than MAX_POT_LOVELACE leaves", treasuryValue("9000000", "5000001"), "treasury-lovelace"),
     valueCase("treasury: one lovelace more than the pot holds leaves", treasuryValue("3000000", "3000001"), "treasury-lovelace"),
-    valueCase("treasury: an empty period takes nothing", treasuryValue("0", "0")),
-    valueCase("treasury: an empty period takes one lovelace", treasuryValue("0", "1"), "treasury-lovelace"),
+    valueCase("treasury: the treasury gains lovelace in a post", treasuryValue("3000000", "-1000000")),
+    valueCase("treasury: a pot of exactly MAX_POT_LOVELACE takes all of it", treasuryValue("5000000", "5000000")),
+    valueCase("treasury: one cMATRA unit too few kept", treasuryValue("3000000", "3000000", { outputs: [paid(held(TREASURY_LOVELACE - 3_000_000n, TREASURY_CMATRA - TOTAL - 1n))] }), "treasury-cmatra"),
+    valueCase("treasury: every cMATRA spent and no change output", treasuryValue("3000000", "0", { inputs: [held(2_000_000n, TOTAL)], outputs: [] })),
+    valueCase("treasury: MAX_TREASURY_INPUTS inputs into one output", treasuryValue("3000000", "3000000", { inputs: eight, outputs: [paid(held(77_000_000n, 7n * TOTAL))] })),
+    valueCase("treasury: one input more than MAX_TREASURY_INPUTS", treasuryValue("3000000", "3000000", { inputs: [...eight, held(10_000_000n, TOTAL)], outputs: [paid(held(87_000_000n, 8n * TOTAL))] }), "too-many-treasury-inputs"),
+    valueCase("treasury: the change split into two outputs", treasuryValue("3000000", "3000000", { outputs: [paid(held(800_000_000n, 40_000_000n)), paid(held(97_000_000n, TREASURY_CMATRA - TOTAL - 40_000_000n))] }), "too-many-treasury-outputs"),
+    valueCase("treasury: an input that holds a junk asset", treasuryValue("3000000", "3000000", { inputs: [held(TREASURY_LOVELACE, TREASURY_CMATRA, { [OTHER]: "1" })] }), "treasury-input-asset"),
+    valueCase("treasury: a junk asset in the change output", treasuryValue("3000000", "3000000", { outputs: change({}, { [OTHER]: "1" }) }), "treasury-output-asset"),
+    valueCase("treasury: the change output carries a datum hash", treasuryValue("3000000", "3000000", { outputs: change({ datum: "hash" }) }), "treasury-datum"),
+    valueCase("treasury: the change output carries an inline datum", treasuryValue("3000000", "3000000", { outputs: change({ datum: "inline" }) }), "treasury-datum"),
+    valueCase("treasury: the change output carries a reference script", treasuryValue("3000000", "3000000", { outputs: change({ reference_script: true }) }), "treasury-reference-script"),
+    valueCase("return: the pot's whole value back to the treasury", returnValue(paid(potReturned))),
+    valueCase("return: lovelace added on the way back", returnValue(paid(held(6_000_000n, 1000n)))),
+    valueCase("return: an expired pot's output carries a datum hash", returnValue(paid(potReturned, { datum: "hash" })), "return-datum"),
+    valueCase("return: a cancelled pot's output carries an inline datum", returnValue(paid(potReturned, { datum: "inline" })), "return-datum"),
+    valueCase("return: the output carries a reference script", returnValue(paid(potReturned, { reference_script: true })), "return-reference-script"),
+    valueCase("return: a junk asset added to the output", returnValue(paid(held(5_000_000n, 1000n, { [OTHER]: "1" }))), "return-asset"),
+    valueCase("return: a pot that holds a junk asset cannot be returned", returnValue(paid(held(5_000_000n, 1000n)), held(5_000_000n, 1000n, { [OTHER]: "1" })), "pot-asset"),
+    valueCase("return: one cMATRA unit kept back", returnValue(paid(held(5_000_000n, 999n))), "return-cmatra"),
+    valueCase("return: one lovelace kept back", returnValue(paid(held(4_999_999n, 1000n))), "return-lovelace"),
   ];
 
   const T0 = 1_795_000_000_000n;
+  const CHAIN_START = 1_764_892_800_000n;
   const [CLAIM_DELAY, CLAIM_WINDOW, ROTATION_DELAY, HOUR] = [172_800_000n, 15_552_000_000n, 604_800_000n, 3_600_000n];
   const OPEN = T0 + HOUR + CLAIM_DELAY;
   const EXPIRY = OPEN + CLAIM_WINDOW;
   const EFFECTIVE = T0 + HOUR + ROTATION_DELAY;
   const text = (at: bigint | null) => (at === null ? null : at.toString());
-  const timeCase = (name: string, input: Record<string, string | null>, expected: object): Vector => ({ name, input, expected });
+  const timeCase = (name: string, input: Record<string, string | number | null>, expected: object): Vector => ({ name, input, expected });
   const accepted = { accepted: true };
   const posting = (lo: bigint | null, hi: bigint | null) => ({ op: "post", lo: text(lo), hi: text(hi), claim_delay_ms: text(CLAIM_DELAY), claim_window_ms: text(CLAIM_WINDOW) });
   const proposing = (lo: bigint | null, hi: bigint | null) => ({ op: "propose", lo: text(lo), hi: text(hi), rotation_delay_ms: text(ROTATION_DELAY) });
@@ -1055,6 +1517,24 @@ export function buildVectors(): Record<string, Vector[]> {
     timeCase("veto: upper bound one millisecond before the effective time", { op: "veto", hi: text(EFFECTIVE - 1n), effective_time: text(EFFECTIVE) }, accepted),
     timeCase("veto: upper bound at the effective time", { op: "veto", hi: text(EFFECTIVE), effective_time: text(EFFECTIVE) }, { refused: "already-effective" }),
     timeCase("veto: no upper bound", { op: "veto", hi: null, effective_time: text(EFFECTIVE) }, { refused: "unbounded" }),
+    ...[[5, 14400, 7], [1, 14400, 38]].flatMap(([eras, holdBlocks, p]) => {
+      const earliest = CHAIN_START + (BigInt((p + 1) * eras * ERA_LENGTH + holdBlocks)) * 6000n;
+      const clock = (lo: bigint | null) => ({ op: "post-clock", lo: text(lo), chain_start_ms: text(CHAIN_START), slot_ms: "6000", period: p, period_eras: eras, hold_blocks: holdBlocks });
+      return [
+        timeCase(`post-clock: period_eras ${eras}, lower bound at the earliest time`, clock(earliest), accepted),
+        timeCase(`post-clock: period_eras ${eras}, lower bound one millisecond early`, clock(earliest - 1n), { refused: "too-early" }),
+      ];
+    }),
+    timeCase("post-clock: no lower bound", { op: "post-clock", lo: null, chain_start_ms: text(CHAIN_START), slot_ms: "6000", period: 7, period_eras: 5, hold_blocks: 14400 }, { refused: "unbounded" }),
+    ...(() => {
+      const chain = (lo: bigint, attempts: number) => ({ op: "post-chain", lo: text(lo), chain_start_ms: text(CHAIN_START), slot_ms: "6000", period_eras: 5, hold_blocks: 14400, next_period: 7, attempts });
+      const earliest = (p: number) => CHAIN_START + BigInt((p + 1) * 5 * ERA_LENGTH + 14400) * 6000n;
+      return [
+        timeCase("post-chain: one validity window posts one period and refuses the next", chain(earliest(7), 10), { posted: 1 }),
+        timeCase("post-chain: a lower bound before the period's earliest time posts nothing", chain(earliest(7) - 1n, 10), { posted: 0 }),
+        timeCase("post-chain: a backlog whose periods have all ended posts at once", chain(earliest(11), 10), { posted: 5 }),
+      ];
+    })(),
   ];
 
   const script = (name: string): Address => ({ payment: { kind: "script", hash: labelHex(name, 28) }, stake: null });
@@ -1062,7 +1542,7 @@ export function buildVectors(): Record<string, Vector[]> {
   const potAddress: Address = { payment: { kind: "script", hash: potScript }, stake: null };
   const guardians = Array.from({ length: 3 }, (_, i) => labelHex(`guardian key hash ${i}`, 28)).sort();
   const mintDatum: RegistryDatum = {
-    version: 2,
+    version: 3,
     genesis_hash: nft.genesis_hash,
     cmatra_policy: labelHex("cmatra policy", 28),
     cmatra_name: Buffer.from("cMATRA").toString("hex"),
@@ -1083,6 +1563,8 @@ export function buildVectors(): Record<string, Vector[]> {
     pending: null,
     period_eras: 5,
     hold_blocks: 14400,
+    chain_start_ms: CHAIN_START.toString(),
+    slot_ms: "6000",
   };
   const freshPot: PotDatum = {
     registry_policy: nft.registry_policy,
@@ -1195,6 +1677,7 @@ export function buildVectors(): Record<string, Vector[]> {
     mintCase("the registry output holds another asset", mintInput({ home: { ...home, other_assets: 1 } }), "extra-asset"),
     mintCase("the registry output carries a reference script", mintInput({ home: { ...home, reference_script: true } }), "reference-script"),
     mintCase("the revision 1 datum version", mintInput({}, { version: 1 }), "bad-version"),
+    mintCase("the revision 2 datum version", mintInput({}, { version: 2 }), "bad-version"),
     mintCase("a 31-byte genesis hash", mintInput({}, { genesis_hash: nft.genesis_hash.slice(2) }), "bad-datum-bytes"),
     mintCase("a 33-byte cMATRA asset name", mintInput({}, { cmatra_name: "aa".repeat(33) }), "bad-datum-bytes"),
     mintCase("a rate above MAX_AMOUNT", mintInput({}, { rate: (1n << 63n).toString() }), "bad-rate"),
@@ -1214,6 +1697,9 @@ export function buildVectors(): Record<string, Vector[]> {
     mintCase("a rotation already pending", mintInput({}, { pending: { signers: nextSet, threshold: 2, effective_time: EFFECTIVE.toString() } }), "pending-rotation"),
     mintCase("period_eras 0", mintInput({}, { period_eras: 0 }), "bad-parameters"),
     mintCase("a holding delay that does not fit u32", mintInput({}, { hold_blocks: 2 ** 32 }), "bad-parameters"),
+    mintCase("a slot length of 0", mintInput({}, { slot_ms: "0" }), "bad-clock"),
+    mintCase("a negative chain start", mintInput({}, { chain_start_ms: "-1" }), "bad-clock"),
+    mintCase("a chain start above MAX_AMOUNT", mintInput({}, { chain_start_ms: (1n << 63n).toString() }), "bad-clock"),
   ];
 
   const evidenceFor = (b: Body): Evidence => {
@@ -1524,6 +2010,10 @@ export function buildVectors(): Record<string, Vector[]> {
     "registry-mint.json": registryMint,
     "ed25519.json": ed25519Vectors(),
     "record.json": record,
+    "secp256k1.json": secp256k1Vectors(),
+    "seal.json": sealVectors(),
+    "registration.json": registrationVectors(),
+    "period-fixture.json": [periodFixture().vector],
     "negative.json": negative,
   };
 }
@@ -1536,5 +2026,10 @@ if (import.meta.main) {
   for (const [name, vectors] of Object.entries(buildVectors())) {
     writeFileSync(join(dir, name), serialize(vectors));
     console.log(`${name}: ${vectors.length} vectors`);
+  }
+  for (const [path, text] of Object.entries(buildFiles())) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+    console.log(`${path}: ${text.split("\n").length - 1} records`);
   }
 }

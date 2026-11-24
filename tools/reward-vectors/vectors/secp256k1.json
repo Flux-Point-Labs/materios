@@ -1,0 +1,190 @@
+[
+  {
+    "name": "the sidechain signature of a Materios preprod registration",
+    "input": {
+      "public_key": "02c90bbb4653349b83565e038e210a5c2ed043ae94a1be480932a5469e9d081fab",
+      "message": "d8799fd8799fd8799f582013313ea0119e0c4330f64f1809159064a371a1bbf2050b1fe13d5492280dca50ff00ff582102c90bbb4653349b83565e038e210a5c2ed043ae94a1be480932a5469e9d081fabd8799fd8799f58203c89c41e5adf0bbd7ad4e550f9e0f6b5dbf1661ed7c19c93ffe9bb732d36a861ff00ffff",
+      "signature": "a8fb3cf2a2dc39931fd27f5702787c3476570a7cbf6f787e016ba7d61e54e236090a5f5e068abd761026e9c2b8012c26d5e0ce2670597240d918dbec42c5ff1e"
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "name": "a low-s signature that recovers with id 0",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "name": "a low-s signature that recovers with id 1",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "bad32a86bb97d9d0cb1ce384bd0151581c8081a179eabf8c5711cef01aa6cd5a2c16d7efe2fe8a8b970eb3bba7c06ee18ca0444fc4b75cd2cb8f28aa190d0383"
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "name": "the same signature with s replaced by n - s",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb3637dd35bd9f4ed095c930d72b558d5f3df56b31662082424d4b870298c8ffe966d1"
+    },
+    "expected": {
+      "valid": true
+    }
+  },
+  {
+    "name": "a signature over another message",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "616e6f74686572206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "other-key"
+    }
+  },
+  {
+    "name": "a signature checked against another key",
+    "input": {
+      "public_key": "023cd7366e0267334fb512af6764929a9b5a35626ef16dc124a2158cfd709fbc70",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "other-key"
+    }
+  },
+  {
+    "name": "a key with the other parity prefix",
+    "input": {
+      "public_key": "03cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "other-key"
+    }
+  },
+  {
+    "name": "a key whose prefix is 04",
+    "input": {
+      "public_key": "04cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "other-key"
+    }
+  },
+  {
+    "name": "a signature over the SHA-256 of the message",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "3bf22336f93f9211f13316c236ccdaefa39d660b8d68293ef30e118dbfd5a9d535724e3f6976198bda29e209032e329769d4babba25108aad88927fba16fc07e"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "other-key"
+    }
+  },
+  {
+    "name": "r = 0",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "000000000000000000000000000000000000000000000000000000000000000022ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "r-range"
+    }
+  },
+  {
+    "name": "r = n",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd036414122ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "r-range"
+    }
+  },
+  {
+    "name": "s = 0",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb36370000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "s-range"
+    }
+  },
+  {
+    "name": "s = n",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb3637fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "s-range"
+    }
+  },
+  {
+    "name": "r that is the x of no curve point",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "000000000000000000000000000000000000000000000000000000000000000522ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "no-point"
+    }
+  },
+  {
+    "name": "a 65-byte signature that carries v",
+    "input": {
+      "public_key": "02cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f59",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda701b"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "signature-length"
+    }
+  },
+  {
+    "name": "an uncompressed 65-byte key",
+    "input": {
+      "public_key": "04cad0df7670204abba3249775bff7c4b176d22b00d54dcd59322d1aa0d63b1f590000000000000000000000000000000000000000000000000000000000000000",
+      "message": "6d61746572696f732072657761726420766563746f72733a206120726567697374726174696f6e206d657373616765",
+      "signature": "a4a696cbd50ac956f590f5e4e29cf0fc5b8204008a6cf5afacb77743bdbb363722ca4260b12f6a36cf28d4aa72a0c2094f7d76c62d0652f038cfc5c3d04cda70"
+    },
+    "expected": {
+      "valid": false,
+      "refused_by": "key-length"
+    }
+  }
+]

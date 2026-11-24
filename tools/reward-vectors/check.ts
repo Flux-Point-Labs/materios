@@ -4,13 +4,27 @@
 // strings and the tree is evaluated top-down, where the generator
 // concatenates buffers and builds the tree level by level. Ed25519 here is
 // byte-level screening in front of node:crypto, where the generator does its
-// own curve arithmetic.
+// own curve arithmetic. secp256k1, sr25519 and the reading of Cardano
+// transactions live in check-curves.ts and check-cardano.ts, which import
+// nothing from the generator either.
 
 import { createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { blake2b } from "./blake2b.ts";
+import {
+  type Output,
+  type Transaction,
+  Malformed,
+  bech32Bytes,
+  datumCbor,
+  datumData,
+  permissionedKeysOf,
+  registrationOf,
+  transactionOf,
+} from "./check-cardano.ts";
+import { secp256k1Verdict, sr25519Verdict } from "./check-curves.ts";
 
 const ERA_LENGTH = 14400;
 const MAX_BLOCK = 2 ** 32 - 1;
@@ -23,7 +37,8 @@ const MAX_POST_VALIDITY_MS = 3_600_000n;
 const ZERO_28 = "00".repeat(28);
 const ZERO_32 = "00".repeat(32);
 const REGISTRY_NAME = "7265776172642d7265676973747279";
-const DATUM_VERSION = 2;
+const DATUM_VERSION = 3;
+const MAX_TREASURY_INPUTS = 8;
 const STATEMENT_VERSION = 2;
 
 class Refusal extends Error {}
@@ -459,36 +474,68 @@ function post(input: {
 }
 
 type Value = { lovelace: string; assets: Record<string, string> };
+type PaidOutput = { value: Value; datum: "none" | "hash" | "inline"; reference_script: boolean };
+
+const onlyCmatra = (v: Value, unit: string) => Object.keys(v.assets).every((held) => held === unit);
+const cmatraOf = (v: Value, unit: string) => natural(v.assets[unit] ?? "0", MAX_AMOUNT);
+const lovelaceOf = (v: Value) => natural(v.lovelace, MAX_AMOUNT);
+const sum = (values: bigint[]) => values.reduce((a, b) => a + b, 0n);
+
+// F1: an output paid to a script that must be spent later carries no datum
+// and no reference script.
+function plainOutput(o: PaidOutput, prefix: string) {
+  if (o.datum !== "none") refuse(`${prefix}-datum`);
+  if (o.reference_script) refuse(`${prefix}-reference-script`);
+}
 
 // REG-2 and CLM-9: what the continuing output of a registry or a pot may hold.
-// POST-10: the lovelace the treasury may give up in a post.
-function value(input: { rule: string; before: Value; after: Value; cmatra?: string; amount?: string; pot_lovelace?: string }) {
-  const { before, after } = input;
+// POST-10 and POST-13: the treasury inputs and outputs of a post. EXP-3 and
+// CAN-4: the output that returns a pot to the treasury.
+function value(input: any) {
+  const unit = input.cmatra as string;
   if (input.rule === "treasury") {
+    const inputs = input.inputs as Value[];
+    const outputs = input.outputs as PaidOutput[];
+    if (inputs.length > MAX_TREASURY_INPUTS) refuse("too-many-treasury-inputs");
+    if (outputs.length > 1) refuse("too-many-treasury-outputs");
+    if (!inputs.every((v) => onlyCmatra(v, unit))) refuse("treasury-input-asset");
+    if (!outputs.every((o) => onlyCmatra(o.value, unit))) refuse("treasury-output-asset");
+    outputs.forEach((o) => plainOutput(o, "treasury"));
+    const spent = sum(inputs.map((v) => cmatraOf(v, unit)));
+    if (sum(outputs.map((o) => cmatraOf(o.value, unit))) !== spent - natural(input.total, MAX_AMOUNT)) refuse("treasury-cmatra");
     const pot = natural(input.pot_lovelace, MAX_AMOUNT);
     const share = pot < MAX_POT_LOVELACE ? pot : MAX_POT_LOVELACE;
-    if (natural(after.lovelace, MAX_AMOUNT) < natural(before.lovelace, MAX_AMOUNT) - share) refuse("treasury-lovelace");
+    if (sum(outputs.map((o) => lovelaceOf(o.value))) < sum(inputs.map(lovelaceOf)) - share) refuse("treasury-lovelace");
     return { accepted: true };
   }
+  if (input.rule === "return") {
+    const pot = input.pot as Value;
+    const out = input.output as PaidOutput;
+    if (!onlyCmatra(pot, unit)) refuse("pot-asset");
+    if (!onlyCmatra(out.value, unit)) refuse("return-asset");
+    plainOutput(out, "return");
+    if (cmatraOf(out.value, unit) < cmatraOf(pot, unit)) refuse("return-cmatra");
+    if (lovelaceOf(out.value) < lovelaceOf(pot)) refuse("return-lovelace");
+    return { accepted: true };
+  }
+  const { before, after } = input as { before: Value; after: Value };
   const quantities = (v: Value) =>
-    Object.entries(v.assets).map(([unit, quantity]) => `${unit}=${natural(quantity, MAX_AMOUNT)}`).sort().join(",");
+    Object.entries(v.assets).map(([held, quantity]) => `${held}=${natural(quantity, MAX_AMOUNT)}`).sort().join(",");
   if (input.rule === "registry") {
     if (quantities(after) !== quantities(before)) refuse("asset-changed");
   } else if (input.rule === "pot") {
-    const unit = input.cmatra as string;
-    if (Object.keys(after.assets).some((held) => held !== unit)) refuse("other-asset");
-    const kept = natural(before.assets[unit] ?? "0", MAX_AMOUNT) - natural(input.amount, MAX_AMOUNT);
-    if (natural(after.assets[unit] ?? "0", MAX_AMOUNT) !== kept) refuse("cmatra-mismatch");
+    if (!onlyCmatra(after, unit)) refuse("other-asset");
+    if (cmatraOf(after, unit) !== cmatraOf(before, unit) - natural(input.amount, MAX_AMOUNT)) refuse("cmatra-mismatch");
   } else {
     throw new Error(`unknown value rule ${input.rule}`);
   }
-  if (natural(after.lovelace, MAX_AMOUNT) < natural(before.lovelace, MAX_AMOUNT)) refuse("lovelace-removed");
+  if (lovelaceOf(after) < lovelaceOf(before)) refuse("lovelace-removed");
   return { accepted: true };
 }
 
 // TIM-1 to TIM-3. A bound is the finite value of the validity interval in
 // POSIX milliseconds as decimal text, or null when that side is unbounded.
-function time(input: Record<string, string | null>) {
+function time(input: Record<string, string | number | null>) {
   const bound = (name: string) => {
     const text = input[name];
     if (text === null) refuse("unbounded");
@@ -500,7 +547,19 @@ function time(input: Record<string, string | null>) {
     if (hi - lo > MAX_POST_VALIDITY_MS) refuse("validity-too-long");
     return hi;
   };
+  // POST-12: the earliest lower bound at which period p may be posted.
+  const earliest = (p: bigint) =>
+    at("chain_start_ms") + ((p + 1n) * at("period_eras") * BigInt(ERA_LENGTH) + at("hold_blocks")) * at("slot_ms");
   switch (input.op) {
+    case "post-clock":
+      if (bound("lo") < earliest(at("period"))) refuse("too-early");
+      return { accepted: true };
+    case "post-chain": {
+      const lo = bound("lo");
+      let posted = 0;
+      while (BigInt(posted) < at("attempts") && earliest(at("next_period") + BigInt(posted)) <= lo) posted += 1;
+      return { posted };
+    }
     case "post": {
       const open = short() + at("claim_delay_ms");
       return { open_time: open.toString(), expiry: (open + at("claim_window_ms")).toString() };
@@ -601,6 +660,8 @@ type RegistryDatum = Parameters & {
   last_digest: string;
   rotation_nonce: number;
   pending: Pending;
+  chain_start_ms: string;
+  slot_ms: string;
 };
 
 const keyList = (keys: string[], length: number) => listOf(keys.map((key) => raw(key, length)));
@@ -619,7 +680,7 @@ function registryDatumData(d: RegistryDatum): Data {
     d.pending === null
       ? constr(0)
       : constr(1, keyList(d.pending.signers, 32), int(d.pending.threshold), int(d.pending.effective_time)),
-    int(d.period_eras), int(d.hold_blocks),
+    int(d.period_eras), int(d.hold_blocks), int(d.chain_start_ms), int(d.slot_ms),
   );
 }
 
@@ -703,6 +764,7 @@ function registryMint(input: {
   if (d.rotation_nonce !== 0) refuse("nonzero-nonce");
   if (d.pending !== null) refuse("pending-rotation");
   parameters(d);
+  if (!within(d.chain_start_ms, MAX_AMOUNT) || !within(d.slot_ms, MAX_AMOUNT) || BigInt(d.slot_ms) === 0n) refuse("bad-clock");
   return { accepted: true };
 }
 
@@ -918,6 +980,29 @@ function parsedRecord(line: string): RecordFields {
   return rewritten === line ? r : refuse("not-canonical");
 }
 
+// RCD-4 for one line, given the record and the set before it.
+function nextRecord(line: string, before: RecordFields | undefined, inForce: AuthoritySet | undefined) {
+  const r = parsedRecord(line);
+  if (r.v !== 1) refuse("bad-record");
+  if (headerHash(r) !== r.hash) refuse("header-hash-mismatch");
+  if (auraSlot(r.digest_logs).toString() !== r.slot) refuse("bad-record");
+  const setMatches = r.set === null ? before?.set_digest === r.set_digest : setDigest(r.set) === r.set_digest;
+  const mainChainMatches = r.main_chain === null
+    ? before?.main_chain_digest === r.main_chain_digest
+    : mainChainDigest(r.main_chain) === r.main_chain_digest;
+  if (!setMatches || !mainChainMatches) refuse("bad-record");
+  const set = r.set ?? (inForce as AuthoritySet);
+  if (set.authorities.length === 0) refuse("author-not-in-authority-set");
+  if (set.authorities[Number(BigInt(r.slot) % BigInt(set.authorities.length))] !== r.author) refuse("bad-record");
+  if (recordHash(r) !== r.record) refuse("record-hash-mismatch");
+  if (before !== undefined) {
+    if (r.prev !== before.record) refuse("record-chain-broken");
+    if (r.number !== before.number + 1) refuse("block-gap");
+    if (r.parent_hash !== before.hash) refuse("broken-chain");
+  }
+  return { r, set };
+}
+
 // RCD-3 to RCD-5: reads record lines in order and returns what a statement
 // for blocks `first_block` to `last_block` may take from them.
 function recordChain(input: {
@@ -933,24 +1018,9 @@ function recordChain(input: {
   let covered = 0;
   const authored = new Map<string, number>();
   for (const line of input.lines) {
-    const r = parsedRecord(line);
-    if (r.v !== 1) refuse("bad-record");
-    if (headerHash(r) !== r.hash) refuse("header-hash-mismatch");
-    if (auraSlot(r.digest_logs).toString() !== r.slot) refuse("bad-record");
-    const setMatches = r.set === null ? before?.set_digest === r.set_digest : setDigest(r.set) === r.set_digest;
-    const mainChainMatches = r.main_chain === null
-      ? before?.main_chain_digest === r.main_chain_digest
-      : mainChainDigest(r.main_chain) === r.main_chain_digest;
-    if (!setMatches || !mainChainMatches) refuse("bad-record");
-    set = r.set ?? (set as AuthoritySet);
-    if (set.authorities.length === 0) refuse("author-not-in-authority-set");
-    if (set.authorities[Number(BigInt(r.slot) % BigInt(set.authorities.length))] !== r.author) refuse("bad-record");
-    if (recordHash(r) !== r.record) refuse("record-hash-mismatch");
-    if (before !== undefined) {
-      if (r.prev !== before.record) refuse("record-chain-broken");
-      if (r.number !== before.number + 1) refuse("block-gap");
-      if (r.parent_hash !== before.hash) refuse("broken-chain");
-    }
+    const step = nextRecord(line, before, set);
+    const r = step.r;
+    set = step.set;
     if (r.number >= input.first_block && r.number <= input.last_block) {
       if (r.number !== input.first_block + covered) refuse("block-gap");
       if (covered === 0 && r.parent_hash !== input.parent_of_first) refuse("broken-chain");
@@ -1003,6 +1073,247 @@ function record(input: any) {
   }
 }
 
+// POST-5 alone: whether a post's signatures satisfy ENC-13 over the digest of
+// its own fields, so that a refused post vector isolates the rule it names.
+export function postQuorumHolds(input: {
+  registry: Context & { signers: string[]; threshold: number };
+  redeemer: { root: string; total: string; leaf_count: number; signatures: Signature[] };
+}): boolean {
+  const { registry, redeemer: r } = input;
+  const { digest } = rootDigest({
+    ...registry,
+    period: registry.next_period,
+    prev_digest: registry.last_digest,
+    root: r.root,
+    total: r.total,
+    leaf_count: r.leaf_count,
+  });
+  try {
+    quorum(r.signatures, registry.signers, registry.threshold, digest);
+    return true;
+  } catch (error) {
+    if (error instanceof Refusal) return false;
+    throw error;
+  }
+}
+
+// MAP-9 and HSH-6: the seal is the header's last log, DigestItem::Seal with
+// engine id `aura` and a payload of exactly 64 bytes, over the hash of the
+// header without it.
+const SEAL_PREFIX = `05${ascii("aura")}0101`;
+function seal(input: { header: Header; author: string }) {
+  const last = input.header.digest_logs.at(-1);
+  if (last === undefined || !last.startsWith(SEAL_PREFIX) || last.length !== SEAL_PREFIX.length + 128) refuse("bad-seal");
+  const preHash = headerHash({ ...input.header, digest_logs: input.header.digest_logs.slice(0, -1) });
+  return { pre_hash: preHash, ...sr25519Verdict({ public_key: input.author, message: preHash, signature: last!.slice(SEAL_PREFIX.length) }) };
+}
+
+type Utxo = { tx_hash: string; index: number };
+const utxoData = (u: Utxo) => constr(0, constr(0, raw(u.tx_hash, 32)), int(u.index));
+const registrationMessage = (genesis: Utxo, sidechainKey: string, utxo: Utxo) =>
+  cborOf(constr(0, utxoData(genesis), raw(sidechainKey), utxoData(utxo)));
+
+// MAP-12: the creating transaction, from its own bytes and under its own id.
+function creatingTransaction(input: { tx_hash: string; tx_cbor: string | null }): Transaction {
+  if (input.tx_cbor === null) return refuse("datum-unavailable");
+  let tx: Transaction;
+  try {
+    tx = transactionOf(input.tx_cbor);
+  } catch (error) {
+    if (error instanceof Malformed) return refuse("datum-unavailable");
+    throw error;
+  }
+  return tx.id === input.tx_hash ? tx : refuse("datum-unavailable");
+}
+
+function datumOf(tx: Transaction, output: Output) {
+  const datum = datumCbor(tx, output);
+  if (!("cbor" in datum)) return { kind: datum.kind, data: null };
+  try {
+    return { kind: datum.kind, data: datumData(datum.cbor) };
+  } catch (error) {
+    if (error instanceof Malformed) return { kind: datum.kind, data: null };
+    throw error;
+  }
+}
+
+// MAP-3: the checks of validate_registration_data, in its order.
+function registrationVerdict(tx: Transaction, output: Output, genesis: Utxo) {
+  const { kind, data } = datumOf(tx, output);
+  if (kind === "none" || kind === "unpublished") return { datum: kind };
+  const reg = data === null ? null : registrationOf(data);
+  const invalid = (step: string) => ({ datum: kind, valid: false, refused_by: step });
+  if (reg === null) return invalid("datum");
+  if (reg.aura.length !== 64) return invalid("aura-key");
+  if (reg.grandpa.length !== 64) return invalid("grandpa-key");
+  if (reg.sidechain_key.length !== 66) return invalid("sidechain-key");
+  const message = registrationMessage(genesis, reg.sidechain_key, reg.utxo);
+  const coldSigned = reg.cold_signature.length === 128 &&
+    strictEd25519({ vkey: reg.cold_vkey, message, signature: reg.cold_signature }).valid;
+  if (!coldSigned) return invalid("cold-signature");
+  if (!secp256k1Verdict({ public_key: reg.sidechain_key, message, signature: reg.sidechain_signature }).valid) {
+    return invalid("sidechain-signature");
+  }
+  if (!tx.inputs.includes(`${reg.utxo.tx_hash}#${reg.utxo.index}`)) return invalid("registration-utxo");
+  return { datum: kind, valid: true, pool_id: hash(reg.cold_vkey, 28), cross_chain: reg.sidechain_key, aura: reg.aura, grandpa: reg.grandpa };
+}
+
+function permissionedVerdict(tx: Transaction, output: Output) {
+  const { kind, data } = datumOf(tx, output);
+  if (kind === "none" || kind === "unpublished") return { datum: kind };
+  return { datum: kind, keys: (data === null ? null : permissionedKeysOf(data)) ?? [] };
+}
+
+function registration(input: any) {
+  const tx = creatingTransaction(input);
+  const output = tx.outputs[input.output_index];
+  if (output === undefined) throw new Error(`the transaction has no output ${input.output_index}`);
+  if (input.op === "registration") {
+    if (output.address !== bech32Bytes(input.committee_candidate_address)) return { candidate: false };
+    return registrationVerdict(tx, output, input.genesis_utxo);
+  }
+  if (input.op === "permissioned") {
+    if (!output.policies.includes(input.permissioned_candidates_policy_id)) return { holds_token: false };
+    return permissionedVerdict(tx, output);
+  }
+  throw new Error(`unknown registration op ${input.op}`);
+}
+
+type FixtureInput = {
+  config: Deployment & Parameters & { rate: string; period_cap: string; first_period: number; period: number };
+  node: { genesis_hash: string; finalized_number: number; parent_of_first: string };
+  records: { path: string; blake2b: string }[];
+  cardano: {
+    tip_height: number;
+    blocks: { height: number; hash: string; slot: number; time: number }[];
+    transactions: { block_height: number; tx_hash: string; tx_cbor: string }[];
+  };
+};
+
+const CARDANO_STABILITY_BLOCKS = 2160;
+const fixtureResults = new Map<string, unknown>();
+
+// DIF-1 to DIF-3: the statement of one period, built from record files and
+// the transactions of a Cardano snapshot.
+function periodFixture(input: FixtureInput, dir: string) {
+  const lines = input.records.flatMap((file) => {
+    const content = readFileSync(join(dir, file.path));
+    if (blake2b(content, 32).toString("hex") !== file.blake2b) throw new Error(`${file.path} is not the file the vector names`);
+    const fileLines = content.toString("utf8").split("\n");
+    if (fileLines.pop() !== "") refuse("not-canonical");
+    return fileLines;
+  });
+  const key = `${dir}\u0000${JSON.stringify(input)}`;
+  if (!fixtureResults.has(key)) fixtureResults.set(key, buildFixture(input, lines));
+  return fixtureResults.get(key);
+}
+
+function buildFixture(input: FixtureInput, lines: string[]) {
+  const { config: c, node } = input;
+  const { periodBlocks } = parameters(c);
+  const bounds = periodBounds(c, c.period);
+  if (c.period !== c.first_period) throw new Error("the fixture is the first period of its deployment");
+  type Recorded = { r: RecordFields; set: AuthoritySet; mainChain: MainChain };
+  const recorded = new Map<number, Recorded>();
+  let before: RecordFields | undefined;
+  let set: AuthoritySet | undefined;
+  let mainChain: MainChain | undefined;
+  for (const line of lines) {
+    const step = nextRecord(line, before, set);
+    set = step.set;
+    mainChain = step.r.main_chain ?? mainChain;
+    recorded.set(step.r.number, { r: step.r, set, mainChain: mainChain as MainChain });
+    before = step.r;
+  }
+  if (node.genesis_hash !== c.genesis_hash) refuse("genesis-mismatch");
+  if (node.finalized_number < bounds.hold_block) refuse("hold-not-reached");
+  const held = recorded.get(bounds.hold_block) ?? refuse("not-finalized");
+  for (let n = bounds.first_block; n <= bounds.last_block; n += 1) if (!recorded.has(n)) refuse("block-gap");
+  const first = recorded.get(bounds.first_block) as Recorded;
+  const last = recorded.get(bounds.last_block) as Recorded;
+  if (first.r.parent_hash !== node.parent_of_first) refuse("broken-chain");
+
+  const snapshotMs = BigInt(last.r.slot) * 6000n;
+  const inSnapshot = input.cardano.blocks.filter((block) => BigInt(block.time) * 1000n <= snapshotMs);
+  if (inSnapshot.length === 0) refuse("state-unavailable");
+  const snapshot = inSnapshot.reduce((a, b) => (b.height > a.height ? b : a));
+  if (input.cardano.tip_height - snapshot.height < CARDANO_STABILITY_BLOCKS) refuse("cardano-not-stable");
+  const config = last.mainChain;
+  const candidateAddress = bech32Bytes(config.committee_candidate_address);
+  const registrations: { pool_id: string; cross_chain: string; aura: string; grandpa: string }[] = [];
+  const permissioned = new Set<string>();
+  for (const entry of input.cardano.transactions.filter((t) => t.block_height <= snapshot.height)) {
+    const tx = creatingTransaction(entry);
+    for (const output of tx.outputs) {
+      if (output.address === candidateAddress) {
+        const verdict = registrationVerdict(tx, output, config.genesis_utxo);
+        if ("valid" in verdict && verdict.valid) registrations.push(verdict as (typeof registrations)[number]);
+      }
+      if (output.policies.includes(config.permissioned_candidates_policy_id)) {
+        const verdict = permissionedVerdict(tx, output);
+        for (const k of "keys" in verdict ? verdict.keys : []) permissioned.add(k);
+      }
+    }
+  }
+  const poolOf = (seat: Seat) => {
+    if (permissioned.has(seat.cross_chain)) return null;
+    const pools = new Set(
+      registrations
+        .filter((g) => g.cross_chain === seat.cross_chain && g.aura === seat.aura && g.grandpa === seat.grandpa)
+        .map((g) => g.pool_id),
+    );
+    return pools.size === 1 ? [...pools][0] : null;
+  };
+
+  const blocksOf = new Map<string, number>();
+  let unpaid = 0;
+  for (let n = bounds.first_block; n <= bounds.last_block; n += 1) {
+    const { r, set: inForce } = recorded.get(n) as Recorded;
+    if (!seal({ header: r, author: r.author }).valid) refuse("bad-seal");
+    const i = Number(BigInt(r.slot) % BigInt(inForce.authorities.length));
+    const sits = inForce.committee.length === inForce.authorities.length && inForce.committee[i].aura === inForce.authorities[i];
+    const pool = sits ? poolOf(inForce.committee[i]) : null;
+    if (pool === null) unpaid += 1;
+    else blocksOf.set(pool, (blocksOf.get(pool) ?? 0) + 1);
+  }
+
+  const pools = [...blocksOf].sort(([a], [b]) => (a < b ? -1 : 1));
+  const paid = payable(pools.map(([, blocks]) => blocks), c.rate, c.period_cap, periodBlocks);
+  const leaves: Leaf[] = pools.map(([pool_id, blocks], index) => ({ kind: 1, index, pool_id, blocks, amount: paid[index].toString() }));
+  const total = paid.reduce((sum, amount) => sum + amount, 0n).toString();
+  const root = rootOf(leaves.map(leafHash));
+  const { digest } = rootDigest({ ...c, period: c.period, prev_digest: ZERO_32, root, total, leaf_count: leaves.length });
+  const statementValue = {
+    version: STATEMENT_VERSION,
+    genesis_hash: c.genesis_hash,
+    registry_policy: c.registry_policy,
+    registry_name: c.registry_name,
+    period_eras: c.period_eras,
+    hold_blocks: c.hold_blocks,
+    period: c.period,
+    prev_digest: ZERO_32,
+    rate: c.rate,
+    period_cap: c.period_cap,
+    leaves,
+    leaf_count: leaves.length,
+    root,
+    total,
+    digest,
+    evidence: {
+      first_block: bounds.first_block,
+      last_block: bounds.last_block,
+      last_block_hash: last.r.hash,
+      finalized_head: { number: bounds.hold_block, hash: held.r.hash },
+      snapshot_time_ms: snapshotMs.toString(),
+      cardano_snapshot: { slot: snapshot.slot, block_hash: snapshot.hash },
+      blocks_paid: periodBlocks - unpaid,
+      blocks_unpaid: unpaid,
+    },
+    signatures: [],
+  };
+  return { text: `${canonical(statementValue, STATEMENT_SHAPE, "")}\n` };
+}
+
 const REQUIRED_TREE_SIZES = [1, 2, 3, 5, 8];
 const REQUIRED_REFUSALS = [
   "wrong-period",
@@ -1027,6 +1338,9 @@ const REQUIRED_REFUSALS = [
 ];
 const REQUIRED_PERIOD_ERAS = [1, 5];
 const REQUIRED_ED25519_STEPS = ["s-range", "key-encoding", "key-order", "r-encoding", "r-order", "equation"];
+const REQUIRED_SECP256K1_STEPS = ["key-length", "signature-length", "r-range", "s-range", "no-point", "other-key"];
+const REQUIRED_SEAL_STEPS = ["not-marked", "s-range", "key-encoding", "equation"];
+const REQUIRED_DATUM_KINDS = ["inline", "hash", "unpublished", "none"];
 
 const NEGATIVE: Record<string, (input: any) => unknown> = {
   statement,
@@ -1035,7 +1349,7 @@ const NEGATIVE: Record<string, (input: any) => unknown> = {
   records: recordChain,
 };
 
-const RECOMPUTE: Record<string, (input: any) => unknown> = {
+const RECOMPUTE: Record<string, (input: any, dir: string) => unknown> = {
   "leaf.json": (leaf: Leaf) => ({ encoding: leafEncoding(leaf), hash: leafHash(leaf) }),
   "node.json": (input) =>
     "left" in input ? { hash: nodeHash(input.left, input.right) } : { hash: EMPTY },
@@ -1057,6 +1371,10 @@ const RECOMPUTE: Record<string, (input: any) => unknown> = {
   "registry-mint.json": registryMint,
   "ed25519.json": strictEd25519,
   "record.json": record,
+  "secp256k1.json": secp256k1Verdict,
+  "seal.json": seal,
+  "registration.json": registration,
+  "period-fixture.json": periodFixture,
   "negative.json": (input) => {
     const recompute = NEGATIVE[input.type];
     if (!recompute) throw new Error(`unknown negative vector type ${input.type}`);
@@ -1065,8 +1383,9 @@ const RECOMPUTE: Record<string, (input: any) => unknown> = {
 };
 
 export const VECTOR_FILES = Object.keys(RECOMPUTE);
+const DEFAULT_DIR = join(import.meta.dirname, "vectors");
 
-export function checkFile(name: string, vectors: unknown): string[] {
+export function checkFile(name: string, vectors: unknown, dir = DEFAULT_DIR): string[] {
   const recompute = RECOMPUTE[name];
   if (!recompute) return [`${name}: not a vector file this checker knows`];
   if (!Array.isArray(vectors) || vectors.length === 0) return [`${name}: holds no vectors`];
@@ -1078,7 +1397,7 @@ export function checkFile(name: string, vectors: unknown): string[] {
     names.add(vector.name);
     let actual: unknown;
     try {
-      actual = recompute(vector.input);
+      actual = recompute(vector.input, dir);
     } catch (error) {
       actual = error instanceof Refusal ? { refused: error.message } : { threw: String(error) };
     }
@@ -1116,6 +1435,23 @@ export function checkFile(name: string, vectors: unknown): string[] {
       failures.push(`${name}: no statement whose amounts all round to zero`);
     }
   }
+  if (name === "secp256k1.json") {
+    need(new Set(vectors.map((vector) => vector.expected?.refused_by)), REQUIRED_SECP256K1_STEPS, "signature refused by");
+  }
+  if (name === "seal.json") {
+    need(new Set(vectors.map((vector) => vector.expected?.refused_by ?? vector.expected?.refused)), [...REQUIRED_SEAL_STEPS, "bad-seal"], "seal refused by");
+  }
+  if (name === "registration.json") {
+    need(new Set(vectors.map((vector) => vector.expected?.datum)), REQUIRED_DATUM_KINDS, "registration whose datum is");
+    need(new Set(vectors.map((vector) => vector.expected?.refused)), ["datum-unavailable"], "registration refused as");
+  }
+  if (name === "value.json") {
+    for (const vector of vectors) {
+      if (vector.input?.rule === "treasury" && vector.input.pot_lovelace === "0") {
+        failures.push(`${name}: ${vector.name}: POST-9: a post without a pot spends no treasury input`);
+      }
+    }
+  }
   if (name === "negative.json") {
     need(new Set(vectors.map((vector) => vector.expected?.refused)), REQUIRED_REFUSALS, "vector refused as");
     for (const vector of vectors) {
@@ -1135,7 +1471,7 @@ export function checkVectors(dir: string): string[] {
     } catch (error) {
       return [`${name}: cannot be read: ${(error as Error).message}`];
     }
-    return checkFile(name, JSON.parse(text));
+    return checkFile(name, JSON.parse(text), dir);
   });
 }
 

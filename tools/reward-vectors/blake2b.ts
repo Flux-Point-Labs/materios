@@ -3,12 +3,11 @@
 // the parameter block mixed into the initial state, so a shorter BLAKE2b
 // digest cannot be obtained by truncating a longer one.
 
-const MASK = (1n << 64n) - 1n;
-
-const IV = [
-  0x6a09e667f3bcc908n, 0xbb67ae8584caa73bn, 0x3c6ef372fe94f82bn, 0xa54ff53a5f1d36f1n,
-  0x510e527fade682d1n, 0x9b05688c2b3e6c1fn, 0x1f83d9abfb41bd6bn, 0x5be0cd19137e2179n,
-];
+// Each 64-bit word is held as its low and high 32-bit halves.
+const IV = new Uint32Array([
+  0xf3bcc908, 0x6a09e667, 0x84caa73b, 0xbb67ae85, 0xfe94f82b, 0x3c6ef372, 0x5f1d36f1, 0xa54ff53a,
+  0xade682d1, 0x510e527f, 0x2b3e6c1f, 0x9b05688c, 0xfb41bd6b, 0x1f83d9ab, 0x137e2179, 0x5be0cd19,
+]);
 
 const SIGMA = [
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
@@ -23,38 +22,68 @@ const SIGMA = [
   [10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0],
 ];
 
-const rotr = (x: bigint, n: bigint) => ((x >> n) | (x << (64n - n))) & MASK;
+const v = new Uint32Array(32);
+const m = new Uint32Array(32);
 
-function compress(h: bigint[], block: Buffer, counter: bigint, last: boolean): void {
-  const m = Array.from({ length: 16 }, (_, i) => block.readBigUInt64LE(i * 8));
-  const v = [...h, ...IV];
-  v[12] ^= counter & MASK;
-  v[13] ^= counter >> 64n;
-  if (last) v[14] ^= MASK;
+// v[a] += v[b] + m[i], on word indices of halves (2 × word).
+function addInto(a: number, b: number, i: number) {
+  const low = v[a] + v[b] + m[i];
+  v[a + 1] = v[a + 1] + v[b + 1] + m[i + 1] + Math.floor(low / 0x100000000);
+  v[a] = low;
+}
 
-  const mix = (a: number, b: number, c: number, d: number, x: bigint, y: bigint) => {
-    v[a] = (v[a] + v[b] + x) & MASK;
-    v[d] = rotr(v[d] ^ v[a], 32n);
-    v[c] = (v[c] + v[d]) & MASK;
-    v[b] = rotr(v[b] ^ v[c], 24n);
-    v[a] = (v[a] + v[b] + y) & MASK;
-    v[d] = rotr(v[d] ^ v[a], 16n);
-    v[c] = (v[c] + v[d]) & MASK;
-    v[b] = rotr(v[b] ^ v[c], 63n);
-  };
+function addPlain(a: number, b: number) {
+  const low = v[a] + v[b];
+  v[a + 1] = v[a + 1] + v[b + 1] + (low > 0xffffffff ? 1 : 0);
+  v[a] = low;
+}
 
+// The mixing function G with the rotations 32, 24, 16 and 63.
+function mix(a: number, b: number, c: number, d: number, x: number, y: number) {
+  addInto(a, b, x);
+  let lo = v[d] ^ v[a];
+  let hi = v[d + 1] ^ v[a + 1];
+  v[d] = hi;
+  v[d + 1] = lo;
+  addPlain(c, d);
+  lo = v[b] ^ v[c];
+  hi = v[b + 1] ^ v[c + 1];
+  v[b] = (lo >>> 24) | (hi << 8);
+  v[b + 1] = (hi >>> 24) | (lo << 8);
+  addInto(a, b, y);
+  lo = v[d] ^ v[a];
+  hi = v[d + 1] ^ v[a + 1];
+  v[d] = (lo >>> 16) | (hi << 16);
+  v[d + 1] = (hi >>> 16) | (lo << 16);
+  addPlain(c, d);
+  lo = v[b] ^ v[c];
+  hi = v[b + 1] ^ v[c + 1];
+  v[b] = (hi >>> 31) | (lo << 1);
+  v[b + 1] = (lo >>> 31) | (hi << 1);
+}
+
+function compress(h: Uint32Array, block: Buffer, counter: number, last: boolean): void {
+  for (let i = 0; i < 32; i++) m[i] = block.readUInt32LE(4 * i);
+  v.set(h, 0);
+  v.set(IV, 16);
+  v[24] ^= counter >>> 0;
+  v[25] ^= Math.floor(counter / 0x100000000);
+  if (last) {
+    v[28] = ~v[28];
+    v[29] = ~v[29];
+  }
   for (let round = 0; round < 12; round++) {
     const s = SIGMA[round % 10];
-    mix(0, 4, 8, 12, m[s[0]], m[s[1]]);
-    mix(1, 5, 9, 13, m[s[2]], m[s[3]]);
-    mix(2, 6, 10, 14, m[s[4]], m[s[5]]);
-    mix(3, 7, 11, 15, m[s[6]], m[s[7]]);
-    mix(0, 5, 10, 15, m[s[8]], m[s[9]]);
-    mix(1, 6, 11, 12, m[s[10]], m[s[11]]);
-    mix(2, 7, 8, 13, m[s[12]], m[s[13]]);
-    mix(3, 4, 9, 14, m[s[14]], m[s[15]]);
+    mix(0, 8, 16, 24, 2 * s[0], 2 * s[1]);
+    mix(2, 10, 18, 26, 2 * s[2], 2 * s[3]);
+    mix(4, 12, 20, 28, 2 * s[4], 2 * s[5]);
+    mix(6, 14, 22, 30, 2 * s[6], 2 * s[7]);
+    mix(0, 10, 20, 30, 2 * s[8], 2 * s[9]);
+    mix(2, 12, 22, 24, 2 * s[10], 2 * s[11]);
+    mix(4, 14, 16, 26, 2 * s[12], 2 * s[13]);
+    mix(6, 8, 18, 28, 2 * s[14], 2 * s[15]);
   }
-  for (let i = 0; i < 8; i++) h[i] ^= v[i] ^ v[i + 8];
+  for (let i = 0; i < 16; i++) h[i] ^= v[i] ^ v[i + 16];
 }
 
 export function blake2b(data: Uint8Array, outLen: number): Buffer {
@@ -62,21 +91,21 @@ export function blake2b(data: Uint8Array, outLen: number): Buffer {
     throw new RangeError(`BLAKE2b digest length ${outLen} is outside 1..64`);
   }
   const input = Buffer.from(data);
-  const h = [...IV];
-  h[0] ^= 0x01010000n ^ BigInt(outLen);
+  const h = Uint32Array.from(IV);
+  h[0] ^= 0x01010000 ^ outLen;
 
   // Every block but the last is compressed as it is passed; the last block is
   // zero-padded and is the only one flagged final, even when the input is
   // empty or an exact multiple of the block size.
   const lastStart = input.length === 0 ? 0 : Math.floor((input.length - 1) / 128) * 128;
   for (let offset = 0; offset < lastStart; offset += 128) {
-    compress(h, input.subarray(offset, offset + 128), BigInt(offset + 128), false);
+    compress(h, input.subarray(offset, offset + 128), offset + 128, false);
   }
   const last = Buffer.alloc(128);
   input.copy(last, 0, lastStart);
-  compress(h, last, BigInt(input.length), true);
+  compress(h, last, input.length, true);
 
   const out = Buffer.alloc(64);
-  h.forEach((word, i) => out.writeBigUInt64LE(word, i * 8));
+  h.forEach((word, i) => out.writeUInt32LE(word, i * 4));
   return out.subarray(0, outLen);
 }

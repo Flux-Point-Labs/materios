@@ -284,5 +284,128 @@
     "expected": {
       "refused": "unbounded"
     }
+  },
+  {
+    "name": "post-clock: period_eras 5, lower bound at the earliest time",
+    "input": {
+      "op": "post-clock",
+      "lo": "1768435200000",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period": 7,
+      "period_eras": 5,
+      "hold_blocks": 14400
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "post-clock: period_eras 5, lower bound one millisecond early",
+    "input": {
+      "op": "post-clock",
+      "lo": "1768435199999",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period": 7,
+      "period_eras": 5,
+      "hold_blocks": 14400
+    },
+    "expected": {
+      "refused": "too-early"
+    }
+  },
+  {
+    "name": "post-clock: period_eras 1, lower bound at the earliest time",
+    "input": {
+      "op": "post-clock",
+      "lo": "1768348800000",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period": 38,
+      "period_eras": 1,
+      "hold_blocks": 14400
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "post-clock: period_eras 1, lower bound one millisecond early",
+    "input": {
+      "op": "post-clock",
+      "lo": "1768348799999",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period": 38,
+      "period_eras": 1,
+      "hold_blocks": 14400
+    },
+    "expected": {
+      "refused": "too-early"
+    }
+  },
+  {
+    "name": "post-clock: no lower bound",
+    "input": {
+      "op": "post-clock",
+      "lo": null,
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period": 7,
+      "period_eras": 5,
+      "hold_blocks": 14400
+    },
+    "expected": {
+      "refused": "unbounded"
+    }
+  },
+  {
+    "name": "post-chain: one validity window posts one period and refuses the next",
+    "input": {
+      "op": "post-chain",
+      "lo": "1768435200000",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period_eras": 5,
+      "hold_blocks": 14400,
+      "next_period": 7,
+      "attempts": 10
+    },
+    "expected": {
+      "posted": 1
+    }
+  },
+  {
+    "name": "post-chain: a lower bound before the period's earliest time posts nothing",
+    "input": {
+      "op": "post-chain",
+      "lo": "1768435199999",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period_eras": 5,
+      "hold_blocks": 14400,
+      "next_period": 7,
+      "attempts": 10
+    },
+    "expected": {
+      "posted": 0
+    }
+  },
+  {
+    "name": "post-chain: a backlog whose periods have all ended posts at once",
+    "input": {
+      "op": "post-chain",
+      "lo": "1770163200000",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period_eras": 5,
+      "hold_blocks": 14400,
+      "next_period": 7,
+      "attempts": 10
+    },
+    "expected": {
+      "posted": 5
+    }
   }
 ]

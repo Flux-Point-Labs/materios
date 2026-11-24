@@ -16,7 +16,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -58,7 +58,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -82,7 +84,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -124,7 +126,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 1,
-        "hold_blocks": 0
+        "hold_blocks": 0,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -148,7 +152,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -190,7 +194,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -214,7 +220,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -256,7 +262,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -280,7 +288,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -322,7 +330,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -346,7 +356,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -388,7 +398,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -413,7 +425,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -455,7 +467,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -479,7 +493,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -521,7 +535,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -545,7 +561,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -587,7 +603,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -611,7 +629,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -653,7 +671,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -677,7 +697,7 @@
         "reference_script": true
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -719,7 +739,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -785,7 +807,77 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
+      }
+    },
+    "expected": {
+      "refused": "bad-version"
+    }
+  },
+  {
+    "name": "the revision 2 datum version",
+    "input": {
+      "policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "seed_spent": true,
+      "minted": {
+        "7265776172642d7265676973747279": "1"
+      },
+      "home": {
+        "payment": {
+          "kind": "script",
+          "hash": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb"
+        },
+        "other_assets": 0,
+        "reference_script": false
+      },
+      "datum": {
+        "version": 2,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
+        "cmatra_name": "634d41545241",
+        "treasury": {
+          "payment": {
+            "kind": "script",
+            "hash": "dbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcba"
+          },
+          "stake": null
+        },
+        "pot": {
+          "payment": {
+            "kind": "script",
+            "hash": "00bc60f16c147b3a27291923a1a06d2f94d101a828a2733fecd62a76"
+          },
+          "stake": null
+        },
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "claim_delay_ms": "172800000",
+        "claim_window_ms": "15552000000",
+        "rotation_delay_ms": "604800000",
+        "guardians": [
+          "2e0410d0ee705a8217c15a3c460dcbfc1519dc0c47307038d54157b9",
+          "8d2ff057c37cf547d18eae0e2f042f4ce03afd41156dd80ff8d5d4cf",
+          "fef64c77a25b361a5ccc76cc3943bab9d2ab4afe3a2b7096681328d8"
+        ],
+        "guardian_threshold": 2,
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "next_period": 0,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "rotation_nonce": 0,
+        "pending": null,
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -809,7 +901,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "9133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -851,7 +943,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -875,7 +969,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -917,7 +1011,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -941,7 +1037,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -983,7 +1079,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1007,7 +1105,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1049,7 +1147,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1073,7 +1173,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1115,7 +1215,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1139,7 +1241,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1181,7 +1283,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1205,7 +1309,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1246,7 +1350,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1270,7 +1376,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1325,7 +1431,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1349,7 +1457,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1405,7 +1513,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1429,7 +1539,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1471,7 +1581,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1495,7 +1607,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1537,7 +1649,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1561,7 +1675,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1603,7 +1717,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1627,7 +1743,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1666,7 +1782,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1690,7 +1808,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1732,7 +1850,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1756,7 +1876,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1798,7 +1918,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1822,7 +1944,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1864,7 +1986,9 @@
         "rotation_nonce": 1,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1888,7 +2012,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -1939,7 +2063,9 @@
           "effective_time": "1795608400000"
         },
         "period_eras": 5,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -1963,7 +2089,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -2005,7 +2131,9 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 0,
-        "hold_blocks": 14400
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
@@ -2029,7 +2157,7 @@
         "reference_script": false
       },
       "datum": {
-        "version": 2,
+        "version": 3,
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
         "cmatra_name": "634d41545241",
@@ -2071,11 +2199,217 @@
         "rotation_nonce": 0,
         "pending": null,
         "period_eras": 5,
-        "hold_blocks": 4294967296
+        "hold_blocks": 4294967296,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "6000"
       }
     },
     "expected": {
       "refused": "bad-parameters"
+    }
+  },
+  {
+    "name": "a slot length of 0",
+    "input": {
+      "policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "seed_spent": true,
+      "minted": {
+        "7265776172642d7265676973747279": "1"
+      },
+      "home": {
+        "payment": {
+          "kind": "script",
+          "hash": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb"
+        },
+        "other_assets": 0,
+        "reference_script": false
+      },
+      "datum": {
+        "version": 3,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
+        "cmatra_name": "634d41545241",
+        "treasury": {
+          "payment": {
+            "kind": "script",
+            "hash": "dbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcba"
+          },
+          "stake": null
+        },
+        "pot": {
+          "payment": {
+            "kind": "script",
+            "hash": "00bc60f16c147b3a27291923a1a06d2f94d101a828a2733fecd62a76"
+          },
+          "stake": null
+        },
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "claim_delay_ms": "172800000",
+        "claim_window_ms": "15552000000",
+        "rotation_delay_ms": "604800000",
+        "guardians": [
+          "2e0410d0ee705a8217c15a3c460dcbfc1519dc0c47307038d54157b9",
+          "8d2ff057c37cf547d18eae0e2f042f4ce03afd41156dd80ff8d5d4cf",
+          "fef64c77a25b361a5ccc76cc3943bab9d2ab4afe3a2b7096681328d8"
+        ],
+        "guardian_threshold": 2,
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "next_period": 0,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "rotation_nonce": 0,
+        "pending": null,
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "chain_start_ms": "1764892800000",
+        "slot_ms": "0"
+      }
+    },
+    "expected": {
+      "refused": "bad-clock"
+    }
+  },
+  {
+    "name": "a negative chain start",
+    "input": {
+      "policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "seed_spent": true,
+      "minted": {
+        "7265776172642d7265676973747279": "1"
+      },
+      "home": {
+        "payment": {
+          "kind": "script",
+          "hash": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb"
+        },
+        "other_assets": 0,
+        "reference_script": false
+      },
+      "datum": {
+        "version": 3,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
+        "cmatra_name": "634d41545241",
+        "treasury": {
+          "payment": {
+            "kind": "script",
+            "hash": "dbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcba"
+          },
+          "stake": null
+        },
+        "pot": {
+          "payment": {
+            "kind": "script",
+            "hash": "00bc60f16c147b3a27291923a1a06d2f94d101a828a2733fecd62a76"
+          },
+          "stake": null
+        },
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "claim_delay_ms": "172800000",
+        "claim_window_ms": "15552000000",
+        "rotation_delay_ms": "604800000",
+        "guardians": [
+          "2e0410d0ee705a8217c15a3c460dcbfc1519dc0c47307038d54157b9",
+          "8d2ff057c37cf547d18eae0e2f042f4ce03afd41156dd80ff8d5d4cf",
+          "fef64c77a25b361a5ccc76cc3943bab9d2ab4afe3a2b7096681328d8"
+        ],
+        "guardian_threshold": 2,
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "next_period": 0,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "rotation_nonce": 0,
+        "pending": null,
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "chain_start_ms": "-1",
+        "slot_ms": "6000"
+      }
+    },
+    "expected": {
+      "refused": "bad-clock"
+    }
+  },
+  {
+    "name": "a chain start above MAX_AMOUNT",
+    "input": {
+      "policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+      "seed_spent": true,
+      "minted": {
+        "7265776172642d7265676973747279": "1"
+      },
+      "home": {
+        "payment": {
+          "kind": "script",
+          "hash": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb"
+        },
+        "other_assets": 0,
+        "reference_script": false
+      },
+      "datum": {
+        "version": 3,
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "cmatra_policy": "12604dc6870cbc12c8ec169facab4bf5fc25162fbdecf5d44c2b3567",
+        "cmatra_name": "634d41545241",
+        "treasury": {
+          "payment": {
+            "kind": "script",
+            "hash": "dbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcba"
+          },
+          "stake": null
+        },
+        "pot": {
+          "payment": {
+            "kind": "script",
+            "hash": "00bc60f16c147b3a27291923a1a06d2f94d101a828a2733fecd62a76"
+          },
+          "stake": null
+        },
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "claim_delay_ms": "172800000",
+        "claim_window_ms": "15552000000",
+        "rotation_delay_ms": "604800000",
+        "guardians": [
+          "2e0410d0ee705a8217c15a3c460dcbfc1519dc0c47307038d54157b9",
+          "8d2ff057c37cf547d18eae0e2f042f4ce03afd41156dd80ff8d5d4cf",
+          "fef64c77a25b361a5ccc76cc3943bab9d2ab4afe3a2b7096681328d8"
+        ],
+        "guardian_threshold": 2,
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "next_period": 0,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "rotation_nonce": 0,
+        "pending": null,
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "chain_start_ms": "9223372036854775808",
+        "slot_ms": "6000"
+      }
+    },
+    "expected": {
+      "refused": "bad-clock"
     }
   }
 ]
