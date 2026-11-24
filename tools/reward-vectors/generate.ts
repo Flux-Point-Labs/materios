@@ -1537,6 +1537,50 @@ export function buildVectors(): Record<string, Vector[]> {
     })(),
   ];
 
+  const BLOCK_1_SLOT = CHAIN_START / 6000n + 1n;
+  const DAY = 86_400_000n;
+  const clockCase = (name: string, chainStart: bigint, slotMs: bigint, expected: object): Vector =>
+    ({ name, input: { op: "clock", chain_start_ms: chainStart.toString(), slot_ms: slotMs.toString(), block_1_slot: BLOCK_1_SLOT.toString() }, expected });
+  const HONEST_LO = CHAIN_START + BigInt(8 * 5 * ERA_LENGTH + 14400) * 6000n;
+  const windowCase = (name: string, chainStart: bigint): Vector => {
+    let next = 7;
+    while (chainStart + BigInt((next + 1) * 5 * ERA_LENGTH + 14400) * 6000n <= HONEST_LO) next += 1;
+    const input = { op: "window", chain_start_ms: chainStart.toString(), slot_ms: "6000", period_eras: 5, hold_blocks: 14400, next_period: 7, lo: HONEST_LO.toString() };
+    return { name, input, expected: { posted: next - 7, next_period: next } };
+  };
+  const delayBounds = { min_claim_delay_ms: DAY.toString(), max_claim_window_ms: (365n * DAY).toString(), min_rotation_delay_ms: (3n * DAY).toString() };
+  const delaysCase = (name: string, claimDelay: bigint, claimWindow: bigint, rotationDelay: bigint, expected: object): Vector => ({
+    name,
+    input: { op: "delays", claim_delay_ms: claimDelay.toString(), claim_window_ms: claimWindow.toString(), rotation_delay_ms: rotationDelay.toString(), ...delayBounds },
+    expected,
+  });
+  const topUpCase = (name: string, cap: bigint, treasury: bigint[], pots: bigint[], topUp: bigint[], refused?: string): Vector => ({
+    name,
+    input: { op: "top-up", period_cap: cap.toString(), tranche_periods: 18, treasury: treasury.map(String), pots: pots.map(String), top_up: topUp.map(String) },
+    expected: refused ? { refused } : { held_after: [...treasury, ...pots, ...topUp].reduce((total, amount) => total + amount, 0n).toString() },
+  });
+  const deployment: Vector[] = [
+    clockCase("clock: chain_start_ms one slot before block 1's slot", (BLOCK_1_SLOT - 1n) * 6000n, 6000n, accepted),
+    clockCase("clock: chain_start_ms one slot early", (BLOCK_1_SLOT - 2n) * 6000n, 6000n, { refused: "wrong-chain-start" }),
+    clockCase("clock: chain_start_ms 0", 0n, 6000n, { refused: "wrong-chain-start" }),
+    clockCase("clock: chain_start_ms one millisecond late", (BLOCK_1_SLOT - 1n) * 6000n + 1n, 6000n, { refused: "wrong-chain-start" }),
+    clockCase("clock: a slot length other than SLOT_MS", (BLOCK_1_SLOT - 1n) * 5000n, 5000n, { refused: "wrong-slot-ms" }),
+    windowCase("window: the exact clock posts one period", CHAIN_START),
+    windowCase("window: chain_start_ms 0 posts thousands of periods", 0n),
+    delaysCase("delays: the OPEN-3 defaults", CLAIM_DELAY, CLAIM_WINDOW, ROTATION_DELAY, accepted),
+    delaysCase("delays: every delay at its bound", DAY, 365n * DAY, 3n * DAY, accepted),
+    delaysCase("delays: a claim delay one millisecond short", DAY - 1n, CLAIM_WINDOW, ROTATION_DELAY, { refused: "claim-delay-short" }),
+    delaysCase("delays: a claim window of zero", CLAIM_DELAY, 0n, ROTATION_DELAY, { refused: "claim-window" }),
+    delaysCase("delays: a claim window one millisecond over", CLAIM_DELAY, 365n * DAY + 1n, ROTATION_DELAY, { refused: "claim-window" }),
+    delaysCase("delays: a rotation delay one millisecond short", CLAIM_DELAY, CLAIM_WINDOW, 3n * DAY - 1n, { refused: "rotation-delay-short" }),
+    topUpCase("top-up: to exactly the tranche", CAP, [3n * CAP], [], [10n * CAP, 5n * CAP]),
+    topUpCase("top-up: one base unit past the tranche", CAP, [3n * CAP + 1n], [], [10n * CAP, 5n * CAP], "tranche-exceeded"),
+    topUpCase("top-up: an open pot's remainder counts toward the tranche", CAP, [3n * CAP], [CAP / 2n], [10n * CAP, 5n * CAP], "tranche-exceeded"),
+    topUpCase("top-up: an output below period_cap", CAP, [], [], [CAP, CAP - 1n], "top-up-output-small"),
+    topUpCase("top-up: more outputs than MAX_TREASURY_INPUTS", CAP, [], [], Array.from({ length: 9 }, () => CAP), "too-many-top-up-outputs"),
+    topUpCase("top-up: the mainnet tranche of 18 periods at six decimals", 360_000n * 10n ** 6n, [], [], [6n, 6n, 6n].map((periods) => periods * 360_000n * 10n ** 6n)),
+  ];
+
   const script = (name: string): Address => ({ payment: { kind: "script", hash: labelHex(name, 28) }, stake: null });
   const treasuryAddress = script("treasury script hash");
   const potAddress: Address = { payment: { kind: "script", hash: potScript }, stake: null };
@@ -2006,6 +2050,7 @@ export function buildVectors(): Record<string, Vector[]> {
     "post.json": post,
     "value.json": value,
     "time.json": time,
+    "deployment.json": deployment,
     "plutus-data.json": plutusData,
     "registry-mint.json": registryMint,
     "ed25519.json": ed25519Vectors(),

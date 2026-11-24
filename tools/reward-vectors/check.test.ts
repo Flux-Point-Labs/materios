@@ -370,3 +370,48 @@ test("F2 (REG-1, section 9.1): the registry datum carries the chain clock and is
   assert.equal(datum.input.value.slot_ms, "6000");
   for (const code of ["bad-clock", "bad-version"]) assert.ok(refusalsOf("registry-mint.json").has(code), code);
 });
+
+test("DEP-4: chain_start_ms is exactly one slot before the slot of Materios block 1", () => {
+  const exact = named("deployment.json", "clock: chain_start_ms one slot before block 1's slot");
+  const early = named("deployment.json", "clock: chain_start_ms one slot early");
+  const zero = named("deployment.json", "clock: chain_start_ms 0");
+  assert.deepEqual(exact.expected, { accepted: true });
+  assert.equal(BigInt(exact.input.chain_start_ms), (BigInt(exact.input.block_1_slot) - 1n) * 6000n);
+  assert.equal(BigInt(exact.input.chain_start_ms) - BigInt(early.input.chain_start_ms), 6000n);
+  assert.equal(zero.input.chain_start_ms, "0");
+  for (const vector of [early, zero]) assert.deepEqual(vector.expected, { refused: "wrong-chain-start" }, vector.name);
+  assert.deepEqual(named("deployment.json", "clock: chain_start_ms one millisecond late").expected, { refused: "wrong-chain-start" });
+  assert.deepEqual(named("deployment.json", "clock: a slot length other than SLOT_MS").expected, { refused: "wrong-slot-ms" });
+});
+
+test("DEP-4: an early clock lets one validity window push next_period decades ahead", () => {
+  const exact = named("deployment.json", "window: the exact clock posts one period");
+  const zero = named("deployment.json", "window: chain_start_ms 0 posts thousands of periods");
+  assert.equal(exact.input.lo, zero.input.lo);
+  assert.deepEqual(exact.expected, { posted: 1, next_period: exact.input.next_period + 1 });
+  assert.ok(zero.expected.posted >= 1000, "thousands of periods");
+  const reached = BigInt(exact.input.chain_start_ms) + BigInt((zero.expected.next_period + 1) * 5 * 14400 + 14400) * 6000n;
+  assert.ok((reached - BigInt(zero.input.lo)) / (365n * 86_400_000n) >= 20n, "the next period an honest quorum can post is decades away");
+});
+
+test("DEP-8: the delays leave the guardians time to act and bound the claim window", () => {
+  assert.deepEqual(named("deployment.json", "delays: the OPEN-3 defaults").expected, { accepted: true });
+  assert.deepEqual(named("deployment.json", "delays: every delay at its bound").expected, { accepted: true });
+  assert.deepEqual(named("deployment.json", "delays: a claim delay one millisecond short").expected, { refused: "claim-delay-short" });
+  assert.deepEqual(named("deployment.json", "delays: a claim window of zero").expected, { refused: "claim-window" });
+  assert.deepEqual(named("deployment.json", "delays: a claim window one millisecond over").expected, { refused: "claim-window" });
+  assert.deepEqual(named("deployment.json", "delays: a rotation delay one millisecond short").expected, { refused: "rotation-delay-short" });
+});
+
+test("FND-3 and DEP-10: a top-up never takes the treasury past tranche_periods times period_cap", () => {
+  const full = named("deployment.json", "top-up: to exactly the tranche");
+  assert.equal(BigInt(full.expected.held_after), BigInt(full.input.tranche_periods) * BigInt(full.input.period_cap));
+  assert.deepEqual(named("deployment.json", "top-up: one base unit past the tranche").expected, { refused: "tranche-exceeded" });
+  const pot = named("deployment.json", "top-up: an open pot's remainder counts toward the tranche");
+  assert.ok(pot.input.pots.length > 0);
+  assert.deepEqual(pot.expected, { refused: "tranche-exceeded" });
+  assert.deepEqual(named("deployment.json", "top-up: an output below period_cap").expected, { refused: "top-up-output-small" });
+  assert.deepEqual(named("deployment.json", "top-up: more outputs than MAX_TREASURY_INPUTS").expected, { refused: "too-many-top-up-outputs" });
+  const mainnet = named("deployment.json", "top-up: the mainnet tranche of 18 periods at six decimals");
+  assert.equal(mainnet.expected.held_after, (6_480_000n * 10n ** 6n).toString());
+});

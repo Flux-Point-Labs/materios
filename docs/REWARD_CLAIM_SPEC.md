@@ -1,10 +1,12 @@
-# Reward claim interface, revision 3
+# Reward claim interface, revision 3.1
 
 This document is the normative interface for paying Materios block authors in cMATRA on Cardano without trusting a single payer. Every implementation lane builds against it and against the vectors in `tools/reward-vectors/vectors/`. Where this text and a vector disagree, that is a defect in this lane. Stop and report it; neither side wins by default.
 
-The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Rules are numbered so that tests can cite them. A rule's number never changes; a removed rule keeps its number and is marked removed. Section 14 lists every rule that revision 3 changed or added, section 15 says what each build lane has to change, and section 16 keeps the list of revision 2.
+The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Rules are numbered so that tests can cite them. A rule's number never changes; a removed rule keeps its number and is marked removed. Section 14 lists every rule that revision 3 changed or added, section 15 says what each build lane has to change, section 16 keeps the list of revision 2, and section 17 lists what revision 3.1 changed and what lane D has to change for it. Section numbers 14 to 16 are kept as revision 3 had them, because the lanes cite them.
 
 Revision 3 changes one encoding: the registry datum gains `chain_start_ms` and `slot_ms` (POST-12) and carries version 3, so no registry minted under revision 2 is a revision 3 registry. The root digest, the statement file, the 8746 anchor and the record keep version 2 and their bytes. Revision 3 also changes which Cardano outputs count as registrations (MAP-3, MAP-10, MAP-12), so a statement built under revision 2's literal reading of MAP-3 can differ from the one revision 3 builds, and it closes three ways to freeze or drain the treasury that a red team of lane C found (POST-10, POST-12, POST-13, EXP-3).
+
+Revision 3.1 changes no encoding, no contract rule and no vector of revision 3. A second red team of lane C found the contracts sound and the deployment verifier's rules too weak. Revision 3.1 requires `chain_start_ms` to be exact (DEP-4), funds the treasury in tranches (FND-3, DEP-10), states as numbered checks every property the contracts rely on the deployment verifier for (section 9.8, DEP-7 to DEP-12), corrects the trust paragraph of section 1, and adds `deployment.json`.
 
 Code citations are relative to the repository root at `origin/main` 6ae94d8. Partner-chains citations are to the dependency pinned in `partnerchain/Cargo.lock` (tag v1.5.1, commit 20e607f), or to its vendored copy under `partnerchain/vendor/`. Substrate citations are to polkadot-sdk tag `polkadot-stable2409-4` (commit c455194), the pin of `partnerchain/Cargo.lock`, under `substrate/`, and to the crates it locks: schnorrkel 0.11.5, merlin 3.0.0 and secp256k1 0.28.2. Citations of lane C are to `cardano/reward-claim/` at d72f2b0f, of lane B1 to `tools/reward-statement/` at 626cc4f6, and of lane B2 to `tools/reward-recomputer/` at 3e5e5227.
 
@@ -14,7 +16,9 @@ Once per period, an off-chain builder computes how many finalized Materios block
 
 The same statement is published under Cardano metadata label 8746. Plutus cannot read metadata, so that copy is for watchers: a guardian compares it, the posted root and its own recomputation, and cancels the pot before it opens if they differ.
 
-Trust: a claim is correct if M of N signers are honest, or if the guardian cancels a wrong pot before it opens. A colluding signer quorum can move at most `period_cap` for each period that can have ended: by any time `t`, at most `period_cap` times the number of periods `p` whose earliest posting time `chain_start_ms + hold_block(p) × slot_ms` (POST-12) is at or before `t`, less what the guardian cancels. A Materios block takes at least one slot, so no honest post waits longer than the chain itself, a backlog after an outage is posted at once, and a quorum can never post ahead of the chain's clock. It cannot reach the rest of the treasury, freeze it, pay a pool's leaf to an address the pool did not choose, or cause a leaf to be paid twice. The guardian can only send an unopened pot back to the treasury and clear a pending signer rotation.
+Trust: a claim is correct if M of N signers are honest, or if the guardian cancels a wrong pot before it opens. A colluding signer quorum can move at most `period_cap` for each period that can have ended: by any time `t`, at most `period_cap` times the number of periods `p` whose earliest posting time `chain_start_ms + hold_block(p) × slot_ms` (POST-12) is at or before `t`, less what the guardian cancels. The bound holds only with `chain_start_ms` exact (DEP-4). A Materios block takes at least one slot, so no honest post waits longer than the chain itself, a backlog after an outage is posted at once, and a quorum can never post ahead of the slot clock. The bound counts Aura slots, and blocks can lag them: after a Materios outage the chain has fewer blocks than the slots that have passed, and a quorum on a correct clock can be ahead of the real chain by up to one period for every `period_blocks × slot_ms` of missed slots, which is five days on mainnet. A colluding quorum cannot reach the rest of the treasury, pay a pool's leaf to an address the pool did not choose, or cause a leaf to be paid twice. The guardian can only send an unopened pot back to the treasury and clear a pending signer rotation.
+
+Availability depends on the quorum. Only PostRoot spends the treasury, so a quorum that stops signing, loses its keys or colludes freezes everything the treasury holds and every pot remainder that returns to it. Version 1 has no recovery path, because any path that moves treasury funds without a quorum is a second way to take them. The treasury is funded in tranches instead: it never holds more than `tranche_periods × period_cap` (FND-3), so a frozen or stolen treasury loses at most one tranche.
 
 This interface changes nothing in the runtime. A root committed by the runtime is a later lane and will be a new statement source under the same leaf, tree and digest encodings.
 
@@ -52,16 +56,25 @@ A deployment fixes these values once. With a registry they are fields of the reg
 | `claim_delay_ms`, `claim_window_ms`, `rotation_delay_ms` | delays on Cardano (OPEN-3) | 0 to `MAX_AMOUNT` |
 | the signer set and the guardian set | ENC-12, REG-1 | |
 | `first_period` | the first period the deployment's digest chain covers | 0 to 2^32 − 1 |
-| `chain_start_ms` | a POSIX time in milliseconds no later than one slot before the slot of Materios block 1: `(slot(1) − 1) × slot_ms` or less (DEP-4) | 0 to `MAX_AMOUNT` |
-| `slot_ms` | the Materios slot length, `SLOT_MS` | 1 to `MAX_AMOUNT` |
+| `chain_start_ms` | a POSIX time in milliseconds equal to one slot before the slot of Materios block 1: `(slot(1) − 1) × slot_ms` (DEP-4) | 0 to `MAX_AMOUNT` |
+| `slot_ms` | the Materios slot length, equal to `SLOT_MS` (DEP-4) | 1 to `MAX_AMOUNT` |
 
 `period_blocks = ERA_LENGTH × period_eras`.
+
+The deployment verifier (section 9.8) has four settings of its own. The deployment publishes them with the registry; they are not fields of the registry datum and no script reads them.
+
+| Setting | Meaning | Range |
+|---|---|---|
+| `tranche_periods` | the most periods' worth of cMATRA the treasury may hold (FND-3) | 1 to 2^32 − 1 |
+| `min_claim_delay_ms` | the least `claim_delay_ms` the verifier accepts (DEP-8) | 0 to `MAX_AMOUNT` |
+| `max_claim_window_ms` | the greatest `claim_window_ms` the verifier accepts (DEP-8) | 1 to `MAX_AMOUNT` |
+| `min_rotation_delay_ms` | the least `rotation_delay_ms` the verifier accepts (DEP-8) | 0 to `MAX_AMOUNT` |
 
 - **PER-6.** `period_eras` and `hold_blocks` are part of the signed root digest (section 4.4), so a statement built under one pair of values cannot be posted, anchored or paid under another. A value outside its range has no encoding and is refused as `bad-parameters`.
 
 ### 2.3 Mainnet values (informative)
 
-These are the values decided for the mainnet deployment. They are inputs to the registry mint, not constants of this interface, and the vectors do not depend on them.
+These are the values decided for the mainnet deployment. They are inputs to the registry mint and the deployment verifier. This interface does not fix them, and the vectors do not depend on them.
 
 | Parameter | Mainnet value |
 |---|---|
@@ -70,6 +83,10 @@ These are the values decided for the mainnet deployment. They are inputs to the 
 | `rate` | 5 cMATRA per block |
 | `period_cap` | 360 000 cMATRA, which is 5 × 72 000 |
 | source of funds | the published 115M validator bucket |
+| `tranche_periods` | 18: at most 18 × 360 000 = 6 480 000 cMATRA in the treasury, about 90 days of periods at five eras a period |
+| `min_claim_delay_ms` | 86 400 000, 24 hours |
+| `max_claim_window_ms` | 31 536 000 000, 365 days |
+| `min_rotation_delay_ms` | 259 200 000, 72 hours |
 
 `rate` and `period_cap` are stored in base units: with `d` decimals, `rate = 5 × 10^d` and `period_cap = 360 000 × 10^d`. The cMATRA policy id and its decimals are deployment inputs that this document does not set; `d` can be at most 13 for the cap to stay below `MAX_AMOUNT`. Because the cap equals the rate times the blocks of a period, AMT-2 never scales a mainnet period down. A period pays at most 360 000 cMATRA and a year has 73 periods, so the bucket lasts at least 319 periods, a little over four years, and longer for every block authored by a seat that earns nothing (MAP-6).
 
@@ -245,7 +262,7 @@ The rotation digest is unchanged from revision 1. A rotation does not depend on 
 | `StakeCredential` | constructor 0 `[Credential]` (inline); constructor 1 `[Int, Int, Int]` (pointer: slot, transaction index, certificate index) |
 | `OutputReference` | constructor 0 `[transaction_id: Bytes(32), output_index: Int]` |
 
-Validators compare Plutus Data, not bytes, so any CBOR encoding of the same data is accepted. `plutus-data.json` gives each value in two forms. `data` is the detailed form used by cardano-cli and by chain indexers (`{"constructor": n, "fields": [...]}`, `{"int": ...}`, `{"bytes": hex}`, `{"list": [...]}`), except that every integer is written as decimal text. `cbor` is the encoding of the Plutus `serialiseData` builtin: constructor `i` below 7 is tag `121 + i`, a non-empty list or field list has indefinite length, an empty one is `80`, and a byte string longer than 64 bytes is split into 64-byte chunks. The vectors were checked against Aiken's `cbor.serialise` on lane C's types.
+Validators compare Plutus Data as data, so any CBOR encoding of the same data is accepted. `plutus-data.json` gives each value in two forms. `data` is the detailed form used by cardano-cli and by chain indexers (`{"constructor": n, "fields": [...]}`, `{"int": ...}`, `{"bytes": hex}`, `{"list": [...]}`), except that every integer is written as decimal text. `cbor` is the encoding of the Plutus `serialiseData` builtin: constructor `i` below 7 is tag `121 + i`, a non-empty list or field list has indefinite length, an empty one is `80`, and a byte string longer than 64 bytes is split into 64-byte chunks. The vectors were checked against Aiken's `cbor.serialise` on lane C's types.
 
 ## 5. Periods
 
@@ -458,7 +475,7 @@ Where a signer set is known: the builder holds no signer set. It runs STM-1 and 
 
 Where the statement must be complete: a statement is collected by adding signatures to it, so it is complete only when it is posted or paid. STM-8 refuses `insufficient-signatures` at posting (POST-5, BLD-7), when paying from the float, and when a statement is checked as final (lane B2's `check-statement`). A recomputer that adds its own signature checks every pair already present and not their number. That is lane B2's reading, adopted: the threshold protects the treasury, and it is enforced where the treasury is spent.
 
-The `statement.json` vectors hold the fields these checks read, not whole files. Their expected value names the digest, the 8746 anchor, and `posts`: `pot` when `total > 0` and `empty` when it is 0 (AMT-6).
+The `statement.json` vectors hold only the fields these checks read; whole files are in `statement-file.json`. Their expected value names the digest, the 8746 anchor, and `posts`: `pot` when `total > 0` and `empty` when it is 0 (AMT-6).
 
 ### 7.3 Anchor under label 8746
 
@@ -620,10 +637,10 @@ The registry script takes one parameter, `seed: OutputReference`, the output who
 
   Why no other asset: comparing values costs a validator time that grows with the square of the number of assets in them. With "every other asset at least its quantity", about 75 assets minted by anyone into one treasury output (390 bytes, under `maxValueSize`) put every later post over the memory limit, for good; the red team measured 16 039 257 memory units for 74 such assets and a refusal at 76 (`skeptics/s3/measure_s3_fine.log` of its run). A UTxO that anyone sends to the treasury address with another asset is never spent by a post. That is harmless: it holds only what its sender gave, and the treasury's own funds stay in clean outputs. A post builder (BLD-7) and the deployment verifier never select such a UTxO, and funding (BLD-10) never makes one.
 - **POST-11.** The only script inputs are the registry input and treasury inputs (INP-1).
-- **POST-12 (the chain's clock).** `lo` is finite and at least `chain_start_ms + hold_block(next_period) × slot_ms`, which is `chain_start_ms + ((next_period + 1) × period_eras × 14400 + hold_blocks) × slot_ms` (TIM-2; `too-early` in `time.json`). A Materios block has a later slot than its parent, and block 1's slot starts at least `slot_ms` after `chain_start_ms` (section 2.2), so block `n` cannot exist before `chain_start_ms + n × slot_ms`. A statement for period `p` needs block `hold_block(p)` finalized (PER-4), so an honest post is never refused. A quorum that signs future periods cannot post them before they could have ended, and so can never move more than the trust paragraph of section 1 states. Without this rule a quorum could post periods `p, p + 1, …, p + k` in one validity window, each moving `period_cap`, and the guardian would have to cancel each before its open time, with every cancelled period lost (OPEN-4). The root digest does not carry `chain_start_ms` or `slot_ms`: they are fields of the registry datum, which the digest binds through the registry NFT (REG-5) and which never change (REG-3).
-- **POST-13.** A post spends at most `MAX_TREASURY_INPUTS` treasury inputs (`too-many-treasury-inputs`) and pays at most one output to `treasury` (`too-many-treasury-outputs`). The second bound keeps posts from splitting the treasury into pieces too small for the first. The red team measured a post of five leaves with one treasury input at 583 685 memory units and 387 851 209 steps (3.5% and 3.9% of the mainnet limits). With values of lovelace and cMATRA only, each further treasury input adds a constant cost; the worst case this rule allows (eight inputs, a pot of 1024 leaves, 16 guardians and 16 signatures) was not measured here, because this lane may not run Aiken on this host, and lane C measures it (section 15.1).
+- **POST-12 (the chain's clock).** `lo` is finite and at least `chain_start_ms + hold_block(next_period) × slot_ms`, which is `chain_start_ms + ((next_period + 1) × period_eras × 14400 + hold_blocks) × slot_ms` (TIM-2; `too-early` in `time.json`). A Materios block has a later slot than its parent, and block 1's slot starts exactly `slot_ms` after `chain_start_ms` (section 2.2, DEP-4), so block `n` cannot exist before `chain_start_ms + n × slot_ms`. A statement for period `p` needs block `hold_block(p)` finalized (PER-4), so an honest post is never refused. A quorum that signs future periods cannot post them before the slot clock says they could have ended, and so can never move more than the trust paragraph of section 1 states. The registry cannot read Materios, so it takes `chain_start_ms` on trust; DEP-4 is what makes it right. Without this rule a quorum could post periods `p, p + 1, …, p + k` in one validity window, each moving `period_cap`, and the guardian would have to cancel each before its open time, with every cancelled period lost (OPEN-4). The root digest does not carry `chain_start_ms` or `slot_ms`: they are fields of the registry datum, which the digest binds through the registry NFT (REG-5) and which never change (REG-3).
+- **POST-13.** A post spends at most `MAX_TREASURY_INPUTS` treasury inputs (`too-many-treasury-inputs`) and pays at most one output to `treasury` (`too-many-treasury-outputs`). The second bound keeps posts from splitting the treasury into pieces too small for the first. The red team measured a post of five leaves with one treasury input at 583 685 memory units and 387 851 209 steps (3.5% and 3.9% of the mainnet limits). With values of lovelace and cMATRA only, each further treasury input adds a constant cost. The second red team measured the worst case this rule allows (eight inputs, a pot of 1024 leaves, 16 guardians and 16 signatures), the registry once and the treasury eight times, at 3 056 514 memory units and 1 896 508 888 steps (18.5% and 19.0% of the mainnet limits). Inputs and outputs that are none of these still add to the cost of every script that reads the transaction (DEP-11).
 
-Inputs are recognized by payment credential because anyone can send funds to the treasury script under a different stake credential, and those funds still belong to the treasury. Outputs are matched on the whole address so that a transaction cannot move treasury funds to an address that delegates their stake elsewhere. The pot of a period is output 1 of the transaction that posted it. A watcher identifies it that way and never by its address alone, since anyone can pay to the pot script.
+Inputs are recognized by payment credential because anyone can send funds to the treasury script under a different stake credential, and those funds still belong to the treasury. Outputs are matched on the whole address so that a transaction cannot move treasury funds to an address that delegates their stake elsewhere. The pot of a period is output 1 of the transaction that posted it. A watcher identifies it that way and never by its address alone, since anyone can pay to the pot script (DEP-12).
 
 The ledger sets the least lovelace a pot may hold; the registry does not check it. A pot of 1024 leaves needs about 3.0 ada with 3 guardians and about 4.8 ada with 16, at 4310 lovelace per byte, by this lane's estimate. When the ledger's minimum is above `MAX_POT_LOVELACE` the poster pays the difference, so a rise in the price per byte cannot stop posts.
 
@@ -632,6 +649,7 @@ The ledger sets the least lovelace a pot may hold; the registry does not check i
 - **TRS-1.** A treasury UTxO may be spent only in a transaction that also spends the UTxO holding the registry NFT. The treasury validator checks nothing else; POST-10, POST-13 and ROT-2 do the rest. The treasury datum and redeemer are any Plutus Data and are ignored, and a UTxO with no datum is spendable.
 - **FND-1 (fund).** Funding is a plain payment of cMATRA and ada to the `treasury` address, with no datum, no reference script and no other asset (OUT-1, POST-10). It runs no script, so the offline multisig station, which signs only plain payments, can do it. A payment with a datum hash freezes what it pays; one with another asset is never spent by a post.
 - **FND-2.** There is no withdrawal other than POST-10. No key can take funds out of the treasury.
+- **FND-3 (tranches).** The treasury never holds more than `tranche_periods × period_cap` cMATRA (section 2.2; on mainnet 18 periods, 6 480 000 cMATRA). What it holds is the cMATRA of every UTxO whose payment credential is the treasury script, under any stake credential and whatever else the UTxO holds, plus the `remaining` of every real pot (DEP-12) that has not been expired or cancelled, because that returns to the treasury. The count errs high on purpose: it never undercounts what a frozen treasury would hold. The treasury is topped up from the funding multisig by plain payment (FND-1), and a top-up is made only when the count plus the top-up stays within the bound. The deployment verifier checks the count before each top-up (DEP-10). A frozen or stolen treasury then loses at most one tranche (section 1). The bound does not stop a freeze; DEP-4 and the quorum's honesty do.
 
 ### 9.4 Pot datum
 
@@ -708,14 +726,39 @@ CLM-2 and CAN-2 are disjoint, so no claim can precede a cancel and no cancel can
 
 ### 9.8 Verifying a deployment
 
-Nothing on chain can check that the registry datum names the real treasury and pot, or that the parameters are the ones that were announced. A deployment verifier does, off chain, from the compiled blueprint (`cardano/reward-claim/plutus.json`) and the chain.
+Nothing on chain can check that the registry datum names the real treasury and pot, or that the parameters are the ones that were announced. A deployment verifier does, off chain, from the compiled blueprint (`cardano/reward-claim/plutus.json`), the chain, and a Materios node its operator runs. The contracts are sound only together with these checks: each states a property the on-chain code takes for granted. The second red team of lane C listed twelve such properties. The table maps each to the rule that checks it, and lane D builds exactly these rules.
+
+| Check | What the contracts rely on | Rule |
+|---|---|---|
+| 1 | the registry script, its NFT and its seed | DEP-1 |
+| 2 | the treasury's payment credential | DEP-2 |
+| 3 | the pot's payment credential | DEP-2 |
+| 4 | the stake credentials of the treasury and the pot | DEP-2 |
+| 5 | three distinct credentials, and a cMATRA asset that is not the registry NFT | DEP-7 |
+| 6 | the published values | DEP-4 |
+| 7 | the delays | DEP-8 |
+| 8 | the first period | DEP-9 |
+| 9 | the clock | DEP-4 |
+| 10 | funding | DEP-6, DEP-10, FND-3 |
+| 11 | the post builder | DEP-11 |
+| 12 | how a real pot is found | DEP-12 |
+
+Where `deployment.json` names a refusal, the code is in brackets. Every other difference the verifier reports by field, with both values (DEP-6).
 
 - **DEP-1.** The registry script is the blueprint's registry with `seed` applied, `seed` was spent by the transaction that minted the NFT, the NFT's policy id is that script's hash, its asset name is `REGISTRY_NAME`, and exactly one unit exists.
-- **DEP-2.** The payment credential of the datum's `pot` address is the hash of the blueprint's pot script. The payment credential of the datum's `treasury` address is the hash of the blueprint's treasury script with the registry policy id applied. Both stake credentials are the ones the deployment published. The treasury's stake credential is not the treasury script itself: the treasury validator has no withdrawal purpose, so rewards earned under that credential could never be withdrawn.
+- **DEP-2.** The payment credential of the datum's `treasury` address is `Script(hash(treasury(registry_policy)))`: the hash of the blueprint's treasury script with the registry policy id applied. The payment credential of the datum's `pot` address is `Script(hash(pot))`, the hash of the blueprint's pot script. The stake credential of each address is the one the deployment published, either none or an inline credential. It is not a pointer, and it is not the treasury, pot or registry script: none of the three validators has a withdrawal purpose, so rewards earned under any of them could never be withdrawn.
 - **DEP-3.** The registry UTxO is at the registry script, under the stake credential the deployment published, and its datum decodes as section 9.1 with `version` 3.
-- **DEP-4.** `genesis_hash` is the Materios chain's, the cMATRA asset is the real one, and `rate`, `period_cap`, `period_eras`, `hold_blocks`, the three delays, the guardians and their threshold, the signers and their threshold, and `next_period` (the deployment's `first_period`) equal the published values. `slot_ms` is the runtime's `SLOT_MS` and `chain_start_ms` is at most `(slot(1) − 1) × slot_ms`, where `slot(1)` is the Aura slot of Materios block 1 read from the verifier's own node; a later `chain_start_ms` would refuse honest posts, an earlier one lets a quorum post a little sooner and nothing else.
+- **DEP-4 (published values and the clock).** `genesis_hash` is the Materios chain's, read from the verifier's own node. `cmatra_policy` and `cmatra_name` are the real cMATRA asset, and its published decimals `d` are at most 13 (section 2.3). `rate`, `period_cap`, `period_eras`, `hold_blocks`, the signers and their threshold, and the guardians and their threshold equal the published values, and `period_cap = rate × period_blocks`. `slot_ms` equals `SLOT_MS` [`wrong-slot-ms`]. `chain_start_ms` equals `(slot(1) − 1) × slot_ms` exactly, where `slot(1)` is the Aura slot of Materios block 1 read from the verifier's own node [`wrong-chain-start`].
+
+  The clock must be exact because POST-12 is the only rule that ties a post to the chain, and it reads the chain's age from `chain_start_ms`. A later value delays every honest post by the difference. An earlier value tells the registry the chain is older than it is, and a colluding quorum can then post, in one validity window, every period the false clock says has ended, each up to `period_cap` and the rest as empty periods that spend nothing (AMT-6). With `chain_start_ms` 0 that is thousands of periods: in `deployment.json` one window posts 4086 periods where the exact clock posts one, and the second red team had the compiled registry accept 4159 chained posts on a registry minted with `chain_start_ms` 0. Even if the guardian cancels every pot, `next_period` is left at 4093, whose hold block the real chain reaches about 56 years after block 1. No honest statement can be posted before then (PER-4, STM-2), and because only PostRoot spends the treasury, the treasury is frozen for that long. The mint accepts any `chain_start_ms` in range (REG-1), so this check is the only defence.
 - **DEP-5.** The registry holds the lovelace REG-2 recommends, and a pot datum of `MAX_LEAVES` leaves with the deployment's guardians fits the transaction size limit together with a post's signatures.
-- **DEP-6.** Until DEP-1 to DEP-5 pass, nothing is paid to the treasury address (FND-1), no signer signs a statement for the registry (REC-9), and no statement builder is configured with its policy id. A verifier that finds a difference reports the field and both values.
+- **DEP-6.** Until DEP-1 to DEP-5 and DEP-7 to DEP-9 pass, nothing is paid to the treasury address (FND-1, DEP-10), no signer signs a statement for the registry (REC-9), and no statement builder is configured with its policy id. A verifier that finds a difference reports the field and both values.
+- **DEP-7 (distinct credentials).** The registry script hash, the treasury's payment credential and the pot's payment credential are pairwise distinct, and the cMATRA asset is not the registry NFT. POST-10 counts treasury inputs and outputs by credential, POST-8 and POST-9 find the pot by its credential, and REG-5 finds the registry by its NFT, so a shared credential would let one output play two roles, and a cMATRA asset equal to the NFT would count the registry's own token as treasury funds.
+- **DEP-8 (delays).** `claim_delay_ms ≥ min_claim_delay_ms` [`claim-delay-short`], so that the guardians have time to compare the anchor and cancel (ANC-3). `0 < claim_window_ms ≤ max_claim_window_ms` [`claim-window`], so that a pot can be claimed at all and its remainder returns to the treasury in bounded time. `rotation_delay_ms ≥ min_rotation_delay_ms` [`rotation-delay-short`], so that the guardians have time to veto (ROT-5). The mint accepts any delay that is not negative (REG-1). On mainnet the bounds are 24 hours, 365 days and 72 hours (section 2.3), and the defaults of OPEN-3 meet them.
+- **DEP-9 (the first period).** `next_period` equals the deployment's `first_period`, and `first_period` is after the last period paid from the interim float, as the float's payer publishes it. A period at or before it would be paid twice: once from the float against its interim digest and again by the registry against its own (ENC-11). The verifier reports the backlog, the periods from `first_period` to the latest that has ended, and the most it can move, the backlog times `period_cap`. Every period of the backlog can be posted as soon as the registry exists (POST-12), so the deployment accepts the backlog before DEP-6 lets funding start.
+- **DEP-10 (funding).** Every output of a top-up is at the registry's `treasury` address exactly (payment and stake credential), carries no datum and no reference script, and holds lovelace and cMATRA and nothing else (FND-1, BLD-10). A top-up has at most `MAX_TREASURY_INPUTS` outputs [`too-many-top-up-outputs`], each holding at least `period_cap` cMATRA [`top-up-output-small`], so that one clean input covers any post and POST-13's input bound never binds. Before each top-up the verifier counts what the treasury holds under FND-3 and refuses a top-up that would take it past `tranche_periods × period_cap` [`tranche-exceeded`]. Nothing is paid to the treasury before DEP-6 allows it.
+- **DEP-11 (the post builder).** A post spends at most `MAX_TREASURY_INPUTS` clean treasury inputs, each holding lovelace and cMATRA only and no datum hash, and pays one change output (POST-10, POST-13, BLD-7). Its `lo` is at or after the period's POST-12 time, and its fee comes from inputs held by a key (INP-1). It adds no other input or output, because each one adds to the cost of every script that reads the transaction: with a pending rotation of 16 signers, eight treasury inputs and 100 extra wallet inputs and outputs, a post reaches 96.9% of the mainnet memory limit (the second red team measured 3 815 294 memory units for the registry and 1 521 315 for each treasury input, against 16 500 000). A builder keeps posts small and evaluates each against the compiled scripts before it submits it (BLD-7).
+- **DEP-12 (finding a pot).** A real pot is output 1 of a transaction that spent the registry NFT with `PostRoot` and a `total` above 0. Guardians, watchers, claim builders and the FND-3 count find pots that way and never by the pot address, because anyone can pay to the pot script with any datum (section 9.4).
 
 ## 10. Refusal lists
 
@@ -754,10 +797,10 @@ A refusal is a code from this document and a free-text detail. The code is norma
 
 ### 10.2 Transaction builders
 
-- **BLD-7 (post).** The signatures fail ENC-13, the treasury inputs it may select (at most `MAX_TREASURY_INPUTS`, each holding lovelace and cMATRA only) hold less than `total` cMATRA, a fee input is not key-held (INP-1), the time is before the period's earliest posting time (POST-12), or the transaction it built does not satisfy POST-1 to POST-13 when evaluated against the compiled scripts. It pays the change to one treasury output with no datum and no reference script. For `total == 0` it builds a post with no pot and no treasury input (POST-9).
+- **BLD-7 (post).** The signatures fail ENC-13, the treasury inputs it may select (at most `MAX_TREASURY_INPUTS`, each holding lovelace and cMATRA only and no datum hash, DEP-11) hold less than `total` cMATRA, a fee input is not key-held (INP-1), the time is before the period's earliest posting time (POST-12), or the transaction it built does not satisfy POST-1 to POST-13 when evaluated against the compiled scripts. It pays the change to one treasury output with no datum and no reference script. For `total == 0` it builds a post with no pot and no treasury input (POST-9).
 - **BLD-8 (claim).** The leaf is not in the statement, the proof does not fold to the pot's root, the leaf's bit is set, the amount is zero, the validity interval does not satisfy CLM-2 as TIM-2 reads it, the beneficiary is not a key-payment Shelley address, or the authorization does not verify for the leaf's `pool_id`. A claim builder never accepts a beneficiary from the statement or from a signer: it comes from the pool operator's own input or signed message.
 - **BLD-9 (expire, cancel).** The time condition of EXP-2 or CAN-2 does not hold, the pot holds another asset, or the output would not be the datum's `treasury` address with no datum, no reference script and lovelace and cMATRA only (EXP-3).
-- **BLD-10 (fund).** The destination is not the registry's `treasury` address byte for byte, or the transaction carries a datum, a script or a reference script, or the output to the treasury holds an asset other than lovelace and cMATRA, or the deployment has not passed section 9.8.
+- **BLD-10 (fund).** The destination is not the registry's `treasury` address byte for byte, or the transaction carries a datum, a script or a reference script, or the output to the treasury holds an asset other than lovelace and cMATRA, or the deployment has not passed section 9.8, or the top-up fails DEP-10: more than `MAX_TREASURY_INPUTS` outputs, an output below `period_cap`, or a count under FND-3 past `tranche_periods × period_cap` (`too-many-top-up-outputs`, `top-up-output-small`, `tranche-exceeded`).
 - **BLD-11 (rotate).** The proposed set fails ENC-12, a rotation is already pending, or the signatures were made over a different `rotation_nonce`.
 
 ### 10.3 Independent recomputer and signer
@@ -806,6 +849,7 @@ Each vector is `{ name, input, expected }`. `expected` is either the recomputed 
 | `post.json` | 15 | what a registry does with a post: digest, next period, pot or none; each refused post carries a quorum over its own fields, so it is refused only by the rule it names | POST-2 to POST-6, POST-8, POST-9 |
 | `value.json` | 40 | lovelace and assets of the registry, the pot and the treasury across a transition; the treasury inputs and outputs of a post, each a post with a pot, with junk assets, datums, reference scripts and too many inputs or outputs; the output that returns a pot | REG-2, CLM-9, POST-10, POST-13, EXP-3, CAN-4, OUT-1 |
 | `time.json` | 32 | every time comparison at its boundary; the earliest posting time at and one millisecond before it for `period_eras` 5 and 1; how many periods one validity window can post | TIM-1, TIM-2, POST-12 |
+| `deployment.json` | 19 | the clock exact, one slot early, zero, one millisecond late and with another slot length; how many periods one window posts under the exact clock and under `chain_start_ms` 0; the delays at and past their bounds; top-ups to the tranche, past it, with an open pot, with a small output and with too many outputs | DEP-4, DEP-8, DEP-10, FND-3 |
 | `plutus-data.json` | 22 | every datum, redeemer and address shape, as data and as CBOR; the registry datum of version 3 with its 23 fields | ENC-14, sections 9.1 and 9.4 |
 | `registry-mint.json` | 35 | the constraints of the registry mint, with the revision 2 version and the clock fields refused | REG-1, REG-5 |
 | `ed25519.json` | 20 | strict Ed25519 verification, step by step | HSH-4 |
@@ -816,7 +860,7 @@ Each vector is `{ name, input, expected }`. `expected` is either the recomputed 
 | `period-fixture.json` | 1 | a whole period of `period_eras` 1 and `hold_blocks` 2 from two record files and ten Cardano transactions, and its statement file | DIF-1 to DIF-3 |
 | `negative.json` | 73 | statements (26), claims (11), statement files (18) and record chains (18) that must be refused, with the code | STM-*, CLM-*, RCD-*, MAP-1 |
 
-448 vectors in 25 files, and the two record files of `vectors/period-fixture/`. Revision 2 had 357 in 21.
+467 vectors in 26 files, and the two record files of `vectors/period-fixture/`. Revision 3 had 448 in 25, and revision 2 had 357 in 21.
 
 The keys in the vectors are derived from public labels in `generate.ts` and protect nothing.
 
@@ -840,9 +884,9 @@ Each lane implements the rules listed and tests them against the vectors named. 
 | C: Aiken contracts (`cardano/reward-claim/`) | registry, treasury and pot validators, the registry NFT policy, leaf and Merkle libraries, the committee signature check with threshold at least 1 | HSH-1 to HSH-3; ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; REG-1 to REG-5; POST-1 to POST-13; OUT-1; TRS-1; POT-1, POT-2; CLM-1 to CLM-10; EXP-1 to EXP-4; CAN-1 to CAN-4; ROT-1 to ROT-6 | `leaf`, `node`, `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, and the claim entries of `negative`, every entry through the validator; one failing test per numbered rule |
 | B1: statement builder (`tools/reward-statement/`) | statement file and 8746 anchor from a node or its own record files and a Cardano source; the recorder | HSH-4, HSH-5, and HSH-6 where it verifies seals; PER-1 to PER-7; MAP-1 to MAP-12 (MAP-9 as SHOULD); RCD-1 to RCD-6; AMT-1 to AMT-6; ENC-1 to ENC-11; STM-1 to STM-7, STM-10 to STM-12; ANC-1 to ANC-3; BLD-1 to BLD-6, BLD-12 to BLD-15; DIF-2 | `leaf`, `node`, `tree`, `digest`, `amounts`, `period`, `statement`, `statement-file`, `sequence`, `ed25519`, `record`, `secp256k1`, `registration`, `period-fixture`, `seal` where it verifies seals, and the statement, statement-file and record entries of `negative` |
 | B2: independent recomputer and signer (`tools/reward-recomputer/`) | the same statement from a second node, and the signature | everything in B1 except ANC-1, with MAP-9 and HSH-6 as MUST; STM-8, STM-9; ENC-12, ENC-13; REC-1 to REC-10; DIF-2, DIF-4 | the same as B1 with `seal`; DIF-4 on a recorded period |
-| D: transaction builders, claim CLI and deployment verifier (`tools/reward-claim/`) | post-root, claim, expire, cancel, rotate and fund transactions; the checks of section 9.8 | ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; FND-1, FND-2; DEP-1 to DEP-6; BLD-7 to BLD-12; and it MUST produce transactions that satisfy every POST, CLM, EXP, CAN and ROT rule when evaluated against lane C's blueprint | `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, `negative` |
+| D: transaction builders, claim CLI and deployment verifier (`tools/reward-claim/`) | post-root, claim, expire, cancel, rotate and fund transactions; the checks of section 9.8 | ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; FND-1 to FND-3; DEP-1 to DEP-12; BLD-7 to BLD-12; and it MUST produce transactions that satisfy every POST, CLM, EXP, CAN and ROT rule when evaluated against lane C's blueprint | `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `deployment`, `plutus-data`, `registry-mint`, `negative` |
 | A: runtime root (after genesis) | an on-chain authorship root per era | PER-1 to PER-3; MAP-1; ENC-2 to ENC-6. It replaces the parent-state reads of section 6.1 item 3 and fills `authorship_root` of RCD-1; the Cardano side is unchanged | `leaf`, `node`, `tree`, `period` |
-| F: operator documentation | the claim, signer, recorder and deployment runbooks | describes AUT-2 and AUT-3, FND-1, INP-1, REC-6, section 6.3, section 9.8 and the guardian duties of ANC-3 | none |
+| F: operator documentation | the claim, signer, recorder and deployment runbooks | describes AUT-2 and AUT-3, FND-1, FND-3, INP-1, REC-6, section 6.3, section 9.8 and the guardian duties of ANC-3 | none |
 
 Lanes B1, B2, C and D depend only on this document and the vectors. D also depends on C's compiled blueprint.
 
@@ -1019,7 +1063,7 @@ Lane reports are cited as C1 to C9 (contracts) and B1 to B10 (statement builder)
 | PER-2 | Periods are `period_eras` eras long | |
 | PER-3 | A period exists only if its hold block fits `u32`; the hold block is defined here | |
 | PER-4 | The delay is `hold_blocks`; the ancestry clause moved to PER-7 | |
-| PER-5 | Eras, not periods, coincide with the pallet's eras | |
+| PER-5 | Eras coincide with the pallet's eras; periods need not | |
 | MAP-1 | An empty authority set is refused with `author-not-in-authority-set` | B7 |
 | MAP-3 | The cold key's signature is verified under HSH-4 | B9 |
 | AMT-3, AMT-6 | A statement whose amounts all round to zero is valid and is posted without a pot | C5 |
@@ -1087,3 +1131,61 @@ Lane reports are cited as C1 to C9 (contracts) and B1 to B10 (statement builder)
 
 - **The pot's lovelace (POST-8, POST-10).** The decision allowed lovelace to be added to the registry in any transition and to a pot in a claim. That left one way for a rise in the ledger minimum to stop posts: revision 1 capped a new pot's lovelace at `MAX_POT_LOVELACE`, and a pot of 1024 leaves with 16 guardians already needs about 4.8 ada. Revision 2 removes the cap on the pot and keeps it on what the treasury contributes, which is what the constant was for.
 - **`MAX_GUARDIANS` (REG-1).** Revision 1 did not bound the guardian list. Every pot carries it, so its size sets the pot's minimum ada and the size of every post. Revision 2 bounds it at 16, the same as the signer set.
+
+## 17. Changes in revision 3.1
+
+Every rule whose meaning changed, and every rule added, after the second red team of lane C (RT2). RT2 found the contract code sound and the deployment verifier's rules too weak. A rule not listed here reads as it did in revision 3. No rule is removed, no encoding changes, no contract rule changes, and no vector of revision 3 changes.
+
+### The second red team of lane C (RT2)
+
+- **Medium: the clock (DEP-4).** Revision 3 accepted any `chain_start_ms` at or before `(slot(1) − 1) × slot_ms` and said an earlier value cost nothing. RT2 minted a registry with `chain_start_ms` 0 and had the compiled registry accept 4159 chained posts. Thousands of periods posted in one window push `next_period` decades ahead, and the treasury, which only PostRoot spends, is frozen until the real chain gets there. Now the verifier requires `chain_start_ms` to be exact and `slot_ms` to be `SLOT_MS`.
+- **Low: availability (section 1).** Revision 3 said a colluding quorum cannot freeze the treasury. It can, and so can a quorum that stops signing or loses its keys, because only PostRoot spends the treasury. Version 1 adds no recovery path, which would be a second way to take the treasury. The treasury is funded in tranches of at most `tranche_periods × period_cap` (FND-3), and the verifier checks each top-up against that bound (DEP-10).
+- **What the contracts rely on the verifier for.** RT2 listed twelve properties the on-chain code takes for granted. Section 9.8 maps each to a rule; the rules new in this revision are DEP-7 to DEP-12.
+- **Informational: slots and blocks (section 1).** POST-12 counts Aura slots. After a Materios outage a quorum on a correct clock can be ahead of the real chain by up to one period for every five days of missed slots on mainnet.
+
+### Changed
+
+| Rule | What changed | Answers |
+|---|---|---|
+| Section 1 | Availability depends on the quorum and the treasury is funded in tranches; the bound holds only with an exact clock and counts slots | RT2 low, informational |
+| Section 2.2 | `chain_start_ms` and `slot_ms` are equal to their values; the deployment verifier has four settings | RT2 medium |
+| Section 2.3 | Mainnet values of the four settings: `tranche_periods` 18, 24 hours, 365 days, 72 hours | RT2 |
+| POST-12 | Block 1's slot starts exactly one slot after `chain_start_ms`; the registry takes the value on trust and DEP-4 makes it right | RT2 medium |
+| POST-13 | The worst case the rule allows is measured: 18.5% of mainnet memory and 19.0% of its steps | RT2 |
+| DEP-2 | A stake credential is none or inline, never a pointer, and never the treasury, pot or registry script | RT2 check 4 |
+| DEP-4 | `chain_start_ms == (slot(1) − 1) × slot_ms` and `slot_ms == SLOT_MS`, with refusal codes; decimals at most 13; `period_cap = rate × period_blocks`; the delays move to DEP-8 and `next_period` to DEP-9 | RT2 medium, checks 6 and 9 |
+| DEP-6 | The gate before funding and signing covers DEP-7 to DEP-9 as well | RT2 check 10 |
+| BLD-7 | A post selects no treasury input with a datum hash | RT2 check 11 |
+| BLD-10 | A top-up is refused under DEP-10 | RT2 check 10 |
+| Section 9.8 | A table of the twelve checks and their rules | RT2 |
+| Section 12 | Lane D implements FND-3 and DEP-7 to DEP-12 and passes `deployment`; lane F describes FND-3 | |
+
+### Added
+
+| Rule | What it says | Answers |
+|---|---|---|
+| FND-3 | The treasury, counted with the remainders of open pots, never holds more than `tranche_periods × period_cap` | RT2 low |
+| DEP-7 | The registry, treasury and pot credentials are pairwise distinct, and cMATRA is not the registry NFT | RT2 check 5 |
+| DEP-8 | `claim_delay_ms`, `claim_window_ms` and `rotation_delay_ms` against the verifier's bounds | RT2 check 7 |
+| DEP-9 | `next_period` is `first_period`, which is after the last period paid from the float; the backlog is reported and accepted | RT2 check 8 |
+| DEP-10 | Top-ups: clean outputs at the exact address, at most `MAX_TREASURY_INPUTS` of them, each at least `period_cap`, within the tranche | RT2 check 10 |
+| DEP-11 | The post builder: clean inputs, one change output, `lo` at POST-12, key-held fees, no extra inputs or outputs | RT2 check 11 |
+| DEP-12 | A real pot is output 1 of a post, never found by its address | RT2 check 12 |
+| `deployment.json` | 19 vectors for DEP-4, DEP-8, DEP-10 and FND-3 | RT2 |
+
+### 17.1 Lane D: deployment verifier and transaction builders (`tools/reward-claim/`)
+
+Tests come first: the item's `deployment.json` entries, or a test named after the rule, must fail before the code changes. Lanes C, B1 and B2 have no change in this revision.
+
+1. **DEP-4, the clock.** Read the header of Materios block 1 from the verifier's own node, take `slot(1)` from its Aura pre-runtime digest, and require `chain_start_ms == (slot(1) − 1) × slot_ms` and `slot_ms == 6000` (`wrong-chain-start`, `wrong-slot-ms`). Remove the "at most" comparison. Replay the `clock` entries.
+2. **DEP-4, the values.** Require the published decimals of cMATRA to be at most 13 and `period_cap == rate × period_blocks`, alongside the existing comparisons with the published values.
+3. **DEP-2.** Refuse a treasury or pot stake credential that is a pointer or that is the treasury, pot or registry script hash.
+4. **DEP-7.** Refuse a deployment whose registry, treasury and pot credentials are not pairwise distinct, or whose cMATRA asset is the registry NFT.
+5. **DEP-8.** Take `min_claim_delay_ms`, `max_claim_window_ms` and `min_rotation_delay_ms` as settings and refuse the delays outside them (`claim-delay-short`, `claim-window`, `rotation-delay-short`). Replay the `delays` entries.
+6. **DEP-9.** Require `next_period == first_period`; take the last period paid from the float as an input and require `first_period` to be after it; report the backlog and its most cMATRA, and require the operator to accept it before funding.
+7. **FND-3, DEP-10, BLD-10.** Before building a top-up, count the cMATRA of every UTxO with the treasury's payment credential and the `remaining` of every open real pot (DEP-12), and refuse a top-up that takes the count past `tranche_periods × period_cap` (`tranche-exceeded`), that has more than `MAX_TREASURY_INPUTS` outputs (`too-many-top-up-outputs`) or that has an output below `period_cap` (`top-up-output-small`). Replay the `top-up` entries.
+8. **DEP-11, BLD-7.** Select no treasury input with a datum hash, add no input or output beyond those the post needs, and evaluate the post against the compiled scripts before submitting it.
+9. **DEP-12.** The watcher, the claim builder and the FND-3 count find a pot as output 1 of a transaction that spent the registry NFT with `PostRoot`; remove any lookup of pots by address.
+10. **DEP-6.** The gate on funding, signing and builder configuration covers DEP-7 to DEP-9.
+11. **POST-12.** Replay the `window` entries of `deployment.json` through the function the post builder uses to set `lo`: the exact clock posts one period in the window, `chain_start_ms` 0 posts 4086.
+12. **Tests.** Count 19 vectors in `deployment.json`.

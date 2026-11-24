@@ -1,0 +1,302 @@
+[
+  {
+    "name": "clock: chain_start_ms one slot before block 1's slot",
+    "input": {
+      "op": "clock",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "block_1_slot": "294148801"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "clock: chain_start_ms one slot early",
+    "input": {
+      "op": "clock",
+      "chain_start_ms": "1764892794000",
+      "slot_ms": "6000",
+      "block_1_slot": "294148801"
+    },
+    "expected": {
+      "refused": "wrong-chain-start"
+    }
+  },
+  {
+    "name": "clock: chain_start_ms 0",
+    "input": {
+      "op": "clock",
+      "chain_start_ms": "0",
+      "slot_ms": "6000",
+      "block_1_slot": "294148801"
+    },
+    "expected": {
+      "refused": "wrong-chain-start"
+    }
+  },
+  {
+    "name": "clock: chain_start_ms one millisecond late",
+    "input": {
+      "op": "clock",
+      "chain_start_ms": "1764892800001",
+      "slot_ms": "6000",
+      "block_1_slot": "294148801"
+    },
+    "expected": {
+      "refused": "wrong-chain-start"
+    }
+  },
+  {
+    "name": "clock: a slot length other than SLOT_MS",
+    "input": {
+      "op": "clock",
+      "chain_start_ms": "1470744000000",
+      "slot_ms": "5000",
+      "block_1_slot": "294148801"
+    },
+    "expected": {
+      "refused": "wrong-slot-ms"
+    }
+  },
+  {
+    "name": "window: the exact clock posts one period",
+    "input": {
+      "op": "window",
+      "chain_start_ms": "1764892800000",
+      "slot_ms": "6000",
+      "period_eras": 5,
+      "hold_blocks": 14400,
+      "next_period": 7,
+      "lo": "1768435200000"
+    },
+    "expected": {
+      "posted": 1,
+      "next_period": 8
+    }
+  },
+  {
+    "name": "window: chain_start_ms 0 posts thousands of periods",
+    "input": {
+      "op": "window",
+      "chain_start_ms": "0",
+      "slot_ms": "6000",
+      "period_eras": 5,
+      "hold_blocks": 14400,
+      "next_period": 7,
+      "lo": "1768435200000"
+    },
+    "expected": {
+      "posted": 4086,
+      "next_period": 4093
+    }
+  },
+  {
+    "name": "delays: the OPEN-3 defaults",
+    "input": {
+      "op": "delays",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "15552000000",
+      "rotation_delay_ms": "604800000",
+      "min_claim_delay_ms": "86400000",
+      "max_claim_window_ms": "31536000000",
+      "min_rotation_delay_ms": "259200000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "delays: every delay at its bound",
+    "input": {
+      "op": "delays",
+      "claim_delay_ms": "86400000",
+      "claim_window_ms": "31536000000",
+      "rotation_delay_ms": "259200000",
+      "min_claim_delay_ms": "86400000",
+      "max_claim_window_ms": "31536000000",
+      "min_rotation_delay_ms": "259200000"
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "delays: a claim delay one millisecond short",
+    "input": {
+      "op": "delays",
+      "claim_delay_ms": "86399999",
+      "claim_window_ms": "15552000000",
+      "rotation_delay_ms": "604800000",
+      "min_claim_delay_ms": "86400000",
+      "max_claim_window_ms": "31536000000",
+      "min_rotation_delay_ms": "259200000"
+    },
+    "expected": {
+      "refused": "claim-delay-short"
+    }
+  },
+  {
+    "name": "delays: a claim window of zero",
+    "input": {
+      "op": "delays",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "0",
+      "rotation_delay_ms": "604800000",
+      "min_claim_delay_ms": "86400000",
+      "max_claim_window_ms": "31536000000",
+      "min_rotation_delay_ms": "259200000"
+    },
+    "expected": {
+      "refused": "claim-window"
+    }
+  },
+  {
+    "name": "delays: a claim window one millisecond over",
+    "input": {
+      "op": "delays",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "31536000001",
+      "rotation_delay_ms": "604800000",
+      "min_claim_delay_ms": "86400000",
+      "max_claim_window_ms": "31536000000",
+      "min_rotation_delay_ms": "259200000"
+    },
+    "expected": {
+      "refused": "claim-window"
+    }
+  },
+  {
+    "name": "delays: a rotation delay one millisecond short",
+    "input": {
+      "op": "delays",
+      "claim_delay_ms": "172800000",
+      "claim_window_ms": "15552000000",
+      "rotation_delay_ms": "259199999",
+      "min_claim_delay_ms": "86400000",
+      "max_claim_window_ms": "31536000000",
+      "min_rotation_delay_ms": "259200000"
+    },
+    "expected": {
+      "refused": "rotation-delay-short"
+    }
+  },
+  {
+    "name": "top-up: to exactly the tranche",
+    "input": {
+      "op": "top-up",
+      "period_cap": "1000000000000",
+      "tranche_periods": 18,
+      "treasury": [
+        "3000000000000"
+      ],
+      "pots": [],
+      "top_up": [
+        "10000000000000",
+        "5000000000000"
+      ]
+    },
+    "expected": {
+      "held_after": "18000000000000"
+    }
+  },
+  {
+    "name": "top-up: one base unit past the tranche",
+    "input": {
+      "op": "top-up",
+      "period_cap": "1000000000000",
+      "tranche_periods": 18,
+      "treasury": [
+        "3000000000001"
+      ],
+      "pots": [],
+      "top_up": [
+        "10000000000000",
+        "5000000000000"
+      ]
+    },
+    "expected": {
+      "refused": "tranche-exceeded"
+    }
+  },
+  {
+    "name": "top-up: an open pot's remainder counts toward the tranche",
+    "input": {
+      "op": "top-up",
+      "period_cap": "1000000000000",
+      "tranche_periods": 18,
+      "treasury": [
+        "3000000000000"
+      ],
+      "pots": [
+        "500000000000"
+      ],
+      "top_up": [
+        "10000000000000",
+        "5000000000000"
+      ]
+    },
+    "expected": {
+      "refused": "tranche-exceeded"
+    }
+  },
+  {
+    "name": "top-up: an output below period_cap",
+    "input": {
+      "op": "top-up",
+      "period_cap": "1000000000000",
+      "tranche_periods": 18,
+      "treasury": [],
+      "pots": [],
+      "top_up": [
+        "1000000000000",
+        "999999999999"
+      ]
+    },
+    "expected": {
+      "refused": "top-up-output-small"
+    }
+  },
+  {
+    "name": "top-up: more outputs than MAX_TREASURY_INPUTS",
+    "input": {
+      "op": "top-up",
+      "period_cap": "1000000000000",
+      "tranche_periods": 18,
+      "treasury": [],
+      "pots": [],
+      "top_up": [
+        "1000000000000",
+        "1000000000000",
+        "1000000000000",
+        "1000000000000",
+        "1000000000000",
+        "1000000000000",
+        "1000000000000",
+        "1000000000000",
+        "1000000000000"
+      ]
+    },
+    "expected": {
+      "refused": "too-many-top-up-outputs"
+    }
+  },
+  {
+    "name": "top-up: the mainnet tranche of 18 periods at six decimals",
+    "input": {
+      "op": "top-up",
+      "period_cap": "360000000000",
+      "tranche_periods": 18,
+      "treasury": [],
+      "pots": [],
+      "top_up": [
+        "2160000000000",
+        "2160000000000",
+        "2160000000000"
+      ]
+    },
+    "expected": {
+      "held_after": "6480000000000"
+    }
+  }
+]

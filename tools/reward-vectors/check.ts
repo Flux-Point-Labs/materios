@@ -39,6 +39,7 @@ const ZERO_32 = "00".repeat(32);
 const REGISTRY_NAME = "7265776172642d7265676973747279";
 const DATUM_VERSION = 3;
 const MAX_TREASURY_INPUTS = 8;
+const SLOT_MS = 6000n;
 const STATEMENT_VERSION = 2;
 
 class Refusal extends Error {}
@@ -586,6 +587,42 @@ function time(input: Record<string, string | number | null>) {
       return { accepted: true };
     default:
       throw new Error(`unknown time op ${input.op}`);
+  }
+}
+
+// DEP-4, DEP-8, DEP-10 and FND-3: the deployment verifier's numeric checks.
+// "window" is POST-12 in closed form: the periods one lower bound admits.
+function deployment(input: Record<string, any>) {
+  const at = (name: string) => natural(input[name], MAX_AMOUNT);
+  const sum = (amounts: unknown[]) => amounts.reduce<bigint>((total, amount) => total + natural(amount, MAX_AMOUNT), 0n);
+  switch (input.op) {
+    case "clock":
+      if (at("slot_ms") !== SLOT_MS) refuse("wrong-slot-ms");
+      if (at("chain_start_ms") !== (at("block_1_slot") - 1n) * at("slot_ms")) refuse("wrong-chain-start");
+      return { accepted: true };
+    case "window": {
+      const next = at("next_period");
+      const elapsed = at("lo") - at("chain_start_ms");
+      const slots = elapsed < 0n ? -1n : elapsed / at("slot_ms");
+      const reachable = slots < at("hold_blocks") ? 0n : (slots - at("hold_blocks")) / (at("period_eras") * BigInt(ERA_LENGTH));
+      const posted = reachable > next ? reachable - next : 0n;
+      return { posted: Number(posted), next_period: Number(next + posted) };
+    }
+    case "delays":
+      if (at("claim_delay_ms") < at("min_claim_delay_ms")) refuse("claim-delay-short");
+      if (at("claim_window_ms") === 0n || at("claim_window_ms") > at("max_claim_window_ms")) refuse("claim-window");
+      if (at("rotation_delay_ms") < at("min_rotation_delay_ms")) refuse("rotation-delay-short");
+      return { accepted: true };
+    case "top-up": {
+      const outputs: unknown[] = input.top_up;
+      if (outputs.length > MAX_TREASURY_INPUTS) refuse("too-many-top-up-outputs");
+      if (outputs.some((amount) => natural(amount, MAX_AMOUNT) < at("period_cap"))) refuse("top-up-output-small");
+      const after = sum(input.treasury) + sum(input.pots) + sum(outputs);
+      if (after > at("tranche_periods") * at("period_cap")) refuse("tranche-exceeded");
+      return { held_after: after.toString() };
+    }
+    default:
+      throw new Error(`unknown deployment op ${input.op}`);
   }
 }
 
@@ -1341,6 +1378,10 @@ const REQUIRED_ED25519_STEPS = ["s-range", "key-encoding", "key-order", "r-encod
 const REQUIRED_SECP256K1_STEPS = ["key-length", "signature-length", "r-range", "s-range", "no-point", "other-key"];
 const REQUIRED_SEAL_STEPS = ["not-marked", "s-range", "key-encoding", "equation"];
 const REQUIRED_DATUM_KINDS = ["inline", "hash", "unpublished", "none"];
+const REQUIRED_DEPLOYMENT_REFUSALS = [
+  "wrong-slot-ms", "wrong-chain-start", "claim-delay-short", "claim-window", "rotation-delay-short",
+  "too-many-top-up-outputs", "top-up-output-small", "tranche-exceeded",
+];
 
 const NEGATIVE: Record<string, (input: any) => unknown> = {
   statement,
@@ -1367,6 +1408,7 @@ const RECOMPUTE: Record<string, (input: any, dir: string) => unknown> = {
   "post.json": post,
   "value.json": value,
   "time.json": time,
+  "deployment.json": deployment,
   "plutus-data.json": plutusData,
   "registry-mint.json": registryMint,
   "ed25519.json": strictEd25519,
@@ -1451,6 +1493,9 @@ export function checkFile(name: string, vectors: unknown, dir = DEFAULT_DIR): st
         failures.push(`${name}: ${vector.name}: POST-9: a post without a pot spends no treasury input`);
       }
     }
+  }
+  if (name === "deployment.json") {
+    need(new Set(vectors.map((vector) => vector.expected?.refused)), REQUIRED_DEPLOYMENT_REFUSALS, "deployment refused as");
   }
   if (name === "negative.json") {
     need(new Set(vectors.map((vector) => vector.expected?.refused)), REQUIRED_REFUSALS, "vector refused as");
