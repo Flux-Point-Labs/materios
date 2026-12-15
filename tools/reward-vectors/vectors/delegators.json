@@ -1808,6 +1808,36 @@
     }
   },
   {
+    "name": "payout message: a protected header of 23 bytes, the longest the one-byte length head holds",
+    "input": {
+      "op": "payout-message",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "sequence": 1,
+      "protected": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0"
+    },
+    "expected": {
+      "message": "4d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a43900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a400000001",
+      "signed": "846a5369676e61747572653157a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a04058944d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a43900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a400000001"
+    }
+  },
+  {
+    "name": "payout message: a protected header of 24 bytes, the shortest that takes the length head 58 18",
+    "input": {
+      "op": "payout-message",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "sequence": 1,
+      "protected": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0"
+    },
+    "expected": {
+      "message": "4d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a43900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a400000001",
+      "signed": "846a5369676e6174757265315818a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a04058944d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a43900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a400000001"
+    }
+  },
+  {
     "name": "payout: no declaration: the credential has no payout address",
     "input": {
       "op": "payout",
@@ -2159,6 +2189,78 @@
       ],
       "declaration": 1,
       "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e865444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
+    }
+  },
+  {
+    "name": "payout: a declaration signed over a protected header of 23 bytes",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b357a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a058400df73f589473c4a7f4d8a91a71753c6e84b8bed69cd670e9d930f3369defdb1373de24c8540fc3a9cc4b5ffe43d9d7f33c052ef23ccf8725a7558d7f1c319c06ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
+        }
+      ],
+      "declaration": 0,
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
+    }
+  },
+  {
+    "name": "payout: a declaration signed over a protected header of 24 bytes",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b35818a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a05840c321fdee8dda2c658eee545c3304d107e30fa609d20d9bac3dd1ae8497f74b587767814af3fa13875ffd57cfdfa40fedda4149836de28bd5ab8fd5e5073f590eff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
+        }
+      ],
+      "declaration": 0,
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
     }
   },
   {
@@ -2583,6 +2685,32 @@
           "datum": {
             "kind": "inline",
             "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a41afffffffe582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4584007dc5b0b04dfb50de1d624afe8d7b880747e3624b646a2cb7a730a3ed8288374b4339c604be1aa758c369b42183b887926c1c9cf98eeba3f9cc92a9e470c9907ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "refused": "no-sequence"
+    }
+  },
+  {
+    "name": "payout sequence: a credential whose greatest valid declaration is already at 2^32 − 1 gets no sequence",
+    "input": {
+      "op": "payout-sequence",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a41affffffff582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a45840aaca396efea8838669323b4a8a4e58797e0fa120c92635ae82d569271d2a886554a82126b619cc1099f06c581b789d855cd730a12e787d43c1fdbcaaffa50b00ff"
           },
           "position": [
             100,

@@ -8381,7 +8381,7 @@
     }
   },
   {
-    "name": "in force: a declaration whose registration was spent at or before the period's snapshot no longer counts",
+    "name": "in force: a declaration whose registration was spent at or before the period's snapshot gives the default",
     "input": {
       "op": "in-force",
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",

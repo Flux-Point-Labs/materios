@@ -539,7 +539,7 @@ test("TRM-6 and TRM-7: a declaration is bound to the registrations it verified a
   assert.equal(later.expected.verdicts[2].landing, later.expected.verdicts[0].landing + 1);
   assert.equal(later.expected.verdicts[2].epoch + 3, firstBlockEpoch(later));
   assert.deepEqual([later.expected.value, later.expected.declaration], [later.expected.verdicts[2].value, 2]);
-  const spentBy = named("terms.json", "in force: a declaration whose registration was spent at or before the period's snapshot no longer counts");
+  const spentBy = named("terms.json", "in force: a declaration whose registration was spent at or before the period's snapshot gives the default");
   assert.deepEqual(spentBy.expected, { mode: 0, value: "250", declaration: null });
   assert.equal(named("terms.json", "in force: a registration spent after the period's snapshot still counts").expected.declaration, 1);
   const sameSpent = named("terms.json", "declaration: a registration spent in the declaration's own transaction still binds it");
@@ -777,6 +777,10 @@ test("INT-2 and ENC-20 to ENC-22: a payout address is declared in a message the 
   const atSnapshot = payout("a declaration exactly at the snapshot time is read");
   assert.equal(atSnapshot.input.outputs[1].time_ms, atSnapshot.input.snapshot_ms);
   assert.equal(atSnapshot.expected.declaration, 1);
+  for (const length of [23, 24]) {
+    const boundary = payout(`a declaration signed over a protected header of ${length} bytes`);
+    assert.deepEqual([boundary.expected.verdicts[0].valid, boundary.expected.declaration], [true, 0], `${length} bytes`);
+  }
   assert.equal(payout("a protected header of 255 bytes, the most ENC-21 allows").expected.verdicts[0].valid, true);
   assert.deepEqual(payout("a protected header of 256 bytes is not a payout datum").expected.verdicts[0], { valid: false, refused_by: "datum" });
   for (const [name, step] of [
@@ -791,11 +795,20 @@ test("INT-2 and ENC-20 to ENC-22: a payout address is declared in a message the 
 
   const message = named("delegators.json", "payout message: a base address, as CIP-30 signData signs it with the reward address");
   const bstr = (hex: string) => (hex.length / 2 < 24 ? (0x40 + hex.length / 2).toString(16) : `58${(hex.length / 2).toString(16).padStart(2, "0")}`) + hex;
-  assert.equal(message.expected.signed, `846a${Buffer.from("Signature1").toString("hex")}${bstr(message.input.protected)}40${bstr(message.expected.message)}`);
+  const sigStructure = `846a${Buffer.from("Signature1").toString("hex")}`;
+  assert.equal(message.expected.signed, `${sigStructure}${bstr(message.input.protected)}40${bstr(message.expected.message)}`);
   assert.ok(message.expected.message.startsWith(Buffer.from("MATERIOS-REWARD-PAYOUT-v1").toString("hex") + message.input.genesis_hash + message.input.credential));
   const short = named("delegators.json", "payout message: a protected header of three bytes, the algorithm alone, takes the one-byte length head");
   assert.equal(short.input.protected, "a10127");
-  assert.equal(short.expected.signed, `846a${Buffer.from("Signature1").toString("hex")}43a1012740${bstr(short.expected.message)}`);
+  assert.equal(short.expected.signed, `${sigStructure}43a1012740${bstr(short.expected.message)}`);
+  for (const [name, length, head] of [
+    ["a protected header of 23 bytes, the longest the one-byte length head holds", 23, "57"],
+    ["a protected header of 24 bytes, the shortest that takes the length head 58 18", 24, "5818"],
+  ] as const) {
+    const boundary = named("delegators.json", `payout message: ${name}`);
+    assert.equal(boundary.input.protected.length, 2 * length, name);
+    assert.equal(boundary.expected.signed, `${sigStructure}${head}${boundary.input.protected}40${bstr(boundary.expected.message)}`, name);
+  }
   const terms = named("terms.json", "address: the vectors' chain on the test networks");
   const board = named("delegators.json", "payout address: the vectors' chain on the test networks");
   assert.notEqual(board.expected.address, terms.expected.address);
@@ -810,6 +823,10 @@ test("BLD-18: a payout declaration takes the sequence one above the credential's
   assert.deepEqual(next.expected, { sequence: 3 });
   assert.deepEqual(sequence("2^32 − 2 is the last sequence built").expected, { sequence: 2 ** 32 - 2 });
   assert.deepEqual(sequence("2^32 − 1 would fix the address for good, so the builder refuses").expected, { refused: "no-sequence" });
+  const top = sequence("a credential whose greatest valid declaration is already at 2^32 − 1 gets no sequence");
+  assert.equal(top.input.outputs.length, 1);
+  assert.ok(top.input.outputs[0].datum.cbor.includes("1affffffff"));
+  assert.deepEqual(top.expected, { refused: "no-sequence" });
 });
 
 test("STM-5, STM-13 and ANC-1: statements carry the pool split and the carry, and the anchor is version 3", () => {

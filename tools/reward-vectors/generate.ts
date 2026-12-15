@@ -2709,7 +2709,7 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
     inForceCase("another pool's declaration does not apply", [landed({ pool_id: cold[1].pool_id })]),
     inForceCase("a newer declaration not yet in force leaves the older one", [landed({ landing: 1, epoch: 680, value: 300n }), landed({ landing: 4, epoch: 683, value: 900n })]),
     inForceCase("a declaration from before the chain's first block counts like any other", [landed({ landing: 0, epoch: 600 })], { epoch: 603, snapshot_ms: snapshotTimes[0] }),
-    inForceCase("a declaration whose registration was spent at or before the period's snapshot no longer counts", [
+    inForceCase("a declaration whose registration was spent at or before the period's snapshot gives the default", [
       landed({ landing: 1, epoch: 680, value: 300n }), landed({ value: 900n, ends_ms: AT.snapshot_ms }),
     ]),
     inForceCase("a registration spent after the period's snapshot still counts", [landed({ landing: 1, epoch: 680, value: 300n }), landed({ value: 900n, ends_ms: AT.snapshot_ms + 1n })]),
@@ -2981,6 +2981,8 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
     signedCase("a base address, as CIP-30 signData signs it with the reward address", base("first"), 1),
     signedCase("an enterprise address at the greatest sequence", hex(`60${labelHex("payment key enterprise", 28)}`), 0xffffffff),
     signedCase("a protected header of three bytes, the algorithm alone, takes the one-byte length head", base("first"), 1, { protectedHeader: hex("a10127") }),
+    signedCase("a protected header of 23 bytes, the longest the one-byte length head holds", base("first"), 1, { protectedHeader: Buffer.alloc(23, 0xa0) }),
+    signedCase("a protected header of 24 bytes, the shortest that takes the length head 58 18", base("first"), 1, { protectedHeader: Buffer.alloc(24, 0xa0) }),
     payoutCase("no declaration: the credential has no payout address", []),
     payoutCase("a declaration signed by the stake key names the payout address", [first]),
     payoutCase("a sponsor-built delegation transaction: the stake key's witness over its body is no payout signature", [
@@ -2993,6 +2995,8 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
     payoutCase("a copy of the declaration in force changes nothing", [first, copiedAt(first, 150)]),
     payoutCase("a declaration after the snapshot is not read yet", [first, payoutPosted(genesis, 0, owner, base("second"), 2, { position: [900, 0, 0], time_ms: SNAPSHOT + 1n })]),
     payoutCase("a declaration exactly at the snapshot time is read", [first, payoutPosted(genesis, 0, owner, base("second"), 2, { position: [899, 0, 0], time_ms: SNAPSHOT })]),
+    payoutCase("a declaration signed over a protected header of 23 bytes", [declare(base("first"), 1, 100, { protectedHeader: Buffer.alloc(23, 0xa0) })]),
+    payoutCase("a declaration signed over a protected header of 24 bytes", [declare(base("first"), 1, 100, { protectedHeader: Buffer.alloc(24, 0xa0) })]),
     payoutCase("a protected header of 255 bytes, the most ENC-21 allows", [declare(base("first"), 1, 100, { protectedHeader: Buffer.alloc(255, 0xa0) })]),
     payoutCase("a protected header of 256 bytes is not a payout datum", [declare(base("first"), 1, 100, { protectedHeader: Buffer.alloc(256, 0xa0) })]),
     payoutCase("a script credential cannot sign", [declare(base("first"), 1, 100, { credential: scriptCredential("payout holder") })]),
@@ -3009,6 +3013,7 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
     ]),
     sequenceCase("2^32 − 2 is the last sequence built", [declare(base("first"), 2 ** 32 - 3, 100)]),
     sequenceCase("2^32 − 1 would fix the address for good, so the builder refuses", [declare(base("first"), 2 ** 32 - 2, 100)]),
+    sequenceCase("a credential whose greatest valid declaration is already at 2^32 − 1 gets no sequence", [declare(base("first"), 2 ** 32 - 1, 100)]),
   ];
 }
 
