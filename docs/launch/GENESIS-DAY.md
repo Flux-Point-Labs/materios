@@ -489,7 +489,10 @@ Kupo on Cardano mainnet (**NOT REHEARSED AGAINST CARDANO**).
 
 ### 19. Announce
 
-Publish the genesis hash only after step 18 passes.
+Announce the network live only after step 18 passes. The genesis hash may
+be published earlier, once the genesis lock is on Cardano (step 8): the
+lock's datum already carries it. If a later step changes a genesis-bound
+field, the hash changes and every published copy is corrected.
 
 ## The first hour
 
@@ -519,6 +522,32 @@ Rehearsed on the local chain; the calls and the delay classes are in
     day, and the coordinator has no step for it. The kill-switch,
     `TeeAttestation.set_disabled(true)`, runs at once.
 23. A guardian drill: both guardian keyholders cancel a scheduled task.
+
+## The December 2026 launch
+
+The first mainnet launch ran this runbook with the deviations below, chosen
+for a block 1 on 20 December 2026. The runbook above still describes the
+offline launch these deviations are measured against.
+
+- Steps 3 and 4: the role keys and the launch key were made and kept on the
+  online hosts that use them. The Cardano governance authority is one online
+  key.
+- Step 3: the recovery friends and the rescuer are stand-in keys Flux Point
+  Studios holds.
+- Step 7: the second machine was an Apple-silicon Mac building the release
+  node from source for amd64 under emulation, then the spec with no network.
+  Four builds on three machines matched.
+- Step 19: the genesis hash was published once the genesis lock was on
+  Cardano, before step 18.
+
+After launch the sudo and guardian keyholders move to cards on the offline
+signing station, the launch key is re-pinned to a key minted offline, and
+the Cardano governance authority moves to a multisig.
+
+Of the list that follows, the launch itself ran these on Cardano mainnet:
+governance init, the D-parameter and permissioned candidates transactions,
+the genesis lock, and `check --stage genesis` against a real Kupo on a
+release build.
 
 ## What the rehearsal's mock could not show
 
