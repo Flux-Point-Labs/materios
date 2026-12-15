@@ -876,3 +876,54 @@ def test_a_broken_http_answer_from_the_check_exits_1(host, monkeypatch, capsys):
     monkeypatch.setattr(validator_watch, "deliver", garbled)
     assert host.run() == 1
     assert "dead-man ping not delivered (BadStatusLine)" in capsys.readouterr().err
+
+
+def test_a_sample_the_checks_read_without_the_chain_label_is_unreadable(host):
+    page = metrics().replace(',chain="materios_mainnet"', "").replace('{chain="materios_mainnet"}', "")
+    host.page = page + 'process_start_time_seconds{chain="materios_mainnet"} 1\n'
+    host.run()
+    assert failing(host) == "FAILING: metrics unreadable (substrate_block_height without chain materios_mainnet)"
+
+
+@pytest.mark.parametrize("stamp", ["1" + "0" * 400, "999970"])
+def test_a_stamp_that_is_not_a_float_is_dropped(host, stamp):
+    host.state.write_text('{"best": [100, %s]}' % stamp)
+    assert host.run() == 0
+    best = json.loads(host.state.read_text())["best"]
+    assert best == [100, 1_000_000.0] and type(best[1]) is float
+
+
+@pytest.mark.parametrize("content", ["http://[10.0.0.1]/ping/0b4c6f1e", "http://[::1/ping/0b4c6f1e",
+                                     "http://[]/ping/0b4c6f1e", "https://a..b/ping/0b4c6f1e",
+                                     "http://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/ping/0b4c6f1e",
+                                     "http://[2002:c000:204::1]/ping/0b4c6f1e", "http://[64:ff9b:1::1]/ping/0b4c6f1e",
+                                     "http://169.254.169.254/ping/0b4c6f1e", "http://0.0.0.0/ping/0b4c6f1e"])
+def test_more_ping_urls_are_refused_without_a_traceback(host, capsys, content):
+    host.ping_file.write_text(content)
+    assert host.run() == 1
+    out = capsys.readouterr()
+    assert host.sent == [] and "0b4c6f1e" not in out.out + out.err
+    assert "is no usable ping URL" in out.err
+
+
+def test_a_ping_file_that_is_not_text_is_refused(host, capsys):
+    host.ping_file.write_bytes(b"\xff\xfe" + PING.encode())
+    assert host.run() == 1
+    assert "is no usable ping URL" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("url", ["http://10.1.2.3/ping/0b4c6f1e", "http://172.20.0.1/ping/0b4c6f1e",
+                                 "http://[fd00::1]/ping/0b4c6f1e", "http://127.0.0.2/ping/0b4c6f1e"])
+def test_http_to_rfc1918_unique_local_and_loopback_is_taken(host, url):
+    host.ping_file.write_text(url)
+    host.page = metrics(peers=1)
+    host.run()
+    assert host.sent[-1][0] == url + "/log"
+
+
+@pytest.mark.parametrize("follower", ["2001:db8::5", "a..b:5432"])
+def test_an_unbracketed_ipv6_or_malformed_follower_is_a_usage_error(host, follower):
+    with pytest.raises(SystemExit) as e:
+        validator_watch.main(["--metrics", "http://127.0.0.1:9715/metrics", "--chain", CHAIN, "--state",
+                              str(host.state), "--ping-file", str(host.ping_file), "--follower", follower])
+    assert e.value.code == 2

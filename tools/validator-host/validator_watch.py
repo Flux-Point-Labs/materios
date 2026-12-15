@@ -12,8 +12,8 @@ counter last moved, and checks that the follower's database answers as Postgres.
 pinging, so the check pages once its grace runs out. A host, node or watcher that stops pages the same way. A check
 that never had a ping never pages: the host is watched from the first success.
 
-The ping URL is a credential: no output and no error names it. It must be https, or http to a loopback or private
-address, with a /ping/ path and no query, fragment or user part, so that its /log cannot turn into a ping. Standard
+The ping URL is a credential: no output and no error names it. It must be https, or http to a loopback, RFC 1918
+or unique-local address, with a /ping/ path and no query, fragment or user part, so that its /log cannot turn into a ping. Standard
 library only, so the system python3 runs it. Exit 0 when the ping or the log entry was delivered, 1 when it was not
 or the ping file is unusable."""
 from __future__ import annotations
@@ -38,9 +38,13 @@ SAMPLE = re.compile(r'^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{([^}]*)\})? (\S+)$', re.M)
 LABEL = re.compile(r'([a-zA-Z_][a-zA-Z0-9_]*)="((?:[^"\\]|\\.)*)"')
 PING_URL = re.compile(r"(https?)://([A-Za-z0-9.:\[\]-]+)/ping/[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)?")
 PAGE_LIMIT = 4 * 1024 * 1024
+CLEARTEXT_NETWORKS = tuple(ipaddress.ip_network(n) for n in (
+    "127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"))
 AUTHORITY = 4
 SSL_REQUEST = struct.pack("!ii", 8, 80877103)
 CLOCKS = ("best", "finalized", "authored")
+READ = ("substrate_block_height", "substrate_finality_grandpa_round", "substrate_sub_libp2p_peers_count",
+        "substrate_node_roles", "substrate_proposer_block_constructed_count")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -76,15 +80,16 @@ def deliver(url: str, body: str) -> None:
 
 
 def usable_ping_url(url: str) -> bool:
+    """https to any host, or cleartext http to loopback, RFC 1918 or unique-local addresses alone."""
     match = PING_URL.fullmatch(url)
     if not match:
         return False
-    parts = urllib.parse.urlsplit(url)
     try:
+        parts = urllib.parse.urlsplit(url)
         host, _ = parts.hostname, parts.port
-    except ValueError:
-        return False
-    if not host:
+        if not host or not host.encode("idna"):
+            return False
+    except (ValueError, UnicodeError):
         return False
     if match.group(1) == "https":
         return True
@@ -92,14 +97,20 @@ def usable_ping_url(url: str) -> bool:
         address = ipaddress.ip_address(host)
     except ValueError:
         return False
-    return address.is_loopback or address.is_private
+    return any(address in network for network in CLEARTEXT_NETWORKS)
 
 
 def follower_address(value: str) -> tuple[str, int]:
+    """host:port, or [IPv6]:port."""
     host, _, port = value.rpartition(":")
-    host = host.removeprefix("[").removesuffix("]")
-    if not host or not port.isdigit() or not 0 < int(port) < 65536:
-        raise argparse.ArgumentTypeError("must be host:port")
+    bracketed = host.startswith("[") and host.endswith("]")
+    host = host[1:-1] if bracketed else host
+    try:
+        named = bool(host) and (bracketed or ":" not in host) and bool(host.encode("idna"))
+    except UnicodeError:
+        named = False
+    if not named or not port.isdigit() or not 0 < int(port) < 65536:
+        raise argparse.ArgumentTypeError("must be host:port, or [IPv6 address]:port")
     return host, int(port)
 
 
@@ -117,10 +128,13 @@ def parse(page: str, chain: str) -> dict[str, int | None]:
     """The samples the checks read, by name, from a page of ``chain`` alone; a missing sample is None."""
     values: dict[str, int | None] = dict.fromkeys(("best", "finalized", "round", "peers", "roles", "authored"))
     chains = set()
+    unlabeled = []
     for name, raw_labels, value in SAMPLE.findall(page):
         labels = dict(LABEL.findall(raw_labels))
         if "chain" in labels:
             chains.add(labels["chain"])
+        if name in READ and labels.get("chain") != chain:
+            unlabeled.append(name)
         if name == "substrate_block_height" and labels.get("status") in ("best", "finalized"):
             values[labels["status"]] = int(number(name, value))
         elif name == "substrate_finality_grandpa_round":
@@ -135,6 +149,8 @@ def parse(page: str, chain: str) -> dict[str, int | None]:
         raise ValueError("no substrate_block_height best/finalized")
     if chains != {chain}:
         raise ValueError(f"chain {', '.join(sorted(chains)) or '-'} on the page, expected {chain}")
+    if unlabeled:
+        raise ValueError(f"{unlabeled[0]} without chain {chain}")
     return values
 
 
@@ -191,7 +207,7 @@ def load_state(path: Path) -> dict:
         return {}
     return {key: entry for key, entry in state.items()
             if key in CLOCKS and isinstance(entry, list) and len(entry) == 2 and type(entry[0]) is int
-            and type(entry[1]) in (int, float) and math.isfinite(entry[1])}
+            and type(entry[1]) is float and math.isfinite(entry[1])}
 
 
 def save_state(path: Path, state: dict) -> None:
@@ -221,6 +237,8 @@ def main(argv: list[str]) -> int:
     except OSError as e:
         print(f"validator-watch: {args.ping_file}: {e.strerror}", file=sys.stderr)
         return 1
+    except UnicodeDecodeError:
+        url = ""
     if not usable_ping_url(url):
         print(f"validator-watch: {args.ping_file} is no usable ping URL", file=sys.stderr)
         return 1

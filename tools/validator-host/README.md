@@ -304,11 +304,11 @@ that has never had a ping is new and never pages, so a host is watched only
 from its first success. Each limit has an option (`--stall-seconds`,
 `--finality-seconds`, `--lag-blocks`, `--min-peers`, `--author-seconds`).
 
-The ping file holds one URL: https, or http to a loopback or private
-address, with a `/ping/` path and no query, fragment or user part. The
-script refuses any other, so that the `/log` it posts failures to cannot
-turn into a ping. It uses the standard library only and never prints the
-URL, which is a credential.
+The ping file holds one URL: https, or http to a loopback, RFC 1918 or
+unique-local (`fc00::/7`) address, with a `/ping/` path and no query,
+fragment or user part. The script refuses any other, so that the `/log`
+it posts failures to cannot turn into a ping. It uses the standard library
+only and never prints the URL, which is a credential.
 
 ```
 (umask 077; cat > /etc/materios/validator-watch.ping)   # as root: paste the ping URL, then Ctrl-D
@@ -343,8 +343,10 @@ WantedBy=timers.target
 ```
 
 `systemctl enable --now materios-validator-watch.timer` once the node has
-started, then confirm the check shows up within two minutes. A failing run is in `journalctl -u materios-validator-watch` and in
-the check's log. `substrate_finality_grandpa_round` is in every line: during
+started, then confirm within two minutes that the check is up: a check
+that has never had a success stays new, and a new check never pages. A
+failing run is in `journalctl -u materios-validator-watch` and in the
+check's log. `substrate_finality_grandpa_round` is in every line: during
 a finality stall every node shows the same frozen finalized head, and the
 round is what tells their GRANDPA states apart. The chain-wide custody watch
 is the operator kit's (`materios-operator-kit`, `docs/CUSTODY_WATCH.md`), run
