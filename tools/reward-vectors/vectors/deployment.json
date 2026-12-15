@@ -285,18 +285,66 @@
     "name": "top-up: the mainnet tranche of 18 periods at six decimals",
     "input": {
       "op": "top-up",
-      "period_cap": "360000000000",
+      "period_cap": "432000000000",
       "tranche_periods": 18,
       "treasury": [],
       "pots": [],
       "top_up": [
-        "2160000000000",
-        "2160000000000",
-        "2160000000000"
+        "2592000000000",
+        "2592000000000",
+        "2592000000000"
       ]
     },
     "expected": {
-      "held_after": "6480000000000"
+      "held_after": "7776000000000"
+    }
+  },
+  {
+    "name": "cap: mainnet, 432 000 cMATRA a period at 5 a block, six decimals",
+    "input": {
+      "op": "cap",
+      "rate": "5000000",
+      "period_cap": "432000000000",
+      "period_eras": 5
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "cap: period_eras 1 at the same rate",
+    "input": {
+      "op": "cap",
+      "rate": "5000000",
+      "period_cap": "86400000000",
+      "period_eras": 1
+    },
+    "expected": {
+      "accepted": true
+    }
+  },
+  {
+    "name": "cap: revision 3.1's cap, the rate times the period's blocks",
+    "input": {
+      "op": "cap",
+      "rate": "5000000",
+      "period_cap": "360000000000",
+      "period_eras": 5
+    },
+    "expected": {
+      "refused": "wrong-cap"
+    }
+  },
+  {
+    "name": "cap: one base unit above",
+    "input": {
+      "op": "cap",
+      "rate": "5000000",
+      "period_cap": "432000000001",
+      "period_eras": 5
+    },
+    "expected": {
+      "refused": "wrong-cap"
     }
   }
 ]

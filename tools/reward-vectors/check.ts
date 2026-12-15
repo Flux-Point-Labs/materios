@@ -45,6 +45,7 @@ import {
   payout,
   payoutAddress,
   payoutMessage,
+  payoutSequence,
   periods,
   resolve,
   select,
@@ -622,6 +623,9 @@ function deployment(input: Record<string, any>) {
       const posted = reachable > next ? reachable - next : 0n;
       return { posted: Number(posted), next_period: Number(next + posted) };
     }
+    case "cap":
+      if (5n * at("period_cap") !== 6n * at("rate") * at("period_eras") * BigInt(ERA_LENGTH)) refuse("wrong-cap");
+      return { accepted: true };
     case "delays":
       if (at("claim_delay_ms") < at("min_claim_delay_ms")) refuse("claim-delay-short");
       if (at("claim_window_ms") === 0n || at("claim_window_ms") > at("max_claim_window_ms")) refuse("claim-window");
@@ -1511,9 +1515,9 @@ const REQUIRED_SECP256K1_STEPS = ["key-length", "signature-length", "r-range", "
 const REQUIRED_SEAL_STEPS = ["not-marked", "s-range", "key-encoding", "equation"];
 const REQUIRED_DATUM_KINDS = ["inline", "hash", "unpublished", "none"];
 const REQUIRED_TERMS_STEPS = ["datum", "mode", "value-range", "period", "signature", "not-registered"];
-const REQUIRED_DELEGATOR_REFUSALS = ["epoch-range", "stake-mismatch", "carry-mismatch", "no-encoding"];
+const REQUIRED_DELEGATOR_REFUSALS = ["epoch-range", "stake-mismatch", "carry-mismatch", "no-encoding", "no-sequence"];
 const REQUIRED_DEPLOYMENT_REFUSALS = [
-  "wrong-slot-ms", "wrong-chain-start", "claim-delay-short", "claim-window", "rotation-delay-short",
+  "wrong-slot-ms", "wrong-chain-start", "wrong-cap", "claim-delay-short", "claim-window", "rotation-delay-short",
   "too-many-top-up-outputs", "top-up-output-small", "tranche-exceeded",
 ];
 
@@ -1543,6 +1547,7 @@ const DELEGATORS: Record<string, Recompute> = {
   payout,
   "payout-address": payoutAddress,
   "payout-message": payoutMessage,
+  "payout-sequence": payoutSequence,
   periods,
 };
 

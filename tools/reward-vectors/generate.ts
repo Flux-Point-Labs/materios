@@ -73,6 +73,7 @@ import {
   declarationWindow,
   epochOf,
   feeOf,
+  nextPayoutSequence,
   payoutDatum,
   payoutDeclarationAddress,
   payoutInForce,
@@ -109,7 +110,7 @@ function testKey(name: string): { key: KeyObject; vkey: string; seed: Buffer } {
 }
 
 // INT-2: a payout declaration signed the way CIP-30 signData signs with a stake key's reward address, and its output.
-type PayoutVariant = { credential?: string; signedFor?: Buffer; signature?: Buffer; data?: PlutusData; byHash?: boolean };
+type PayoutVariant = { credential?: string; signedFor?: Buffer; signature?: Buffer; data?: PlutusData; byHash?: boolean; protectedHeader?: Buffer };
 function payoutPosted(
   genesisHash: Buffer,
   networkId: number,
@@ -121,7 +122,7 @@ function payoutPosted(
 ) {
   const vkey = hex(holder.vkey);
   const declared = { credential: o.credential ?? `01${blake2b(vkey, 28).toString("hex")}`, address, sequence };
-  const protectedHeader = Buffer.concat([Buffer.from("a2012767", "hex"), Buffer.from("address"), Buffer.from([0x58, 29, 0xe0 | networkId]), blake2b(vkey, 28)]);
+  const protectedHeader = o.protectedHeader ?? Buffer.concat([Buffer.from("a2012767", "hex"), Buffer.from("address"), Buffer.from([0x58, 29, 0xe0 | networkId]), blake2b(vkey, 28)]);
   const signature = o.signature ?? sign(null, signedStructure(protectedHeader, payoutMessage(o.signedFor ?? genesisHash, declared)), holder.key);
   const kind = o.byHash ? "hash" : "inline";
   const posted: PayoutPosted = {
@@ -1813,6 +1814,11 @@ export function buildVectors(): Record<string, Vector[]> {
     input: { op: "top-up", period_cap: cap.toString(), tranche_periods: 18, treasury: treasury.map(String), pots: pots.map(String), top_up: topUp.map(String) },
     expected: refused ? { refused } : { held_after: [...treasury, ...pots, ...topUp].reduce((total, amount) => total + amount, 0n).toString() },
   });
+  const capCase = (name: string, rate: bigint, cap: bigint, periodEras: number): Vector => ({
+    name,
+    input: { op: "cap", rate: rate.toString(), period_cap: cap.toString(), period_eras: periodEras },
+    expected: 5n * cap === 6n * rate * BigInt(periodEras * ERA_LENGTH) ? accepted : { refused: "wrong-cap" },
+  });
   const deployment: Vector[] = [
     clockCase("clock: chain_start_ms one slot before block 1's slot", (BLOCK_1_SLOT - 1n) * 6000n, 6000n, accepted),
     clockCase("clock: chain_start_ms one slot early", (BLOCK_1_SLOT - 2n) * 6000n, 6000n, { refused: "wrong-chain-start" }),
@@ -1832,7 +1838,11 @@ export function buildVectors(): Record<string, Vector[]> {
     topUpCase("top-up: an open pot's remainder counts toward the tranche", CAP, [3n * CAP], [CAP / 2n], [10n * CAP, 5n * CAP], "tranche-exceeded"),
     topUpCase("top-up: an output below period_cap", CAP, [], [], [CAP, CAP - 1n], "top-up-output-small"),
     topUpCase("top-up: more outputs than MAX_TREASURY_INPUTS", CAP, [], [], Array.from({ length: 9 }, () => CAP), "too-many-top-up-outputs"),
-    topUpCase("top-up: the mainnet tranche of 18 periods at six decimals", 360_000n * 10n ** 6n, [], [], [6n, 6n, 6n].map((periods) => periods * 360_000n * 10n ** 6n)),
+    topUpCase("top-up: the mainnet tranche of 18 periods at six decimals", 432_000n * 10n ** 6n, [], [], [6n, 6n, 6n].map((periods) => periods * 432_000n * 10n ** 6n)),
+    capCase("cap: mainnet, 432 000 cMATRA a period at 5 a block, six decimals", 5n * 10n ** 6n, 432_000n * 10n ** 6n, 5),
+    capCase("cap: period_eras 1 at the same rate", 5n * 10n ** 6n, 86_400n * 10n ** 6n, 1),
+    capCase("cap: revision 3.1's cap, the rate times the period's blocks", 5n * 10n ** 6n, 360_000n * 10n ** 6n, 5),
+    capCase("cap: one base unit above", 5n * 10n ** 6n, 432_000n * 10n ** 6n + 1n, 5),
   ];
 
   const script = (name: string): Address => ({ payment: { kind: "script", hash: labelHex(name, 28) }, stake: null });
@@ -2438,7 +2448,7 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
   const genesis = hex(genesisHash);
   const cold = [
     ...shared,
-    ...["two keys, a spend before T_5", "two keys, a spend after T_5"].map((name) => {
+    ...["two keys, a spend before T_5", "two keys, a spend after T_5", "one key registered three times"].map((name) => {
       const { vkey } = testKey(`terms: cold key of a pool with ${name}`);
       return { vkey, pool_id: blake2b(hex(vkey), 28).toString("hex") };
     }),
@@ -2470,7 +2480,7 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
   // Cardano block heights 100 to a period, block 100 q + 100 a thousand seconds into period q + 1.
   const timeAt = (height: number) => snapshotTimes[0] + 1_000_000n + BigInt(height - 100) * (PERIOD_MS / 100n);
   const inPeriod = (q: number) => timeAt(100 * q);
-  const secrets = Array.from({ length: 13 }, (_, i) => secpSecret(`terms: cross-chain key of pool ${i}`));
+  const secrets = Array.from({ length: 14 }, (_, i) => secpSecret(`terms: cross-chain key of pool ${i}`));
   const keyOf = (i: number) => secpPublic(secrets[i]).toString("hex");
   const spentAt = (height: number, tx: number) => ({ position: [height, tx], time_ms: timeAt(height) });
   const registrations: Registered[] = [
@@ -2489,6 +2499,10 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
     { cold_vkey: cold[9].vkey, cross_chain_key: keyOf(11), created: [100, 7, 0], spent: null },
     { cold_vkey: cold[9].vkey, cross_chain_key: keyOf(12), created: [100, 8, 0], spent: { position: [600, 0], time_ms: snapshotTimes[5] + 1_000n } },
     { cold_vkey: cold[9].vkey, cross_chain_key: keyOf(12), created: [600, 0, 0], spent: null },
+    // Pool 10: one key registered three times, the first two spent in periods 4 and 6, the third made in period 3.
+    { cold_vkey: cold[10].vkey, cross_chain_key: keyOf(13), created: [100, 9, 0], spent: spentAt(450, 0) },
+    { cold_vkey: cold[10].vkey, cross_chain_key: keyOf(13), created: [100, 10, 0], spent: spentAt(650, 0) },
+    { cold_vkey: cold[10].vkey, cross_chain_key: keyOf(13), created: [310, 0, 0], spent: null },
   ];
   const shownRegistrations = registrations.map((r) => ({ ...r, spent: r.spent === null ? null : { position: r.spent.position, time_ms: r.spent.time_ms.toString() } }));
   type Shape = { data?: PlutusData; kind?: "hash" | "none" };
@@ -2498,7 +2512,7 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
     name: string,
     o: {
       pool?: number; signer?: number; fields?: Partial<Declared>; signed?: Partial<Declared>; signedFor?: Buffer; time_ms?: bigint; position?: number[];
-      highS?: boolean; shape?: Shape; key?: Buffer; bignumValue?: boolean;
+      highS?: boolean; shape?: Shape; key?: Buffer; bignumTag?: 2 | 3;
     },
   ): Posted => {
     const pool = o.pool ?? 0;
@@ -2509,17 +2523,17 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
     const signature = o.highS ? withS(low, SECP_N - bigEndianOf(low.subarray(32))) : low;
     const key = o.key ?? secpPublic(secrets[signer]);
     const data = o.shape?.data ?? termsDatum(t, key, signature);
-    const wellFormed = o.shape?.data === undefined && key.length === 33;
+    const wellFormed = o.shape?.data === undefined && key.length === 33 && o.bignumTag !== 3;
     const kind = o.shape?.kind ?? "inline";
     const declaration: Declaration = {
       datum: { kind, terms: t, cross_chain_key: key.toString("hex"), signature: signature.toString("hex"), data_ok: wellFormed },
       position: o.position ?? [200, 1, 0],
       time_ms: o.time_ms ?? inPeriod(2),
     };
-    // ENC-18 reads an Int written as a CBOR bignum, tag 2, as the same Int.
-    const cbor = o.bignumValue
+    // ENC-18 reads an Int written as a CBOR bignum as the Int the tag gives its bytes: n under tag 2, −1 − n under tag 3.
+    const cbor = o.bignumTag !== undefined
       ? Buffer.concat([
-        Buffer.from("d8799f", "hex"), cborData(hex(t.pool_id)), cborData(BigInt(t.mode)), Buffer.from([0xc2]), cborData(hex(t.value.toString(16).padStart(4, "0"))),
+        Buffer.from("d8799f", "hex"), cborData(hex(t.pool_id)), cborData(BigInt(t.mode)), Buffer.from([0xc0 | o.bignumTag]), cborData(hex(t.value.toString(16).padStart(4, "0"))),
         ...[BigInt(t.period), BigInt(t.sequence), key, signature].map(cborData), Buffer.from([0xff]),
       ])
       : cborData(data);
@@ -2680,7 +2694,11 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
     declarationCase("a registration spent in the declaration's own transaction still binds it", { pool: 4, position: [250, 0, 0], time_ms: timeAt(250) }),
     declarationCase("a registration created in the declaration's own transaction does not bind it", { pool: 5, position: [200, 0, 0] }),
     declarationCase("a sequence past u32 is not a terms datum", { fields: { sequence: 2 ** 32 } }),
-    declarationCase("a value encoded as a CBOR bignum is the same declaration", { bignumValue: true }),
+    declarationCase("a value encoded as a CBOR bignum is the same declaration", { bignumTag: 2 }),
+    declarationCase("a value encoded as a negative CBOR bignum, tag 3, is not a terms datum", { bignumTag: 3 }),
+    declarationCase("bound by three registrations, two of them spent later, it has no end while the third stands", {
+      pool: 10, signer: 13, fields: { value: 700n, period: 3 }, time_ms: timeAt(350), position: [350, 0, 0],
+    }),
     inForceCase("a pool that never declared has margin 250", []),
     inForceCase("a declaration from two epochs before the period's first block does not apply yet", [landed({ landing: 4, epoch: 683 })]),
     inForceCase("a declaration from three epochs before the period's first block applies", [landed({ mode: 1, value: 7_000_000n })]),
@@ -2744,6 +2762,9 @@ function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: stri
     resolveCase("two registrations of one cold key: spending the newer declaration's a second before T_p gives the default, not the older margin of 10000", 5, twoKeys(8, 9), 8),
     resolveCase("two registrations of one cold key: spent a second after T_p, the newer declaration holds for p", 5, spentAfter, 9),
     resolveCase("two registrations of one cold key: spent a second after T_p, the pool has the default from p + 1", 6, spentAfter, 9),
+    resolveCase("a declaration bound by two registrations counts while one of them is unspent at T_p", 5, [
+      declared("pool 10: margin 600 under two registrations of its key", { pool: 10, signer: 13, fields: { value: 600n }, time_ms: timeAt(270), position: [270, 0, 0] }),
+    ], 10),
   ];
 }
 
@@ -2861,12 +2882,20 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
       expected: { verdicts, declaration: chosen, address: chosen === null ? null : (verdicts[chosen] as { address: string }).address },
     };
   };
+  const sequenceCase = (name: string, outputs: ReturnType<typeof payoutPosted>[]): Vector => {
+    const next = nextPayoutSequence(k, outputs.map((x) => payoutVerdict(genesis, 0, x.posted)));
+    return {
+      name: `payout sequence: ${name}`,
+      input: { op: "payout-sequence", genesis_hash: genesis.toString("hex"), network_id: 0, credential: k, outputs: outputs.map((x) => x.shown) },
+      expected: next === null ? { refused: "no-sequence" } : { sequence: next },
+    };
+  };
   const copiedAt = (x: ReturnType<typeof payoutPosted>, height: number) =>
     ({ posted: { ...x.posted, ...before(height) }, shown: { ...x.shown, position: before(height).position, time_ms: before(height).time_ms.toString() } });
   const first = declare(base("first"), 1, 100);
   const second = declare(base("second"), 2, 200);
-  const signedCase = (name: string, address: Buffer, sequence: number): Vector => {
-    const x = declare(address, sequence, 100);
+  const signedCase = (name: string, address: Buffer, sequence: number, o: PayoutVariant = {}): Vector => {
+    const x = declare(address, sequence, 100, o);
     const message = payoutMessage(genesis, x.posted.datum.declared!);
     return {
       name: `payout message: ${name}`,
@@ -2951,6 +2980,7 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
     payoutAddressCase("the vectors' chain on mainnet", 1),
     signedCase("a base address, as CIP-30 signData signs it with the reward address", base("first"), 1),
     signedCase("an enterprise address at the greatest sequence", hex(`60${labelHex("payment key enterprise", 28)}`), 0xffffffff),
+    signedCase("a protected header of three bytes, the algorithm alone, takes the one-byte length head", base("first"), 1, { protectedHeader: hex("a10127") }),
     payoutCase("no declaration: the credential has no payout address", []),
     payoutCase("a declaration signed by the stake key names the payout address", [first]),
     payoutCase("a sponsor-built delegation transaction: the stake key's witness over its body is no payout signature", [
@@ -2962,6 +2992,9 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
     payoutCase("an older sequence copied after a newer one: the newer address stands", [first, second, copiedAt(first, 300)]),
     payoutCase("a copy of the declaration in force changes nothing", [first, copiedAt(first, 150)]),
     payoutCase("a declaration after the snapshot is not read yet", [first, payoutPosted(genesis, 0, owner, base("second"), 2, { position: [900, 0, 0], time_ms: SNAPSHOT + 1n })]),
+    payoutCase("a declaration exactly at the snapshot time is read", [first, payoutPosted(genesis, 0, owner, base("second"), 2, { position: [899, 0, 0], time_ms: SNAPSHOT })]),
+    payoutCase("a protected header of 255 bytes, the most ENC-21 allows", [declare(base("first"), 1, 100, { protectedHeader: Buffer.alloc(255, 0xa0) })]),
+    payoutCase("a protected header of 256 bytes is not a payout datum", [declare(base("first"), 1, 100, { protectedHeader: Buffer.alloc(256, 0xa0) })]),
     payoutCase("a script credential cannot sign", [declare(base("first"), 1, 100, { credential: scriptCredential("payout holder") })]),
     payoutCase("an address on another network", [declare(base("first", 1), 1, 100)]),
     payoutCase("a script payment address", [declare(hex(`10${labelHex("payment script", 28)}${k.slice(2)}`), 1, 100)]),
@@ -2969,6 +3002,13 @@ function delegatorVectors(genesis: Buffer, keyCredential: (name: string) => stri
     payoutCase("a datum of another shape", [declare(base("first"), 1, 100, { data: con(0, hex(k), base("first"), 1n) })]),
     payoutCase("a datum by hash is not read", [declare(base("first"), 1, 100, { byHash: true })]),
     payoutCase("an enterprise address", [declare(hex(`60${labelHex("payment key enterprise", 28)}`), 1, 100)]),
+    sequenceCase("a credential that never declared starts at 0", []),
+    sequenceCase("one above the greatest valid declaration; an invalid one and another credential's, with greater sequences, do not count", [
+      first, second, declare(base("first"), 9, 300, { signedFor: label("another chain", 32) }),
+      payoutPosted(genesis, 0, thief, hex(`60${labelHex("payment key of a sponsor", 28)}`), 50, before(400)),
+    ]),
+    sequenceCase("2^32 − 2 is the last sequence built", [declare(base("first"), 2 ** 32 - 3, 100)]),
+    sequenceCase("2^32 − 1 would fix the address for good, so the builder refuses", [declare(base("first"), 2 ** 32 - 2, 100)]),
   ];
 }
 

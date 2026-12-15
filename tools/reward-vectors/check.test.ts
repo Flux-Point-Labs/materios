@@ -413,7 +413,18 @@ test("FND-3 and DEP-10: a top-up never takes the treasury past tranche_periods t
   assert.deepEqual(named("deployment.json", "top-up: an output below period_cap").expected, { refused: "top-up-output-small" });
   assert.deepEqual(named("deployment.json", "top-up: more outputs than MAX_TREASURY_INPUTS").expected, { refused: "too-many-top-up-outputs" });
   const mainnet = named("deployment.json", "top-up: the mainnet tranche of 18 periods at six decimals");
-  assert.equal(mainnet.expected.held_after, (6_480_000n * 10n ** 6n).toString());
+  assert.equal(mainnet.input.period_cap, (432_000n * 10n ** 6n).toString());
+  assert.equal(mainnet.expected.held_after, (7_776_000n * 10n ** 6n).toString());
+});
+
+test("DEP-4: 5 × period_cap = 6 × rate × period_blocks, which leaves the room of DLG-12", () => {
+  const cap = (name: string) => named("deployment.json", `cap: ${name}`);
+  const mainnet = cap("mainnet, 432 000 cMATRA a period at 5 a block, six decimals");
+  assert.deepEqual([mainnet.input.rate, mainnet.input.period_cap, mainnet.input.period_eras], [(5n * 10n ** 6n).toString(), (432_000n * 10n ** 6n).toString(), 5]);
+  assert.deepEqual(mainnet.expected, { accepted: true });
+  assert.deepEqual(cap("period_eras 1 at the same rate").expected, { accepted: true });
+  assert.deepEqual(cap("revision 3.1's cap, the rate times the period's blocks").expected, { refused: "wrong-cap" });
+  assert.deepEqual(cap("one base unit above").expected, { refused: "wrong-cap" });
 });
 
 test("ENC-2 and ENC-15: kind 0x02 is the delegator leaf of a stake credential, and 0x03 is reserved", () => {
@@ -564,6 +575,18 @@ test("TRM-8: a spend of the registrations that bind the selected declaration giv
   assert.deepEqual(next.input.outputs, held.input.outputs);
   assert.equal(next.input.period, held.input.period + 1);
   assert.deepEqual([next.expected.value, next.expected.declaration], ["250", null]);
+
+  const poolOf = (r: any) => blake2b(Buffer.from(r.cold_vkey, "hex"), 28).toString("hex");
+  const two = named("terms.json", "resolve: a declaration bound by two registrations counts while one of them is unspent at T_p");
+  const [bound] = two.expected.verdicts;
+  const spends = two.input.registrations.filter((r: any) => poolOf(r) === bound.pool_id && r.spent !== null).map((r: any) => BigInt(r.spent.time_ms));
+  assert.equal(spends.length, 2);
+  assert.ok(spends.some((t: bigint) => t <= snapshot(two)) && spends.some((t: bigint) => t > snapshot(two)), "one binder spent before T_p and one after");
+  assert.equal(BigInt(bound.ends_ms), spends.reduce((a: bigint, b: bigint) => (a > b ? a : b)));
+  assert.deepEqual([two.expected.value, two.expected.declaration], ["600", 0]);
+  const three = named("terms.json", "declaration: bound by three registrations, two of them spent later, it has no end while the third stands");
+  assert.equal(three.input.registrations.filter((r: any) => poolOf(r) === three.expected.pool_id).length, 3);
+  assert.deepEqual([three.expected.valid, three.expected.ends_ms], [true, null]);
 });
 
 test("BLD-17: the declaration window opens after T_{q-1} and closes by a bound from the finalized head that holds after missed slots", () => {
@@ -602,6 +625,9 @@ test("TRM-4, TRM-6 and TRM-8: a declaration lands in the first period whose snap
   const bignum = named("terms.json", "declaration: a value encoded as a CBOR bignum is the same declaration");
   assert.ok(bignum.input.declaration.datum.cbor.includes("c242"));
   assert.deepEqual([bignum.expected.valid, bignum.expected.value], [true, "400"]);
+  const negative = named("terms.json", "declaration: a value encoded as a negative CBOR bignum, tag 3, is not a terms datum");
+  assert.ok(negative.input.declaration.datum.cbor.includes("c3420190"));
+  assert.deepEqual(negative.expected, { valid: false, refused_by: "datum" });
   const atBoundary = named("terms.json", "declaration: one that lands exactly at the snapshot time of its period");
   assert.equal(atBoundary.input.declaration.time_ms, atBoundary.input.snapshot_times[atBoundary.expected.landing]);
   assert.equal(atBoundary.expected.epoch, epochAt(BigInt(atBoundary.input.declaration.time_ms), atBoundary.input.clock));
@@ -748,6 +774,11 @@ test("INT-2 and ENC-20 to ENC-22: a payout address is declared in a message the 
   const tie = payout("a copy of the declaration in force changes nothing");
   assert.equal(tie.expected.declaration, 0);
   assert.equal(payout("a declaration after the snapshot is not read yet").expected.declaration, 0);
+  const atSnapshot = payout("a declaration exactly at the snapshot time is read");
+  assert.equal(atSnapshot.input.outputs[1].time_ms, atSnapshot.input.snapshot_ms);
+  assert.equal(atSnapshot.expected.declaration, 1);
+  assert.equal(payout("a protected header of 255 bytes, the most ENC-21 allows").expected.verdicts[0].valid, true);
+  assert.deepEqual(payout("a protected header of 256 bytes is not a payout datum").expected.verdicts[0], { valid: false, refused_by: "datum" });
   for (const [name, step] of [
     ["a script credential cannot sign", "credential"],
     ["an address on another network", "address"],
@@ -762,10 +793,23 @@ test("INT-2 and ENC-20 to ENC-22: a payout address is declared in a message the 
   const bstr = (hex: string) => (hex.length / 2 < 24 ? (0x40 + hex.length / 2).toString(16) : `58${(hex.length / 2).toString(16).padStart(2, "0")}`) + hex;
   assert.equal(message.expected.signed, `846a${Buffer.from("Signature1").toString("hex")}${bstr(message.input.protected)}40${bstr(message.expected.message)}`);
   assert.ok(message.expected.message.startsWith(Buffer.from("MATERIOS-REWARD-PAYOUT-v1").toString("hex") + message.input.genesis_hash + message.input.credential));
+  const short = named("delegators.json", "payout message: a protected header of three bytes, the algorithm alone, takes the one-byte length head");
+  assert.equal(short.input.protected, "a10127");
+  assert.equal(short.expected.signed, `846a${Buffer.from("Signature1").toString("hex")}43a1012740${bstr(short.expected.message)}`);
   const terms = named("terms.json", "address: the vectors' chain on the test networks");
   const board = named("delegators.json", "payout address: the vectors' chain on the test networks");
   assert.notEqual(board.expected.address, terms.expected.address);
   assert.equal(board.expected.script, `8201828200581c${board.expected.tag}820280`);
+});
+
+test("BLD-18: a payout declaration takes the sequence one above the credential's greatest valid one, and never 2^32 − 1", () => {
+  const sequence = (name: string) => named("delegators.json", `payout sequence: ${name}`);
+  assert.deepEqual(sequence("a credential that never declared starts at 0").expected, { sequence: 0 });
+  const next = sequence("one above the greatest valid declaration; an invalid one and another credential's, with greater sequences, do not count");
+  assert.equal(next.input.outputs.length, 4);
+  assert.deepEqual(next.expected, { sequence: 3 });
+  assert.deepEqual(sequence("2^32 − 2 is the last sequence built").expected, { sequence: 2 ** 32 - 2 });
+  assert.deepEqual(sequence("2^32 − 1 would fix the address for good, so the builder refuses").expected, { refused: "no-sequence" });
 });
 
 test("STM-5, STM-13 and ANC-1: statements carry the pool split and the carry, and the anchor is version 3", () => {

@@ -241,7 +241,8 @@ export function payoutVerdict(genesisHash: Buffer, networkId: number, p: PayoutP
   const { datum } = p;
   if (datum.kind !== "inline" || datum.data_ok === false || datum.declared === undefined) return refused("datum");
   const d = datum.declared;
-  const fits = ["01", "02"].includes(d.credential.slice(0, 2)) && [29, 57].includes(d.address.length) && d.sequence >= 0 && d.sequence <= U32;
+  const fits = ["01", "02"].includes(d.credential.slice(0, 2)) && [29, 57].includes(d.address.length) && d.sequence >= 0 && d.sequence <= U32 &&
+    Buffer.from(datum.protected!, "hex").length <= 255;
   if (!fits) return refused("datum");
   if (!d.credential.startsWith("01")) return refused("credential");
   if ((d.address[0] & 0x0f) !== networkId || PAYOUT_KINDS.get(d.address[0] >> 4) !== d.address.length) return refused("address");
@@ -249,6 +250,13 @@ export function payoutVerdict(genesisHash: Buffer, networkId: number, p: PayoutP
   const signed = signedStructure(Buffer.from(datum.protected!, "hex"), payoutMessage(genesisHash, d));
   if (!ed25519Verdicts({ vkey: datum.public_key!, message: signed.toString("hex"), signature: datum.signature! }).strict.valid) return refused("signature");
   return { valid: true, credential: d.credential, address: d.address.toString("hex"), sequence: d.sequence };
+}
+
+// BLD-18: the sequence of the credential's next declaration, one above its greatest valid one, or null when that is 2^32 − 1 or more.
+export function nextPayoutSequence(credential: string, verdicts: ReturnType<typeof payoutVerdict>[]): number | null {
+  const held = verdicts.flatMap((v) => ("credential" in v && v.credential === credential ? [v.sequence] : []));
+  const next = held.length === 0 ? 0 : Math.max(...held) + 1;
+  return next >= U32 ? null : next;
 }
 
 // INT-2: the index of the declaration that gives `credential` its payout address at `snapshotMs`, or null.

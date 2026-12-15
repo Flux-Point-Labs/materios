@@ -182,6 +182,17 @@ export function payout(input: { genesis_hash: string; network_id: number; creden
   return { verdicts, declaration: chosen, address: chosen === null ? null : (verdicts[chosen] as { address: string }).address };
 }
 
+// BLD-18: the sequence of the credential's next payout declaration, one above its greatest valid one; 2^32 − 1 would fix its address for good.
+export function payoutSequence(input: { genesis_hash: string; network_id: number; credential: string; outputs: PayoutOutput[] }) {
+  const holder = credential(input.credential);
+  const held = input.outputs
+    .map((output) => payoutVerdict(input.genesis_hash, input.network_id, output))
+    .flatMap((v) => ("credential" in v && v.credential === holder ? [v.sequence] : []));
+  const next = held.reduce((greatest, sequence) => Math.max(greatest, sequence + 1), 0);
+  if (next >= 0xffffffff) refuse("no-sequence");
+  return { sequence: next };
+}
+
 // TRM-5: chain positions compared component by component.
 type Position = number[];
 function compare(a: Position, b: Position): number {
