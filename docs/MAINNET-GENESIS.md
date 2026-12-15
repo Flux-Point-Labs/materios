@@ -58,8 +58,8 @@ manifest prints the same text however its objects order their keys.
    needs this signature again and no keyholder.
 7. `check --stage genesis` gives the preflight's verdict before any node
    starts; the nodes then start from the raw spec, their captures are taken,
-   and `check`, the launch gate, runs on what runs. The genesis hash is
-   announced only after it passes.
+   and `check`, the launch gate, runs on what runs. The network is
+   announced live only after it passes.
 8. The sudo multisig schedules `Oracle.register_attestor(pair, account)`
    through RootTimelock for each `roles.oracle` entry's account and each pair
    the chain prices, and the enactor enacts each call once its standard

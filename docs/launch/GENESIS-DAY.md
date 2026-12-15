@@ -489,7 +489,12 @@ Kupo on Cardano mainnet (**NOT REHEARSED AGAINST CARDANO**).
 
 ### 19. Announce
 
-Publish the genesis hash only after step 18 passes.
+Announce the network live only after step 18 passes. The genesis hash may
+be published earlier, once the genesis lock is on Cardano (step 8): the
+lock's datum already carries it. The preflight's "announce the genesis hash
+only after it passes" means this announcement of the network. If a later
+step changes the genesis, its hash changes and every published copy is
+corrected.
 
 ## The first hour
 
@@ -519,6 +524,38 @@ Rehearsed on the local chain; the calls and the delay classes are in
     day, and the coordinator has no step for it. The kill-switch,
     `TeeAttestation.set_disabled(true)`, runs at once.
 23. A guardian drill: both guardian keyholders cancel a scheduled task.
+
+## The December 2026 launch
+
+The first mainnet launch runs this runbook with the deviations below,
+chosen for a block 1 on 20 December 2026. This record is as of step 13, on
+15 December 2026. The runbook above still describes the offline launch
+these deviations are measured against.
+
+- Step 1: the Cardano governance authority is one online key, threshold 1,
+  which also paid the setup's fees.
+- Steps 3 and 4: the role keys and the launch key were made and kept on the
+  online hosts that use them.
+- Step 3: the recovery friends and the rescuer are stand-in keys Flux Point
+  Studios holds.
+- Step 7: the spec was built four times on three machines and all four
+  matched: twice on the release host, once on a second validator host, and
+  once on an Apple-silicon Mac that first rebuilt the release node from
+  source for amd64 under emulation (same sha256), then built the spec with
+  no network.
+
+The genesis hash was published once the genesis lock was on Cardano, before
+step 18, as step 19 allows.
+
+After launch the sudo and guardian keys move to cards on the offline
+signing station, the launch key is re-pinned to a key minted offline, and
+the Cardano governance authority moves to a multisig.
+
+Of the list that follows, the launch itself ran these on Cardano mainnet:
+governance init, the D-parameter and permissioned candidates transactions,
+the genesis lock, and `check --stage genesis` against a real Kupo on a
+release build, which refuses only under rule 9 until 2026-12-20T22:00:00Z,
+the first session that starts in epoch 675.
 
 ## What the rehearsal's mock could not show
 
