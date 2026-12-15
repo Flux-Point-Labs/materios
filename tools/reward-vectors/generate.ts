@@ -54,8 +54,36 @@ import {
   sr25519Verdict,
   xOf,
 } from "./generate-crypto.ts";
+import {
+  type Certificate,
+  type Declaration,
+  type Declared,
+  type Delegation,
+  type EpochStake,
+  type Landed,
+  type Registered,
+  type Selection,
+  type Terms,
+  DEFAULT_TERMS,
+  MAX_AMOUNT,
+  carryDigest,
+  declarationVerdict,
+  epochOf,
+  feeOf,
+  interimAddress,
+  select,
+  split,
+  termsAddress,
+  termsDatum,
+  termsInForce,
+  termsMessage,
+  termsRefusal,
+} from "./generate-delegators.ts";
 
-type Leaf = { kind: number; index: number; pool_id: string; blocks: number; amount: string };
+type PoolLeaf = { kind: number; index: number; pool_id: string; blocks: number; amount: string };
+type DelegatorLeaf = { kind: 2; index: number; credential: string; amount: string };
+type Leaf = PoolLeaf | DelegatorLeaf;
+const isPool = (leaf: Leaf): leaf is PoolLeaf => leaf.kind !== 2;
 type Vector = { name: string; input: unknown; expected: unknown };
 
 const label = (text: string, length: number) => blake2b(Buffer.from(`materios reward vectors: ${text}`), length);
@@ -88,7 +116,9 @@ const ERA_LENGTH = 14400;
 const MAX_BLOCK = 2 ** 32 - 1;
 
 const leafBytes = (leaf: Leaf) =>
-  Buffer.concat([Buffer.from([leaf.kind]), be32(leaf.index), hex(leaf.pool_id), be32(leaf.blocks), be64(BigInt(leaf.amount))]);
+  isPool(leaf)
+    ? Buffer.concat([Buffer.from([leaf.kind]), be32(leaf.index), hex(leaf.pool_id), be32(leaf.blocks), be64(BigInt(leaf.amount))])
+    : Buffer.concat([Buffer.from([2]), be32(leaf.index), hex(leaf.credential), be64(BigInt(leaf.amount))]);
 const hashLeaf = (leaf: Leaf) => blake2b(Buffer.concat([Buffer.from([0x00]), leafBytes(leaf)]), 32);
 const hashNode = (left: Buffer, right: Buffer) => blake2b(Buffer.concat([Buffer.from([0x01]), left, right]), 32);
 const EMPTY = blake2b(Buffer.from([0x02]), 32);
@@ -188,6 +218,58 @@ const claimMessageBytes = (c: ClaimAuthorization) =>
     beneficiaryBytes(c.beneficiary),
   ]);
 
+type Split = { pools: PoolSplit[]; stake: StakeEvidence[]; carry: Carried[]; carry_in: string };
+type Staked = { terms: Terms; epochs: { epoch: number; blocks: number; stake: [string, bigint][] }[] };
+type Division = { cap: bigint; min_share: bigint; carry_in: [string, bigint][]; addressed: Set<string> | null; max_leaves?: number };
+const sumAmounts = (amounts: bigint[]) => amounts.reduce((a, b) => a + b, 0n);
+
+// AMT-7 and DLG-5 to DLG-10: the pool leaves of AMT-2 divided under each pool's terms and stake.
+function divided(poolLeaves: PoolLeaf[], stakes: Staked[], o: Division) {
+  const epochsOf = (s: Staked): EpochStake[] =>
+    s.epochs.map((e) => ({ epoch: e.epoch, blocks: e.blocks, stake: e.stake.map(([credential, amount]) => ({ credential, amount })) }));
+  const splits = poolLeaves.map((leaf, i) => split(BigInt(leaf.amount), stakes[i].terms, epochsOf(stakes[i])));
+  const fresh = new Map<string, bigint>();
+  for (const s of splits) for (const [c, amount] of s.shares) fresh.set(c, (fresh.get(c) ?? 0n) + amount);
+  const chosen = select({
+    max_leaves: o.max_leaves ?? 1024,
+    pool_leaves: poolLeaves.length,
+    period_cap: o.cap,
+    pools_total: sumAmounts(poolLeaves.map((leaf) => BigInt(leaf.amount))),
+    min_share: o.min_share,
+    fresh,
+    carry_in: new Map(o.carry_in),
+    addressed: o.addressed,
+  });
+  const leaves: Leaf[] = [
+    ...poolLeaves.map((leaf, i) => ({ ...leaf, amount: splits[i].pool_leaf.toString() })),
+    ...chosen.leaves.map(([credential, amount], j): DelegatorLeaf => ({ kind: 2, index: poolLeaves.length + j, credential, amount: amount.toString() })),
+  ];
+  const division: Split = {
+    pools: poolLeaves.map((leaf, i) => ({
+      pool_id: leaf.pool_id, amount: leaf.amount, mode: stakes[i].terms.mode, value: stakes[i].terms.value.toString(),
+      fee: splits[i].fee.toString(), delegated: splits[i].delegated.toString(),
+    })),
+    stake: poolLeaves.flatMap((leaf, i) =>
+      stakes[i].epochs.map((e) => ({ pool_id: leaf.pool_id, epoch: e.epoch, blocks: e.blocks, active_stake: sumAmounts(e.stake.map(([, amount]) => amount)).toString() }))),
+    carry: chosen.carry.map(([credential, amount]) => ({ credential, amount: amount.toString() })),
+    carry_in: sumAmounts(o.carry_in.map(([, amount]) => amount)).toString(),
+  };
+  return { leaves, division, splits, fresh };
+}
+
+// The division of pool leaves that no stake backs: each pool keeps its whole amount.
+const undivided = (leaves: Leaf[]): Split => ({
+  pools: leaves.filter(isPool).map((leaf) => ({
+    pool_id: leaf.pool_id, amount: leaf.amount, mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(),
+    fee: feeOf(DEFAULT_TERMS, BigInt(leaf.amount)).toString(), delegated: "0",
+  })),
+  stake: leaves.filter(isPool).map((leaf) => ({ pool_id: leaf.pool_id, epoch: 700, blocks: leaf.blocks, active_stake: "0" })),
+  carry: [],
+  carry_in: "0",
+});
+
+const carryDigestOf = (carry: Carried[]) => carryDigest(carry.map(({ credential, amount }) => [credential, BigInt(amount)])).toString("hex");
+
 function leavesFor(pools: { pool_id: string; blocks: number }[], rate: bigint, cap: bigint) {
   const earning = pools.filter((pool) => pool.blocks > 0).sort((a, b) => Buffer.compare(hex(a.pool_id), hex(b.pool_id)));
   const raw = earning.map((pool) => BigInt(pool.blocks) * rate);
@@ -195,7 +277,7 @@ function leavesFor(pools: { pool_id: string; blocks: number }[], rate: bigint, c
   const paid = rawTotal > cap ? raw.map((amount) => (amount * cap) / rawTotal) : raw;
   const total = paid.reduce((a, b) => a + b, 0n);
   return {
-    leaves: earning.map((pool, index): Leaf => ({ kind: 1, index, pool_id: pool.pool_id, blocks: pool.blocks, amount: paid[index].toString() })),
+    leaves: earning.map((pool, index): PoolLeaf => ({ kind: 1, index, pool_id: pool.pool_id, blocks: pool.blocks, amount: paid[index].toString() })),
     raw_total: rawTotal.toString(),
     total: total.toString(),
     residue: ((rawTotal > cap ? cap : rawTotal) - total).toString(),
@@ -501,6 +583,9 @@ function recordOf(r: RecordInput) {
   return { fields: { ...fields, record }, record, line: JSON.stringify({ ...fields, record }) };
 }
 
+type PoolSplit = { pool_id: string; amount: string; mode: number; value: string; fee: string; delegated: string };
+type StakeEvidence = { pool_id: string; epoch: number; blocks: number; active_stake: string };
+type Carried = { credential: string; amount: string };
 type Evidence = {
   first_block: number;
   last_block: number;
@@ -510,6 +595,10 @@ type Evidence = {
   cardano_snapshot: { slot: number; block_hash: string };
   blocks_paid: number;
   blocks_unpaid: number;
+  pools: PoolSplit[];
+  stake: StakeEvidence[];
+  carry_in: string;
+  payouts: { index: number; address: string }[];
 };
 
 type StatementFile = Deployment & {
@@ -518,11 +607,13 @@ type StatementFile = Deployment & {
   prev_digest: string;
   rate: string;
   period_cap: string;
+  min_share: string;
   leaves: Leaf[];
   leaf_count: number;
   root: string;
   total: string;
   digest: string;
+  carry: Carried[];
   evidence: Evidence;
   signatures: Pair[];
 };
@@ -540,11 +631,16 @@ function statementText(s: StatementFile): string {
     prev_digest: s.prev_digest,
     rate: s.rate,
     period_cap: s.period_cap,
-    leaves: s.leaves.map((l) => ({ kind: l.kind, index: l.index, pool_id: l.pool_id, blocks: l.blocks, amount: l.amount })),
+    min_share: s.min_share,
+    leaves: s.leaves.map((l) =>
+      isPool(l)
+        ? { kind: l.kind, index: l.index, pool_id: l.pool_id, blocks: l.blocks, amount: l.amount }
+        : { kind: l.kind, index: l.index, credential: l.credential, amount: l.amount }),
     leaf_count: s.leaf_count,
     root: s.root,
     total: s.total,
     digest: s.digest,
+    carry: s.carry.map(({ credential, amount }) => ({ credential, amount })),
     evidence: {
       first_block: e.first_block,
       last_block: e.last_block,
@@ -554,6 +650,10 @@ function statementText(s: StatementFile): string {
       cardano_snapshot: { slot: e.cardano_snapshot.slot, block_hash: e.cardano_snapshot.block_hash },
       blocks_paid: e.blocks_paid,
       blocks_unpaid: e.blocks_unpaid,
+      pools: e.pools.map((p) => ({ pool_id: p.pool_id, amount: p.amount, mode: p.mode, value: p.value, fee: p.fee, delegated: p.delegated })),
+      stake: e.stake.map((x) => ({ pool_id: x.pool_id, epoch: x.epoch, blocks: x.blocks, active_stake: x.active_stake })),
+      carry_in: e.carry_in,
+      payouts: e.payouts.map(({ index, address }) => ({ index, address })),
     },
     signatures: s.signatures.map(({ vkey, signature }) => ({ vkey, signature })),
   };
@@ -740,7 +840,6 @@ function permissionedOutcome(input: { permissioned_candidates_policy_id: string;
 }
 
 const scriptAddress = (name: string) => Buffer.concat([Buffer.from([0x70]), label(name, 28)]);
-const keyAddress = (name: string) => Buffer.concat([Buffer.from([0x60]), label(name, 28)]);
 const inline = (data: PlutusData): DatumOption => ({ kind: "inline", bytes: cborData(data) });
 const byHash = (data: PlutusData): DatumOption => ({ kind: "hash", hash: blake2b(cborData(data), 32) });
 
@@ -986,22 +1085,82 @@ function periodFixture() {
       counts.set(poolId, (counts.get(poolId) ?? 0) + 1);
     }
   }
-  const { leaves, total } = leavesFor([...counts].map(([pool_id, blocks]) => ({ pool_id, blocks })), rate, cap);
-  const paid = leaves.reduce((sum, leaf) => sum + leaf.blocks, 0);
+  const { leaves: poolLeaves } = leavesFor([...counts].map(([pool_id, blocks]) => ({ pool_id, blocks })), rate, cap);
+  const paid = poolLeaves.reduce((sum, leaf) => sum + leaf.blocks, 0);
   const deployment: Deployment = { genesis_hash: genesisHash, registry_policy: "00".repeat(28), registry_name: "", period_eras: eras, hold_blocks: hold };
+
+  // Two Cardano epochs: the boundary falls between blocks 8999 and 9000.
+  const epochs = {
+    cardano_first_epoch: 208,
+    cardano_first_epoch_ms: slotAt(9000) * 6000n - 1n - 432n * 432_000_000n,
+    cardano_epoch_ms: 432_000_000n,
+  };
+  const blocksByEpoch = new Map<string, Map<number, number>>();
+  for (let n = 1; n <= last; n += 1) {
+    const { authorities, committee } = setAt(n);
+    const i = Number(slotAt(n) % BigInt(authorities.length));
+    const vkey = committee[i] === authorities[i] ? poolOfSeat.get(committee[i]) : undefined;
+    if (vkey === undefined) continue;
+    const poolId = blake2b(hex(vkey), 28).toString("hex");
+    const epoch = epochOf(slotAt(n), epochs)!;
+    const byEpoch = blocksByEpoch.get(poolId) ?? new Map<number, number>();
+    byEpoch.set(epoch, (byEpoch.get(epoch) ?? 0) + 1);
+    blocksByEpoch.set(poolId, byEpoch);
+  }
+  const holder = (name: string) => `01${labelHex(`fixture: delegator ${name}`, 28)}`;
+  const [k1, k2, k3, k4, k5] = ["1", "2", "3", "4", "5"].map(holder);
+  const s1 = `02${labelHex("fixture: delegator script", 28)}`;
+  const [poolA, poolB] = [pools[1], pools[2]].map((p) => blake2b(hex(p.vkey), 28).toString("hex"));
+  const T = 1_000_000n;
+  const sources: { pool_id: string; epoch: number; entries: [string, bigint][] }[] = [
+    { pool_id: poolA, epoch: 639, entries: [[k1, 5_000_000n * T], [k2, 300_000n * T], [s1, 1_000_000n * T], [k5, 1_000n * T]] },
+    { pool_id: poolA, epoch: 640, entries: [[k1, 5_000_000n * T], [s1, 1_000_000n * T], [k5, 1_000n * T]] },
+    { pool_id: poolB, epoch: 639, entries: [] },
+    { pool_id: poolB, epoch: 640, entries: [[k2, 300_000n * T], [k3, 2_000_000n * T], [k4, 4_000_000n * T]] },
+  ];
+  const stakeOf = (poolId: string, epoch: number) => sources.find((x) => x.pool_id === poolId && x.epoch === epoch)?.entries ?? [];
+  const staked: Staked[] = poolLeaves.map((leaf) => ({
+    terms: DEFAULT_TERMS,
+    epochs: [...blocksByEpoch.get(leaf.pool_id)!].sort(([x], [y]) => x - y).map(([epoch, blocks]) => ({ epoch, blocks, stake: stakeOf(leaf.pool_id, epoch) })),
+  }));
+  const snapshotMs = slotAt(last) * 6000n;
+  const p = (payment: string, stake: string) => `00${labelHex(`fixture: payment key ${payment}`, 28)}${stake.slice(2)}`;
+  const delegations: Delegation[] = [
+    { position: [4_099_000, 0], time_ms: snapshotMs - 9_000_000n, certificates: [{ kind: 2, credential: k1, pool_id: poolA }],
+      inputs: [{ address: p("1a", k1), lovelace: 100_000_000n }, { address: p("1b", k1), lovelace: 300_000_000n }, { address: `60${labelHex("fixture: enterprise", 28)}`, lovelace: 1_000_000_000n }] },
+    { position: [4_099_100, 0], time_ms: snapshotMs - 8_000_000n, certificates: [{ kind: 2, credential: k2, pool_id: poolA }], inputs: [{ address: p("2a", k2), lovelace: 50_000_000n }] },
+    { position: [4_099_200, 0], time_ms: snapshotMs - 7_000_000n, certificates: [{ kind: 2, credential: k3, pool_id: poolB }],
+      inputs: [{ address: p("exchange", `01${labelHex("fixture: exchange stake key", 28)}`), lovelace: 9_000_000_000n }] },
+    { position: [4_099_300, 1], time_ms: snapshotMs - 6_000_000n, certificates: [{ kind: 13, credential: k4, pool_id: poolB }], inputs: [{ address: p("4", k4), lovelace: 70_000_000n }] },
+    { position: [4_099_400, 0], time_ms: snapshotMs - 5_000_000n, certificates: [{ kind: 2, credential: k5, pool_id: poolA }], inputs: [{ address: p("5", k5), lovelace: 2_000_000n }] },
+    { position: [4_099_450, 0], time_ms: snapshotMs - 4_500_000n, certificates: [{ kind: 2, credential: s1, pool_id: poolA }], inputs: [{ address: p("script", s1), lovelace: 9_000_000n }] },
+    { position: [4_099_500, 2], time_ms: snapshotMs - 4_000_000n, certificates: [{ kind: 2, credential: k2, pool_id: poolB }], inputs: [{ address: p("2b", k2), lovelace: 20_000_000n }] },
+    { position: [4_100_003, 0], time_ms: snapshotMs + 20_000n, certificates: [{ kind: 2, credential: k1, pool_id: poolA }], inputs: [{ address: p("1c", k1), lovelace: 5_000_000_000n }] },
+  ];
+  const minShare = 100_000_000n;
+  const unaddressed = divided(poolLeaves, staked, { cap, min_share: minShare, carry_in: [], addressed: null });
+  const payingPools = (credential: string) =>
+    new Set(poolLeaves.filter((_, i) => unaddressed.splits[i].shares.some(([c]) => c === credential)).map((leaf) => leaf.pool_id));
+  const addresses = new Map([...unaddressed.fresh.keys()].map((c) => [c, interimAddress(c, 0, snapshotMs, payingPools(c), delegations)]));
+  const { leaves, division } = divided(poolLeaves, staked, {
+    cap, min_share: minShare, carry_in: [], addressed: new Set([...addresses].filter(([, address]) => address !== null).map(([c]) => c)),
+  });
   const root = merkle(leaves).root;
+  const total = sumAmounts(leaves.map((leaf) => BigInt(leaf.amount))).toString();
   const statement: StatementFile = {
-    version: 2,
+    version: 3,
     ...deployment,
     period: 0,
     prev_digest: "00".repeat(32),
     rate: rate.toString(),
     period_cap: cap.toString(),
+    min_share: minShare.toString(),
     leaves,
     leaf_count: leaves.length,
     root,
     total,
     digest: blake2b(rootPreimage({ ...deployment, period: 0, prev_digest: "00".repeat(32), root, total, leaf_count: leaves.length }), 32).toString("hex"),
+    carry: division.carry,
     evidence: {
       first_block: 1,
       last_block: last,
@@ -1011,16 +1170,41 @@ function periodFixture() {
       cardano_snapshot: { slot: cardanoBlocks[2].slot, block_hash: cardanoBlocks[2].hash },
       blocks_paid: paid,
       blocks_unpaid: last - paid,
+      pools: division.pools,
+      stake: division.stake,
+      carry_in: division.carry_in,
+      payouts: leaves.filter((leaf): leaf is DelegatorLeaf => !isPool(leaf)).map((leaf) => ({ index: leaf.index, address: addresses.get(leaf.credential)! })),
     },
     signatures: [],
   };
+  const certified = [639, 640].map((epoch) => ({
+    epoch,
+    pools: [poolA, poolB]
+      .map((pool_id) => ({ pool_id, stake: sumAmounts(stakeOf(pool_id, epoch).map(([, amount]) => amount)) }))
+      .filter((entry) => entry.stake > 0n)
+      .map((entry) => ({ pool_id: entry.pool_id, stake: entry.stake.toString() })),
+  }));
   const vector: Vector = {
-    name: "one period of period_eras 1 and hold_blocks 2, from two record files and ten Cardano transactions",
+    name: "one period of period_eras 1 and hold_blocks 2, from two record files, ten Cardano transactions and the stake of two Cardano epochs",
     input: {
-      config: { ...deployment, rate: rate.toString(), period_cap: cap.toString(), first_period: 0, period: 0 },
+      config: {
+        ...deployment, rate: rate.toString(), period_cap: cap.toString(), first_period: 0, period: 0,
+        min_share: minShare.toString(), carry_start: 0, network_id: 0,
+        cardano_first_epoch: epochs.cardano_first_epoch, cardano_first_epoch_ms: epochs.cardano_first_epoch_ms.toString(), cardano_epoch_ms: epochs.cardano_epoch_ms.toString(),
+      },
       node: { genesis_hash: genesisHash, finalized_number: last + hold, parent_of_first: genesisHash },
       records: Object.entries(files).map(([path, text]) => ({ path, blake2b: blake2b(Buffer.from(text), 32).toString("hex") })),
-      cardano: { tip_height: cardanoBlocks[2].height + 2160, blocks: cardanoBlocks, transactions },
+      cardano: {
+        tip_height: cardanoBlocks[2].height + 2160,
+        blocks: cardanoBlocks,
+        transactions,
+        stake: sources.map((x) => ({ pool_id: x.pool_id, epoch: x.epoch, entries: x.entries.map(([credential, amount]) => ({ credential, amount: amount.toString() })) })),
+        certified,
+        delegations: delegations.map((d) => ({
+          position: d.position, time_ms: d.time_ms.toString(), certificates: d.certificates,
+          inputs: d.inputs.map((i) => ({ address: i.address, lovelace: i.lovelace.toString() })),
+        })),
+      },
     },
     expected: { text: statementText(statement) },
   };
@@ -1043,6 +1227,7 @@ export function buildVectors(): Record<string, Vector[]> {
 
   const RATE = 2_500_000n;
   const CAP = 1_000_000_000_000n;
+  const MIN_SHARE = 1_000_000n;
   const nft: Nft = {
     genesis_hash: labelHex("genesis", 32),
     registry_policy: labelHex("registry policy", 28),
@@ -1057,6 +1242,7 @@ export function buildVectors(): Record<string, Vector[]> {
     threshold: 3,
     rate: RATE.toString(),
     period_cap: CAP.toString(),
+    min_share: MIN_SHARE.toString(),
   };
   type Context = typeof context;
 
@@ -1064,14 +1250,20 @@ export function buildVectors(): Record<string, Vector[]> {
   const poolsOf = (count: number) => cold.slice(0, count).map((pool, i) => ({ pool_id: pool.pool_id, blocks: blocksOf(i) }));
   const honest = (count: number) => leavesFor(poolsOf(count), RATE, CAP).leaves;
 
-  const body = (period: number, leaves: Leaf[], under: { period_eras: number; hold_blocks: number } = base) => ({
+  type Under = { period_eras: number; hold_blocks: number; min_share?: string };
+  const body = (period: number, leaves: Leaf[], under: Under = base, division: Split = undivided(leaves)) => ({
     period_eras: under.period_eras,
     hold_blocks: under.hold_blocks,
     period,
+    min_share: under.min_share ?? MIN_SHARE.toString(),
     leaves,
     leaf_count: leaves.length,
     root: merkle(leaves).root,
     total: leaves.reduce((sum, leaf) => sum + BigInt(leaf.amount), 0n).toString(),
+    pools: division.pools,
+    carry: division.carry,
+    carry_in: division.carry_in,
+    stake: division.stake,
   });
   type Body = ReturnType<typeof body>;
 
@@ -1082,17 +1274,19 @@ export function buildVectors(): Record<string, Vector[]> {
     );
   const signaturesOver = (message: Buffer, by: number[]): Pair[] =>
     by.map((i) => ({ vkey: signers[i].vkey, signature: sign(null, message, signers[i].key).toString("hex") }));
-  const seal = (signedUnder: Context, b: Body, by: number[] = [0, 1, 2]) => ({
-    ...b,
-    signatures: signaturesOver(digestOf(signedUnder, b), by),
-  });
+  // A statement as statement.json holds it: the stake is evidence, which only a file carries.
+  const seal = (signedUnder: Context, b: Body, by: number[] = [0, 1, 2]) => {
+    const { stake: _stake, ...fields } = b;
+    return { ...fields, signatures: signaturesOver(digestOf(signedUnder, b), by) };
+  };
   const outcomeOf = (ctx: Context, b: Body) => {
     const digest = digestOf(ctx, b).toString("hex");
     return {
       digest,
       anchor: {
-        p: "materios-reward", v: 2, chain: ctx.genesis_hash, eras: ctx.period_eras, hold: ctx.hold_blocks,
+        p: "materios-reward", v: 3, chain: ctx.genesis_hash, eras: ctx.period_eras, hold: ctx.hold_blocks,
         period: b.period, prev: ctx.last_digest, root: b.root, total: b.total, leaves: b.leaf_count, digest,
+        carry: carryDigestOf(b.carry),
       },
       posts: b.total === "0" ? "empty" : "pot",
     };
@@ -1101,6 +1295,9 @@ export function buildVectors(): Record<string, Vector[]> {
   const five = honest(5);
   const fiveTree = merkle(five);
   const fiveBody = body(7, five);
+  const keyCredential = (name: string) => `01${labelHex(name, 28)}`;
+  const scriptCredential = (name: string) => `02${labelHex(name, 28)}`;
+  const delegatorLeaf = (index: number, credential: string, amount: string): DelegatorLeaf => ({ kind: 2, index, credential, amount });
 
   const leaf: Vector[] = [
     { name: "an SPO leaf", input: five[2], expected: { encoding: leafBytes(five[2]).toString("hex"), hash: fiveTree.leaf_hashes[2] } },
@@ -1108,8 +1305,17 @@ export function buildVectors(): Record<string, Vector[]> {
       { name: "smallest values", leaf: { kind: 1, index: 0, pool_id: cold[0].pool_id, blocks: 1, amount: "1" } },
       { name: "largest values", leaf: { kind: 1, index: 1023, pool_id: "ff".repeat(28), blocks: 72000, amount: ((1n << 63n) - 1n).toString() } },
     ].map(({ name, leaf: l }) => ({ name, input: l, expected: { encoding: leafBytes(l).toString("hex"), hash: hashLeaf(l).toString("hex") } })),
-    { name: "the reserved attestor kind has no encoding", input: { ...five[2], kind: 2 }, expected: { refused: "reserved-kind" } },
+    ...[
+      { name: "a delegator leaf with a stake key", leaf: delegatorLeaf(5, keyCredential("delegator stake key 0"), "4321000000") },
+      { name: "a delegator leaf with a stake script", leaf: delegatorLeaf(6, scriptCredential("delegator stake script 0"), "1") },
+      { name: "a delegator leaf of the largest values", leaf: delegatorLeaf(1023, `02${"ff".repeat(28)}`, MAX_AMOUNT.toString()) },
+    ].map(({ name, leaf: l }) => ({ name, input: l, expected: { encoding: leafBytes(l).toString("hex"), hash: hashLeaf(l).toString("hex") } })),
+    { name: "the reserved attestor kind 3 has no encoding", input: { ...five[2], kind: 3 }, expected: { refused: "reserved-kind" } },
     { name: "kind 0 is not a kind", input: { ...five[2], kind: 0 }, expected: { refused: "unknown-kind" } },
+    { name: "kind 4 is not a kind", input: { ...five[2], kind: 4 }, expected: { refused: "unknown-kind" } },
+    { name: "a credential tag that is neither key nor script has no encoding", input: delegatorLeaf(5, `03${labelHex("delegator stake key 0", 28)}`, "1"), expected: { refused: "no-encoding" } },
+    { name: "a credential without its tag has no encoding", input: delegatorLeaf(5, labelHex("delegator stake key 0", 28), "1"), expected: { refused: "no-encoding" } },
+    { name: "a delegator amount above MAX_AMOUNT has no encoding", input: delegatorLeaf(5, keyCredential("delegator stake key 0"), (MAX_AMOUNT + 1n).toString()), expected: { refused: "no-encoding" } },
     { name: "an amount above MAX_AMOUNT has no encoding", input: { ...five[2], amount: (1n << 63n).toString() }, expected: { refused: "no-encoding" } },
     { name: "an index above u32 has no encoding", input: { ...five[2], index: 2 ** 32 }, expected: { refused: "no-encoding" } },
     { name: "a 27-byte pool id has no encoding", input: { ...five[2], pool_id: five[2].pool_id.slice(2) }, expected: { refused: "no-encoding" } },
@@ -1123,11 +1329,17 @@ export function buildVectors(): Record<string, Vector[]> {
     { name: "the empty hash", input: {}, expected: { hash: EMPTY.toString("hex") } },
   ];
 
-  const tree: Vector[] = [0, 1, 2, 3, 5, 8].map((count) => ({
-    name: `${count} leaves`,
-    input: { leaves: honest(count) },
-    expected: merkle(honest(count)),
-  }));
+  const mixedPools = honest(2);
+  const mixed: Leaf[] = [
+    ...mixedPools,
+    delegatorLeaf(2, keyCredential("delegator stake key 0"), "4321000000"),
+    delegatorLeaf(3, keyCredential("delegator stake key 1"), "2000000"),
+    delegatorLeaf(4, scriptCredential("delegator stake script 0"), "1500000"),
+  ];
+  const tree: Vector[] = [
+    ...[0, 1, 2, 3, 5, 8].map((count) => ({ name: `${count} leaves`, input: { leaves: honest(count) }, expected: merkle(honest(count)) })),
+    { name: "two pool leaves and three delegator leaves", input: { leaves: mixed }, expected: merkle(mixed) },
+  ];
 
   const bitmaps: Vector[] = (
     [
@@ -1317,6 +1529,27 @@ export function buildVectors(): Record<string, Vector[]> {
   const eraContext: Context = { ...context, ...ONE_ERA, next_period: 38 };
   const eraBody = body(38, leavesFor([{ pool_id: cold[0].pool_id, blocks: 9000 }, { pool_id: cold[1].pool_id, blocks: 5400 }], RATE, CAP).leaves, ONE_ERA);
   const { signers: _signers, threshold: _threshold, ...unsignedContext } = context;
+  const holder = (name: string) => keyCredential(`delegator ${name}`);
+  const [ka, kb, kc, ke, kf, kg, kh, ki] = ["a", "b", "c", "e", "f", "g", "h", "i"].map(holder);
+  const sd = scriptCredential("delegator d");
+  const fiveStakes: Staked[] = [
+    { terms: DEFAULT_TERMS, epochs: [{ epoch: 700, blocks: five[0].blocks, stake: [[ka, 6_000_000_000_000n], [kb, 2_000_000_000_000n], [ke, 1_000_000n], [ki, 2_000_000n]] }] },
+    { terms: { mode: 0, value: 500n }, epochs: [
+      { epoch: 700, blocks: 1000, stake: [[kc, 3_000_000_000_000n]] },
+      { epoch: 701, blocks: five[1].blocks - 1000, stake: [[kc, 3_000_000_000_000n], [sd, 1_000_000_000_000n]] },
+    ] },
+    { terms: { mode: 1, value: 1n }, epochs: [{ epoch: 700, blocks: five[2].blocks, stake: [[ka, 1_000_000_000_000n], [kf, 700_000_000_000n], [kh, 1_000_000n]] }] },
+    { terms: { mode: 1, value: 2_000_000_000n }, epochs: [{ epoch: 700, blocks: 500, stake: [] }, { epoch: 701, blocks: five[3].blocks - 500, stake: [[kb, 5_000_000_000_000n]] }] },
+    { terms: DEFAULT_TERMS, epochs: [{ epoch: 701, blocks: five[4].blocks, stake: [] }] },
+  ];
+  const fiveCarryIn: [string, bigint][] = [[ke, 999_800n], [kg, 5_000_000n]];
+  const delegation = (o: Partial<Division> = {}) =>
+    divided(five, fiveStakes, { cap: CAP, min_share: MIN_SHARE, carry_in: fiveCarryIn, addressed: null, ...o });
+  const delegated = delegation();
+  const delegatedBody = body(7, delegated.leaves, base, delegated.division);
+  const addressedFive = new Set([ka, kb, kc, ke, kf, kg, kh, ki]);
+  const interimDelegated = delegation({ addressed: addressedFive });
+  const interimDelegatedBody = body(7, interimDelegated.leaves, base, interimDelegated.division);
   const statementCase = (name: string, ctx: Context, b: Body, by?: number[]): Vector => ({
     name,
     input: { context: ctx, statement: seal(ctx, b, by) },
@@ -1331,6 +1564,8 @@ export function buildVectors(): Record<string, Vector[]> {
     statementCase("every amount rounds to zero", dustContext, dustBody),
     statementCase("one leaf rounds to zero beside one that is paid", mixedContext, body(7, mixedLeaves)),
     statementCase("period_eras 1: period 38, two pools", eraContext, eraBody),
+    statementCase("period 7, five pools and their delegators", context, delegatedBody),
+    statementCase("before a registry exists: a script credential is carried", { ...context, registry_policy: "00".repeat(28), registry_name: "" }, interimDelegatedBody),
     {
       name: "no signer set is known: every check but the signatures",
       input: { context: unsignedContext, statement: { ...fiveBody, signatures: [] } },
@@ -1344,13 +1579,21 @@ export function buildVectors(): Record<string, Vector[]> {
     remaining: leaves.filter((l) => !claimed.includes(l.index)).reduce((sum, l) => sum + BigInt(l.amount), 0n).toString(),
     claimed: bitmap(leaves.length, claimed),
   });
-  const claimOf = (leaves: Leaf[], index: number) => ({ ...leaves[index], proof: merkle(leaves).proofs[index] });
+  const claimOf = <L extends Leaf>(leaves: L[], index: number) => ({ ...leaves[index], proof: merkle(leaves).proofs[index] });
   const claimCase = (name: string, leaves: Leaf[], claimed: number[], index: number): Vector => ({
     name,
     input: { pot: pot(leaves, claimed), claim: claimOf(leaves, index) },
     expected: { remaining_after: pot(leaves, [...claimed, index]).remaining, claimed_after: bitmap(leaves.length, [...claimed, index]) },
   });
+  const delegatorClaimCase = (name: string, leaves: Leaf[], claimed: number[], index: number, withdrawals: string[]): Vector => {
+    const { input, expected } = claimCase(name, leaves, claimed, index);
+    return { name, input: { ...(input as object), withdrawals }, expected };
+  };
+  const credentialOf = (leaf: Leaf) => (leaf as DelegatorLeaf).credential;
   const claim: Vector[] = [
+    delegatorClaimCase("a delegator leaf claimed with a withdrawal from its stake key", mixed, [], 2, [credentialOf(mixed[2])]),
+    delegatorClaimCase("a delegator leaf of a stake script claimed beside a withdrawal from another credential", mixed, [0, 2], 4, [credentialOf(mixed[3]), credentialOf(mixed[4])]),
+    claimCase("a pool leaf claimed beside delegator leaves", mixed, [2], 1),
     claimCase("the first claim of five", five, [], 0),
     claimCase("the padded right edge of five", five, [0, 1], 4),
     claimCase("the last claim empties the pot", five, [0, 1, 2, 4], 3),
@@ -1364,9 +1607,11 @@ export function buildVectors(): Record<string, Vector[]> {
     const { root, total, leaf_count, signatures } = seal(signedUnder, b, by);
     return { root, total, leaf_count, signatures };
   };
+  // A registry datum holds no min_share: that parameter is the statement's alone.
+  const datumOf = ({ min_share: _minShare, ...fields }: Context) => fields;
   const postCase = (name: string, registry: Context, b: Body): Vector => ({
     name,
-    input: { registry, redeemer: redeemerOf(registry, b) },
+    input: { registry: datumOf(registry), redeemer: redeemerOf(registry, b) },
     expected: {
       next_period: registry.next_period + 1,
       last_digest: digestOf(registry, b).toString("hex"),
@@ -1375,7 +1620,7 @@ export function buildVectors(): Record<string, Vector[]> {
   });
   const refusedPost = (name: string, refused: string, registry: Context, redeemer: unknown): Vector => ({
     name,
-    input: { registry, redeemer },
+    input: { registry: datumOf(registry), redeemer },
     expected: { refused },
   });
   const emptyBody = body(8, []);
@@ -1635,7 +1880,7 @@ export function buildVectors(): Record<string, Vector[]> {
     threshold: 2,
     signatures: signaturesOver(blake2b(rotationPreimage(rotate(2, nextSet)), 32), [0, 1, 2]),
   };
-  const claimRedeemer = (leaves: Leaf[], index: number, beneficiary: Address, signed: boolean) => {
+  const claimRedeemer = (leaves: PoolLeaf[], index: number, beneficiary: Address, signed: boolean) => {
     const { kind: _kind, ...fields } = claimOf(leaves, index);
     const stake = beneficiary.stake === null ? null : { kind: beneficiary.stake.kind, hash: beneficiary.stake.hash };
     const message = claimMessageBytes(authorization({ payment_key_hash: beneficiary.payment.hash, stake }, index));
@@ -1662,6 +1907,20 @@ export function buildVectors(): Record<string, Vector[]> {
       c.authorization === null ? con(0) : con(1, hex(c.authorization.cold_vkey), hex(c.authorization.signature)),
     );
   const claimDataCase = (name: string, c: Claim) => typed(name, "pot-redeemer", c, claimData(c));
+  const claimDelegator = (leaves: Leaf[], index: number, beneficiary: Address) => {
+    const { credential: tagged, amount, proof } = claimOf(leaves, index) as DelegatorLeaf & { proof: string[] };
+    const c: Credential = { kind: tagged.startsWith("01") ? "key" : "script", hash: tagged.slice(2) };
+    return { name: "ClaimDelegator", index, credential: c, amount, proof, beneficiary };
+  };
+  const claimDelegatorCase = (name: string, c: ReturnType<typeof claimDelegator>) =>
+    typed(name, "pot-redeemer", c, con(3, whole(c.index), credential(c.credential), whole(c.amount), byteList(c.proof), address(c.beneficiary)));
+  const termsDatumCase = (name: string, d: { pool_id: string; mode: number; value: string; period: number; sequence: number }) => {
+    const secret = secpSecret(`terms datum: ${name}`);
+    const declared = { ...d, value: BigInt(d.value) };
+    const signature = lowS(secpSign(secret, blake2b(termsMessage(hex(nft.genesis_hash), declared), 32), secpNonce(`terms datum: ${name}`)));
+    const shown = { ...d, cross_chain_key: secpPublic(secret).toString("hex"), signature: signature.toString("hex") };
+    return typed(name, "terms-datum", shown, termsDatum(declared, secpPublic(secret), signature));
+  };
   const seed = { transaction_id: labelHex("seed transaction", 32), output_index: 1 };
   const plutusData: Vector[] = [
     addressCase("a key address with no stake credential", keyAddress(null)),
@@ -1691,6 +1950,10 @@ export function buildVectors(): Record<string, Vector[]> {
     claimDataCase("Claim of a single leaf, whose proof is empty", claimRedeemer(honest(1), 0, keyAddress(null), false)),
     typed("Expire", "pot-redeemer", { name: "Expire" }, con(1)),
     typed("Cancel", "pot-redeemer", { name: "Cancel" }, con(2)),
+    claimDelegatorCase("ClaimDelegator of a stake key's leaf to a base address", claimDelegator(mixed, 2, keyAddress({ kind: "key", hash: credentialOf(mixed[2]).slice(2) }))),
+    claimDelegatorCase("ClaimDelegator of a stake script's leaf to a script address", claimDelegator(mixed, 4, { ...treasuryAddress, stake: null })),
+    termsDatumCase("the terms datum of a margin declaration", { pool_id: cold[0].pool_id, mode: 0, value: "400", period: 2, sequence: 1 }),
+    termsDatumCase("the terms datum of a flat declaration with the largest values", { pool_id: cold[1].pool_id, mode: 1, value: MAX_AMOUNT.toString(), period: 2 ** 32 - 1, sequence: 2 ** 32 - 1 }),
   ];
 
   const home = { payment: { kind: "script", hash: nft.registry_policy }, other_assets: 0, reference_script: false };
@@ -1746,9 +2009,10 @@ export function buildVectors(): Record<string, Vector[]> {
     mintCase("a chain start above MAX_AMOUNT", mintInput({}, { chain_start_ms: (1n << 63n).toString() }), "bad-clock"),
   ];
 
-  const evidenceFor = (b: Body): Evidence => {
+  const payoutAddress = (credential: string) => `00${labelHex(`payment key of ${credential}`, 28)}${credential.slice(2)}`;
+  const evidenceFor = (b: Body, interimFile: boolean): Evidence => {
     const within = bounds(b, b.period);
-    const paid = b.leaves.reduce((sum, l) => sum + l.blocks, 0);
+    const paid = b.leaves.filter(isPool).reduce((sum, l) => sum + l.blocks, 0);
     const slot = 299_000_000 + within.last_block;
     return {
       first_block: within.first_block,
@@ -1759,10 +2023,16 @@ export function buildVectors(): Record<string, Vector[]> {
       cardano_snapshot: { slot: 128_000_000 + b.period, block_hash: labelHex(`cardano block for period ${b.period}`, 32) },
       blocks_paid: paid,
       blocks_unpaid: within.last_block - within.first_block + 1 - paid,
+      pools: b.pools,
+      stake: b.stake,
+      carry_in: b.carry_in,
+      payouts: interimFile
+        ? b.leaves.filter((l): l is DelegatorLeaf => !isPool(l)).map((l) => ({ index: l.index, address: payoutAddress(l.credential) }))
+        : [],
     };
   };
   const fileOf = (ctx: Context, b: Body, by: number[] = []): StatementFile => ({
-    version: 2,
+    version: 3,
     genesis_hash: ctx.genesis_hash,
     registry_policy: ctx.registry_policy,
     registry_name: ctx.registry_name,
@@ -1772,17 +2042,24 @@ export function buildVectors(): Record<string, Vector[]> {
     prev_digest: ctx.last_digest,
     rate: ctx.rate,
     period_cap: ctx.period_cap,
+    min_share: b.min_share,
     leaves: b.leaves,
     leaf_count: b.leaf_count,
     root: b.root,
     total: b.total,
     digest: digestOf(ctx, b).toString("hex"),
-    evidence: evidenceFor(b),
+    carry: b.carry,
+    evidence: evidenceFor(b, ctx.registry_policy === "00".repeat(28)),
     signatures: seal(ctx, b, by).signatures,
   });
   const fileCase = (name: string, file: StatementFile): Vector => ({ name, input: { statement: file }, expected: { text: statementText(file) } });
   const interim: Context = { ...context, registry_policy: "00".repeat(28), registry_name: "" };
   const fiveFile = fileOf(context, fiveBody);
+  const revisionThreeText = (() => {
+    const { min_share: _minShare, carry: _carry, evidence, ...rest } = JSON.parse(statementText(fiveFile));
+    const { pools: _pools, stake: _stake, carry_in: _carryIn, payouts: _payouts, ...oldEvidence } = evidence;
+    return `${JSON.stringify({ ...rest, version: 2, evidence: oldEvidence }, null, 2)}\n`;
+  })();
   const statementFile: Vector[] = [
     fileCase("period 7 as the builder writes it, unsigned", fiveFile),
     fileCase("the same statement with three signatures", fileOf(context, fiveBody, [0, 1, 2])),
@@ -1790,7 +2067,10 @@ export function buildVectors(): Record<string, Vector[]> {
     fileCase("every amount rounds to zero", fileOf(dustContext, dustBody)),
     fileCase("period_eras 1: period 38", fileOf(eraContext, eraBody)),
     fileCase("before a registry exists", fileOf(interim, fiveBody)),
+    fileCase("period 7 with delegator leaves and a carry", fileOf(context, delegatedBody)),
+    fileCase("before a registry exists, with the address of each delegator leaf", fileOf(interim, interimDelegatedBody)),
     { name: "a statement with a key this version does not define has no file", input: { statement: { ...fiveFile, note: "" } }, expected: { refused: "not-canonical" } },
+    { name: "a revision 3.1 statement file has no version 3 reading", input: { text: revisionThreeText }, expected: { refused: "not-canonical" } },
   ];
 
   const interimFields = (ctx: Context, b: Body) => {
@@ -1799,17 +2079,21 @@ export function buildVectors(): Record<string, Vector[]> {
       period_eras: ctx.period_eras, hold_blocks: ctx.hold_blocks,
       period: b.period, prev_digest: ctx.last_digest, root: b.root, total: b.total, leaf_count: b.leaf_count,
     };
-    return { ...fields, digest: blake2b(rootPreimage(fields), 32).toString("hex") };
+    return { ...fields, digest: blake2b(rootPreimage(fields), 32).toString("hex"), carry: [] as Carried[] };
   };
   const deploymentOnly: Deployment = { ...nft, registry_policy: "00".repeat(28), registry_name: "", period_eras: 5, hold_blocks: 14400 };
   const previous38 = interimFields({ ...interim, last_digest: "00".repeat(32) }, body(38, honest(2)));
   const sequenceCase = (name: string, input: object, expected: object): Vector => ({
     name,
-    input: { deployment: deploymentOnly, first_period: 38, previous: null, registry: null, ...input },
+    input: { deployment: deploymentOnly, first_period: 38, carry_start: 38, previous: null, registry: null, ...input },
     expected,
   });
-  const zero = { prev_digest: "00".repeat(32) };
-  const chained = { prev_digest: previous38.digest };
+  const zero = { prev_digest: "00".repeat(32), carry_in: [] };
+  const chained = { prev_digest: previous38.digest, carry_in: [] };
+  const owed: Carried[] = [{ credential: kb, amount: "77" }, { credential: sd, amount: "5" }];
+  const carrying38 = { ...previous38, carry: owed };
+  const registryDeployment: Deployment = { ...nft, period_eras: 5, hold_blocks: 14400 };
+  const registryFirst = (input: object) => ({ deployment: registryDeployment, first_period: 39, registry: { next_period: 39, last_digest: "00".repeat(32) }, ...input });
   const sequence: Vector[] = [
     sequenceCase("the first period chains from zero bytes", { period: 38 }, zero),
     sequenceCase("the next period chains from the previous statement file", { period: 39, previous: previous38 }, chained),
@@ -1823,6 +2107,13 @@ export function buildVectors(): Record<string, Vector[]> {
     sequenceCase("the previous file does not hash to its digest", { period: 39, previous: { ...previous38, total: "1" } }, { refused: "wrong-prev-digest" }),
     sequenceCase("the registry expects another period", { period: 39, previous: previous38, registry: { next_period: 40, last_digest: previous38.digest } }, { refused: "wrong-period" }),
     sequenceCase("the registry holds another digest", { period: 39, previous: previous38, registry: { next_period: 39, last_digest: context.last_digest } }, { refused: "wrong-prev-digest" }),
+    sequenceCase("the carry of the previous file is the carry in", { period: 39, previous: carrying38 }, { prev_digest: previous38.digest, carry_in: owed }),
+    sequenceCase("a registry's first period carries in the interim's last file", registryFirst({ period: 39, previous: carrying38 }), { prev_digest: "00".repeat(32), carry_in: owed }),
+    sequenceCase("a registry's first period with no interim file to carry from", registryFirst({ period: 39 }), { refused: "wrong-period" }),
+    sequenceCase("a registry's first period whose interim file does not hash to its digest", registryFirst({ period: 39, previous: { ...carrying38, total: "1" } }), { refused: "wrong-prev-digest" }),
+    sequenceCase("a previous file whose carry is out of order", { period: 39, previous: { ...carrying38, carry: [...owed].reverse() } }, { refused: "wrong-prev-digest" }),
+    sequenceCase("a previous file that carries nothing to a credential", { period: 39, previous: { ...carrying38, carry: [{ credential: kb, amount: "0" }] } }, { refused: "wrong-prev-digest" }),
+    sequenceCase("a carry that starts after the first period", { period: 38, carry_start: 39 }, { refused: "bad-parameters" }),
   ];
 
   const seats = Array.from({ length: 4 }, (_, i): Seat => ({
@@ -1919,6 +2210,11 @@ export function buildVectors(): Record<string, Vector[]> {
     input: { type: "claim", pot: potState, claim: c },
     expected: { refused },
   });
+  const refusedDelegatorClaim = (name: string, refused: string, c: unknown, withdrawals: string[]): Vector => ({
+    name,
+    input: { type: "claim", pot: pot(mixed, []), claim: c, withdrawals },
+    expected: { refused },
+  });
   const refusedFile = (name: string, refused: string, fileText: string): Vector => ({
     name,
     input: { type: "statement-file", text: fileText },
@@ -1932,7 +2228,7 @@ export function buildVectors(): Record<string, Vector[]> {
   const reindexed = (leaves: Leaf[]) => leaves.map((l, index) => ({ ...l, index }));
   const swapped = reindexed([five[1], five[0], ...five.slice(2)]);
   const duplicated = reindexed([five[0], five[0], ...five.slice(1)]);
-  const reserved = five.map((l) => (l.index === 2 ? { ...l, kind: 2 } : l));
+  const reserved = five.map((l) => (l.index === 2 ? { ...l, kind: 3 } : l));
   const zeroBlocks = five.map((l) => (l.index === 1 ? { ...l, blocks: 0, amount: "0" } : l));
   const overpaid = five.map((l) => (l.index === 0 ? { ...l, amount: (BigInt(l.amount) + 1n).toString() } : l));
   const otherGenesis: Context = { ...context, genesis_hash: labelHex("another genesis", 32) };
@@ -1942,6 +2238,45 @@ export function buildVectors(): Record<string, Vector[]> {
   const longEra = body(38, [{ kind: 1, index: 0, pool_id: cold[0].pool_id, blocks: 14401, amount: (14401n * RATE).toString() }], ONE_ERA);
 
   const fiveText = statementText(fiveFile);
+  const splitOf = (change: (division: Split) => void): Split => {
+    const division = structuredClone(delegated.division);
+    change(division);
+    return division;
+  };
+  const withLeaves = (leaves: Leaf[], division = delegated.division, under: Under = base) => seal(context, body(7, reindexed(leaves), under, division));
+  const poolPart = delegated.leaves.filter(isPool);
+  const delegatorPart = delegated.leaves.filter((l): l is DelegatorLeaf => !isPool(l));
+  const smallest = delegatorPart.reduce((least, l) => (BigInt(l.amount) < BigInt(least.amount) ? l : least));
+  const raised = (BigInt(smallest.amount) + 1n).toString();
+  const atCap: Context = { ...context, period_cap: sumAmounts(five.map((l) => BigInt(l.amount))).toString() };
+  const delegatorNegatives: Vector[] = [
+    refusedStatement("a delegator leaf ahead of a pool leaf", "unsorted-leaves", { context, statement: withLeaves([...poolPart.slice(0, 4), delegatorPart[0], poolPart[4], ...delegatorPart.slice(1)]) }),
+    refusedStatement("two delegator leaves for one credential", "duplicate-credential", { context, statement: withLeaves([...poolPart, delegatorPart[0], ...delegatorPart]) }),
+    refusedStatement("delegator leaves out of credential order", "unsorted-leaves", { context, statement: withLeaves([...poolPart, delegatorPart[1], delegatorPart[0], ...delegatorPart.slice(2)]) }),
+    refusedStatement("a delegator leaf whose credential tag is 3", "no-encoding", { context, statement: withLeaves([...poolPart, { ...delegatorPart[0], credential: `03${delegatorPart[0].credential.slice(2)}` }, ...delegatorPart.slice(1)]) }),
+    refusedStatement("a pool leaf that keeps less than its amount less what it delegated", "amount-mismatch", { context, statement: withLeaves(delegated.leaves, splitOf((d) => { d.pools[0].delegated = (BigInt(d.pools[0].delegated) - 1n).toString(); })) }),
+    refusedStatement("a fee that is not the fee of the pool's terms", "amount-mismatch", { context, statement: withLeaves(delegated.leaves, splitOf((d) => { d.pools[1].fee = (BigInt(d.pools[1].fee) + 1n).toString(); })) }),
+    refusedStatement("a margin below MIN_MARGIN_BPS with its own fee", "amount-mismatch", { context, statement: withLeaves(delegated.leaves, splitOf((d) => {
+      d.pools[0].value = "200";
+      d.pools[0].fee = feeOf({ mode: 0, value: 200n }, BigInt(d.pools[0].amount)).toString();
+    })) }),
+    refusedStatement("a pool that delegates more than its amount less its fee", "amount-mismatch", { context, statement: withLeaves(
+      delegated.leaves.map((l) => (isPool(l) && l.pool_id === five[4].pool_id ? { ...l, amount: (BigInt(feeOf(DEFAULT_TERMS, BigInt(five[4].amount))) - 1n).toString() } : l)),
+      splitOf((d) => { d.pools[4].delegated = (BigInt(d.pools[4].amount) - BigInt(d.pools[4].fee) + 1n).toString(); })) }),
+    refusedStatement("a statement under another min_share", "parameter-mismatch", { context, statement: withLeaves(delegated.leaves, delegated.division, { ...base, min_share: "2000000" }) }),
+    refusedStatement("a delegator leaf below min_share", "below-min-share", { context: { ...context, min_share: raised }, statement: withLeaves(delegated.leaves, delegated.division, { ...base, min_share: raised }) }),
+    refusedStatement("a total above the cap paid from the carry", "total-over-cap", { context: atCap, statement: seal(atCap, delegatedBody) }),
+    refusedStatement("a carry out of credential order", "carry-mismatch", { context, statement: withLeaves(delegated.leaves, splitOf((d) => { d.carry.reverse(); })) }),
+    refusedStatement("a carry entry of zero", "carry-mismatch", { context, statement: withLeaves(delegated.leaves, splitOf((d) => { d.carry.push({ credential: scriptCredential("delegator z"), amount: "0" }); })) }),
+    refusedStatement("delegator leaves and a carry that do not add up", "carry-mismatch", { context, statement: withLeaves(delegated.leaves, splitOf((d) => { d.carry_in = (BigInt(d.carry_in) + 1n).toString(); })) }),
+  ];
+  const delegatedText = statementText(fileOf(context, delegatedBody));
+  const interimText = statementText(fileOf(interim, interimDelegatedBody));
+  const reworked = (source: string, change: (file: any) => void) => {
+    const file = JSON.parse(source);
+    change(file);
+    return `${JSON.stringify(file, null, 2)}\n`;
+  };
   const reshaped = (change: (file: any) => void, indent = 2) => {
     const file = JSON.parse(fiveText);
     change(file);
@@ -1972,6 +2307,7 @@ export function buildVectors(): Record<string, Vector[]> {
     refusedStatement("swapped leaves", "unsorted-leaves", { context, statement: seal(context, body(7, swapped)) }),
     refusedStatement("duplicate leaf", "duplicate-pool", { context, statement: seal(context, body(7, duplicated)) }),
     refusedStatement("a leaf of the reserved kind", "reserved-kind", { context, statement: seal(context, body(7, reserved)) }),
+    ...delegatorNegatives,
     refusedStatement("a leaf whose index is not its position", "bad-index", { context, statement: seal(context, body(7, five.map((l) => ({ ...l, index: l.index + 1 })))) }),
     refusedStatement("a leaf with zero blocks", "zero-blocks", { context, statement: seal(context, body(7, zeroBlocks)) }),
     refusedStatement("a leaf paid one unit too much", "amount-mismatch", { context, statement: seal(context, body(7, overpaid)) }),
@@ -1990,7 +2326,13 @@ export function buildVectors(): Record<string, Vector[]> {
     refusedClaim("a leaf claimed with a larger amount", "proof-mismatch", fivePot, { ...claimOf(five, 0), amount: (BigInt(five[0].amount) + 1n).toString() }),
     refusedClaim("a leaf claimed for another pool", "proof-mismatch", fivePot, { ...claimOf(five, 0), pool_id: cold[7].pool_id }),
     refusedClaim("a proof from another period's tree", "proof-mismatch", fivePot, claimOf(honest(8), 0)),
-    refusedClaim("a claim of a reserved-kind leaf", "reserved-kind", fivePot, { ...claimOf(five, 2), kind: 2 }),
+    refusedClaim("a claim of a reserved-kind leaf", "reserved-kind", fivePot, { ...claimOf(five, 2), kind: 3 }),
+    refusedDelegatorClaim("a delegator claim with no withdrawal", "no-withdrawal", claimOf(mixed, 2), []),
+    refusedDelegatorClaim("a delegator claim that withdraws from another credential", "no-withdrawal", claimOf(mixed, 2), [credentialOf(mixed[3])]),
+    refusedDelegatorClaim("a pool leaf's proof presented as a delegator claim", "proof-mismatch",
+      { kind: 2, index: 0, credential: `01${mixedPools[0].pool_id}`, amount: mixedPools[0].amount, proof: merkle(mixed).proofs[0] }, [`01${mixedPools[0].pool_id}`]),
+    refusedDelegatorClaim("a delegator leaf claimed with a larger amount", "proof-mismatch", { ...claimOf(mixed, 3), amount: "2000001" }, [credentialOf(mixed[3])]),
+    refusedDelegatorClaim("a delegator leaf claimed for another credential", "proof-mismatch", { ...claimOf(mixed, 3), credential: credentialOf(mixed[2]) }, [credentialOf(mixed[2])]),
     refusedClaim("a padding position past the last leaf", "index-range", fivePot, { ...claimOf(five, 4), index: 5 }),
     refusedClaim("a second claim of the same leaf", "already-claimed", pot(five, [2]), claimOf(five, 2)),
     refusedClaim("a pot that holds less than the leaf", "over-remaining", { ...fivePot, remaining: (BigInt(five[0].amount) - 1n).toString() }, claimOf(five, 0)),
@@ -2013,6 +2355,20 @@ export function buildVectors(): Record<string, Vector[]> {
     refusedFile("evidence that names the head at the time of the run", "evidence-mismatch", reshaped((file) => { file.evidence.finalized_head.number += 1; })),
     refusedFile("evidence whose blocks do not add up to the period", "evidence-mismatch", reshaped((file) => { file.evidence.blocks_unpaid -= 1; })),
     refusedFile("evidence for another period's blocks", "evidence-mismatch", reshaped((file) => { file.evidence.first_block += 72000; file.evidence.last_block += 72000; })),
+    refusedFile("evidence whose pools do not follow the pool leaves", "evidence-mismatch", reworked(delegatedText, (file) => { file.evidence.pools.reverse(); })),
+    refusedFile("stake evidence that does not add up to a pool's blocks", "evidence-mismatch", reworked(delegatedText, (file) => { file.evidence.stake[0].blocks += 1; })),
+    refusedFile("stake evidence out of epoch order", "evidence-mismatch", reworked(delegatedText, (file) => {
+      const [first, second] = file.evidence.stake.slice(1, 3);
+      file.evidence.stake.splice(1, 2, second, first);
+    })),
+    refusedFile("stake evidence for a pool with no leaf", "evidence-mismatch", reworked(delegatedText, (file) => {
+      file.evidence.stake.push({ pool_id: "ff".repeat(28), epoch: 700, blocks: 1, active_stake: "0" });
+    })),
+    refusedFile("a registry statement that lists payouts", "evidence-mismatch", reworked(delegatedText, (file) => {
+      file.evidence.payouts = [{ index: 5, address: payoutAddress(file.leaves[5].credential) }];
+    })),
+    refusedFile("an interim statement with a delegator leaf it gives no address", "evidence-mismatch", reworked(interimText, (file) => { file.evidence.payouts.pop(); })),
+    refusedFile("an interim payout under another leaf's index", "evidence-mismatch", reworked(interimText, (file) => { file.evidence.payouts[0].index += 1; })),
     refusedRecords("a record left out of the file", "record-chain-broken", range(101, 108, withoutRecord(104))),
     refusedRecords("a record whose prev was changed", "record-hash-mismatch", range(101, 108, edited(104, (fields) => { fields.prev = "11".repeat(32); }))),
     refusedRecords("a record whose state root was changed", "header-hash-mismatch", range(101, 108, edited(104, (fields) => { fields.state_root = "22".repeat(32); }))),
@@ -2032,6 +2388,9 @@ export function buildVectors(): Record<string, Vector[]> {
     refusedRecords("a first record whose parent is not the previous period's last block", "broken-chain", { ...range(101, 108), parent_of_first: labelHex("another block 100", 32) }),
     refusedRecords("a last block the node did not finalize", "not-finalized", { ...range(101, 108), last_block_hash: labelHex("another block 108", 32) }),
   ];
+
+  const terms = termsVectors(nft.genesis_hash, cold);
+  const delegators = delegatorVectors(keyCredential, scriptCredential, cold.map((c) => c.pool_id));
 
   return {
     "leaf.json": leaf,
@@ -2059,8 +2418,340 @@ export function buildVectors(): Record<string, Vector[]> {
     "seal.json": sealVectors(),
     "registration.json": registrationVectors(),
     "period-fixture.json": [periodFixture().vector],
+    "terms.json": terms,
+    "delegators.json": delegators,
     "negative.json": negative,
   };
+}
+
+// TRM-1 to TRM-8 and ENC-17 to ENC-19.
+function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string }[]): Vector[] {
+  const genesis = hex(genesisHash);
+  const feeCase = (name: string, mode: number, value: bigint, amount: bigint): Vector => {
+    const refusal = termsRefusal(mode, value);
+    return {
+      name: `fee: ${name}`,
+      input: { op: "fee", mode, value: value.toString(), amount: amount.toString() },
+      expected: refusal === null ? { fee: feeOf({ mode, value }, amount).toString() } : { refused: refusal },
+    };
+  };
+  const addressCase = (name: string, chain: Buffer, networkId: number): Vector => {
+    const a = termsAddress(chain, networkId);
+    return {
+      name: `address: ${name}`,
+      input: { op: "address", genesis_hash: chain.toString("hex"), network_id: networkId },
+      expected: { tag: a.tag.toString("hex"), script: a.script.toString("hex"), script_hash: a.script_hash.toString("hex"), address: a.address.toString("hex") },
+    };
+  };
+  const messageCase = (name: string, d: { pool_id: string; mode: number; value: bigint; period: number; sequence: number }): Vector => ({
+    name: `message: ${name}`,
+    input: { op: "message", genesis_hash: genesisHash, ...d, value: d.value.toString() },
+    expected: { message: termsMessage(genesis, d).toString("hex") },
+  });
+
+  const PERIOD_MS = 432_000_000n;
+  const snapshotTimes = Array.from({ length: 6 }, (_, q) => 1_800_000_000_000n + BigInt(q) * PERIOD_MS);
+  const secrets = Array.from({ length: 7 }, (_, i) => secpSecret(`terms: cross-chain key of pool ${i}`));
+  const keyOf = (i: number) => secpPublic(secrets[i]).toString("hex");
+  const registrations: Registered[] = [
+    { cold_vkey: cold[0].vkey, cross_chain_key: keyOf(0), created: [100, 0, 0], spent: null },
+    { cold_vkey: cold[1].vkey, cross_chain_key: keyOf(1), created: [100, 1, 0], spent: null },
+    { cold_vkey: cold[2].vkey, cross_chain_key: keyOf(2), created: [300, 0, 0], spent: null },
+    { cold_vkey: cold[3].vkey, cross_chain_key: keyOf(3), created: [100, 2, 0], spent: [150, 0] },
+    { cold_vkey: cold[4].vkey, cross_chain_key: keyOf(4), created: [100, 3, 0], spent: [250, 0] },
+    { cold_vkey: cold[5].vkey, cross_chain_key: keyOf(5), created: [200, 0, 1], spent: null },
+  ];
+  const IN_PERIOD_2 = snapshotTimes[1] + 1_000_000n;
+  type Shape = { data?: PlutusData; kind?: "hash" | "none" };
+  const declarationCase = (
+    name: string,
+    o: { pool?: number; signer?: number; fields?: Partial<Declared>; signed?: Partial<Declared>; signedFor?: Buffer; time_ms?: bigint; position?: number[]; highS?: boolean; shape?: Shape; key?: Buffer },
+  ): Vector => {
+    const pool = o.pool ?? 0;
+    const signer = o.signer ?? pool;
+    const t: Declared = { pool_id: cold[pool].pool_id, mode: 0, value: 400n, period: 2, sequence: 1, ...o.fields };
+    const prehash = blake2b(termsMessage(o.signedFor ?? genesis, { ...t, ...o.signed }), 32);
+    const low = lowS(secpSign(secrets[signer], prehash, secpNonce(`terms: ${name}`)));
+    const signature = o.highS ? withS(low, SECP_N - bigEndianOf(low.subarray(32))) : low;
+    const key = o.key ?? secpPublic(secrets[signer]);
+    const data = o.shape?.data ?? termsDatum(t, key, signature);
+    const wellFormed = o.shape?.data === undefined && key.length === 33 && t.value <= MAX_AMOUNT;
+    const kind = o.shape?.kind ?? "inline";
+    const declaration: Declaration = {
+      datum: { kind, terms: t, cross_chain_key: key.toString("hex"), signature: signature.toString("hex"), data_ok: wellFormed },
+      position: o.position ?? [200, 1, 0],
+      time_ms: o.time_ms ?? IN_PERIOD_2,
+    };
+    const shown = kind === "inline" ? { kind, cbor: cborData(data).toString("hex") } : { kind };
+    return {
+      name: `declaration: ${name}`,
+      input: {
+        op: "declaration",
+        genesis_hash: genesisHash,
+        snapshot_times: snapshotTimes.map(String),
+        registrations,
+        declaration: { datum: shown, position: declaration.position, time_ms: declaration.time_ms.toString() },
+      },
+      expected: declarationVerdict(genesis, snapshotTimes, registrations, declaration),
+    };
+  };
+
+  const landed = (o: Partial<Landed> = {}): Landed => ({
+    pool_id: cold[0].pool_id, valid: true, landing: 3, sequence: 1, position: [300, 0, 0], mode: 0, value: 400n, ...o,
+  });
+  const inForceCase = (name: string, declarations: Landed[], period = 5, poolId = cold[0].pool_id): Vector => {
+    const chosen = termsInForce(poolId, period, declarations);
+    const t: Terms = chosen === null ? DEFAULT_TERMS : declarations[chosen];
+    return {
+      name: `in force: ${name}`,
+      input: { op: "in-force", pool_id: poolId, period, declarations: declarations.map((d) => ({ ...d, value: d.value.toString() })) },
+      expected: { mode: t.mode, value: t.value.toString(), declaration: chosen },
+    };
+  };
+
+  const MAINNET_PERIOD = 360_000_000_000n;
+  return [
+    feeCase("margin 250 on a mainnet period of 360000 cMATRA", 0, 250n, MAINNET_PERIOD),
+    feeCase("margin 250 rounds down", 0, 250n, 39n),
+    feeCase("margin 777 on an amount it does not divide", 0, 777n, 1_000_003n),
+    feeCase("margin 10000 takes the whole amount", 0, 10000n, 1_000_003n),
+    feeCase("margin 249 is below MIN_MARGIN_BPS", 0, 249n, MAINNET_PERIOD),
+    feeCase("margin 10001 is above MAX_MARGIN_BPS", 0, 10001n, MAINNET_PERIOD),
+    feeCase("flat below the 2.5% floor pays the floor", 1, 1_000_000n, MAINNET_PERIOD),
+    feeCase("flat above the floor and below the amount", 1, 50_000_000_000n, MAINNET_PERIOD),
+    feeCase("flat equal to the floor", 1, 9_000_000_000n, MAINNET_PERIOD),
+    feeCase("flat above the amount takes the whole amount", 1, 400_000_000_000n, MAINNET_PERIOD),
+    feeCase("flat 0 pays the floor", 1, 0n, MAINNET_PERIOD),
+    feeCase("flat MAX_AMOUNT on MAX_AMOUNT", 1, MAX_AMOUNT, MAX_AMOUNT),
+    feeCase("margin 9999 on MAX_AMOUNT, past 64 bits", 0, 9999n, MAX_AMOUNT),
+    feeCase("margin on an amount of zero", 0, 600n, 0n),
+    feeCase("flat on an amount of zero", 1, 5n, 0n),
+    feeCase("flat above MAX_AMOUNT", 1, MAX_AMOUNT + 1n, MAINNET_PERIOD),
+    feeCase("mode 2 is not a mode", 2, 250n, MAINNET_PERIOD),
+    addressCase("the vectors' chain on the test networks", genesis, 0),
+    addressCase("the vectors' chain on mainnet", genesis, 1),
+    addressCase("another chain has another address", label("another genesis", 32), 0),
+    { name: "address: network id 2 is not a Cardano network", input: { op: "address", genesis_hash: genesisHash, network_id: 2 }, expected: { refused: "bad-parameters" } },
+    messageCase("margin 250", { pool_id: cold[0].pool_id, mode: 0, value: 250n, period: 2, sequence: 0 }),
+    messageCase("flat with the largest values", { pool_id: cold[1].pool_id, mode: 1, value: MAX_AMOUNT, period: 2 ** 32 - 1, sequence: 2 ** 32 - 1 }),
+    {
+      name: "message: a period past u32 has no encoding",
+      input: { op: "message", genesis_hash: genesisHash, pool_id: cold[0].pool_id, mode: 0, value: "250", period: 2 ** 32, sequence: 0 },
+      expected: { refused: "no-encoding" },
+    },
+    declarationCase("a margin declaration by the pool's registered key", {}),
+    declarationCase("a flat declaration", { fields: { mode: 1, value: 5_000_000_000n } }),
+    declarationCase("one that lands exactly at the snapshot time of its period", { time_ms: snapshotTimes[2] }),
+    declarationCase("one millisecond late, it lands in the next period and names the wrong one", { time_ms: snapshotTimes[2] + 1n }),
+    declarationCase("one that lands late and names the period it lands in", { time_ms: snapshotTimes[2] + 1n, fields: { period: 3 } }),
+    declarationCase("one made before the first snapshot lands in period 0", { time_ms: snapshotTimes[0] - PERIOD_MS, fields: { period: 0 } }),
+    declarationCase("a datum by hash is not read", { shape: { kind: "hash" } }),
+    declarationCase("an output with no datum", { shape: { kind: "none" } }),
+    declarationCase("a datum of another shape", { shape: { data: con(0, hex(cold[0].pool_id), 0n, 400n) } }),
+    declarationCase("a 32-byte cross-chain key is not a terms datum", { key: secpPublic(secrets[0]).subarray(1) }),
+    declarationCase("a flat value above MAX_AMOUNT is not a terms datum", { fields: { mode: 1, value: MAX_AMOUNT + 1n } }),
+    declarationCase("mode 2", { fields: { mode: 2 } }),
+    declarationCase("mode 2 with a signature over other terms: the mode is checked first", { fields: { mode: 2 }, signed: { sequence: 9 } }),
+    declarationCase("margin 249", { fields: { value: 249n } }),
+    declarationCase("margin 10001", { fields: { value: 10001n } }),
+    declarationCase("signed over another sequence", { signed: { sequence: 2 } }),
+    declarationCase("signed for another chain", { signedFor: label("another genesis", 32) }),
+    declarationCase("a high-s signature is valid", { highS: true }),
+    declarationCase("a key that a registration binds to another pool", { signer: 1 }),
+    declarationCase("a key registered after the declaration", { pool: 2 }),
+    declarationCase("a key whose registration was spent before the declaration", { pool: 3 }),
+    declarationCase("a key whose registration was spent after the declaration", { pool: 4 }),
+    declarationCase("a registration earlier in the same block", { pool: 5 }),
+    declarationCase("a key nobody registered", { pool: 6 }),
+    inForceCase("a pool that never declared has margin 250", []),
+    inForceCase("a declaration that landed one period ago does not apply yet", [landed({ landing: 4 })]),
+    inForceCase("a declaration that landed two periods ago applies", [landed({ landing: 3, mode: 1, value: 7_000_000n })]),
+    inForceCase("the latest landing wins", [landed({ landing: 1, sequence: 9 }), landed({ landing: 3, value: 900n })]),
+    inForceCase("in one period the greater sequence wins over the later position", [landed({ sequence: 5, position: [300, 0, 0] }), landed({ sequence: 4, value: 900n, position: [320, 0, 0] })]),
+    inForceCase("equal sequences, the later position wins", [landed({ position: [300, 1, 0] }), landed({ value: 900n, position: [300, 1, 1] })]),
+    inForceCase("an invalid declaration is ignored and the earlier terms stand", [landed({ landing: 2, value: 300n }), landed({ valid: false, value: 10000n })]),
+    inForceCase("another pool's declaration does not apply", [landed({ pool_id: cold[1].pool_id })]),
+    inForceCase("a newer declaration not yet in force leaves the older one", [landed({ landing: 1, value: 300n }), landed({ landing: 4, value: 900n })]),
+    inForceCase("periods 0 and 1 have the default whatever landed", [landed({ landing: 0 })], 1),
+  ];
+}
+
+// DLG-1, DLG-3, DLG-5 to DLG-10, ENC-16 and INT-2.
+function delegatorVectors(keyCredential: (name: string) => string, scriptCredential: (name: string) => string, pools: string[]): Vector[] {
+  const MAINNET = { cardano_first_epoch: 208, cardano_first_epoch_ms: 1_596_059_091_000n, cardano_epoch_ms: 432_000_000n };
+  const PREPROD = { cardano_first_epoch: 4, cardano_first_epoch_ms: 1_655_769_600_000n, cardano_epoch_ms: 432_000_000n };
+  const firstSlot = (epoch: number, c: typeof MAINNET) => {
+    const start = c.cardano_first_epoch_ms + BigInt(epoch - c.cardano_first_epoch) * c.cardano_epoch_ms;
+    return (start + 5999n) / 6000n;
+  };
+  const epochCase = (name: string, slot: bigint, c = MAINNET): Vector => {
+    const epoch = epochOf(slot, c);
+    return {
+      name: `epoch: ${name}`,
+      input: { op: "epoch", slot: slot.toString(), cardano_first_epoch: c.cardano_first_epoch, cardano_first_epoch_ms: c.cardano_first_epoch_ms.toString(), cardano_epoch_ms: c.cardano_epoch_ms.toString() },
+      expected: epoch === null ? { refused: "epoch-range" } : { epoch },
+    };
+  };
+
+  const [a, b, c, d, e] = ["a", "b", "c", "d", "e"].map((name) => keyCredential(`split holder ${name}`));
+  const s = scriptCredential("split holder s");
+  type Epoch = { epoch: number; blocks: number; stake: [string, bigint][]; certified?: bigint };
+  const splitInput = (amount: bigint, t: Terms, epochs: Epoch[]) => ({
+    op: "split",
+    amount: amount.toString(),
+    terms: { mode: t.mode, value: t.value.toString() },
+    epochs: epochs.map((x) => ({
+      epoch: x.epoch,
+      blocks: x.blocks,
+      stake: x.stake.map(([credential, stake]) => ({ credential, amount: stake.toString() })),
+      certified: (x.certified ?? x.stake.reduce((sum, [, stake]) => sum + stake, 0n)).toString(),
+    })),
+  });
+  const splitCase = (name: string, amount: bigint, t: Terms, epochs: Epoch[]): Vector => {
+    const result = split(amount, t, epochs.map((x) => ({ epoch: x.epoch, blocks: x.blocks, stake: x.stake.map(([credential, stake]) => ({ credential, amount: stake })) })));
+    return {
+      name: `split: ${name}`,
+      input: splitInput(amount, t, epochs),
+      expected: {
+        fee: result.fee.toString(),
+        delegated: result.delegated.toString(),
+        pool_leaf: result.pool_leaf.toString(),
+        shares: result.shares.map(([credential, share]) => ({ credential, amount: share.toString() })),
+      },
+    };
+  };
+  const refusedSplit = (name: string, amount: bigint, epochs: Epoch[]): Vector => ({
+    name: `split: ${name}`,
+    input: splitInput(amount, DEFAULT_TERMS, epochs),
+    expected: { refused: "stake-mismatch" },
+  });
+  const ADA = 1_000_000n;
+
+  const selectCase = (name: string, o: Omit<Selection, "fresh" | "carry_in" | "addressed"> & { fresh: [string, bigint][]; carry_in: [string, bigint][]; addressed: string[] | null }): Vector => {
+    const chosen = select({ ...o, fresh: new Map(o.fresh), carry_in: new Map(o.carry_in), addressed: o.addressed === null ? null : new Set(o.addressed) });
+    const listed = (entries: [string, bigint][]) => entries.map(([credential, amount]) => ({ credential, amount: amount.toString() }));
+    const encodable = chosen.carry.every(([, amount]) => amount <= MAX_AMOUNT);
+    return {
+      name: `select: ${name}`,
+      input: {
+        op: "select", max_leaves: o.max_leaves, pool_leaves: o.pool_leaves, period_cap: o.period_cap.toString(), pools_total: o.pools_total.toString(),
+        min_share: o.min_share.toString(), fresh: listed(o.fresh), carry_in: listed(o.carry_in), addressed: o.addressed,
+      },
+      expected: encodable
+        ? { leaves: listed(chosen.leaves), carry: listed(chosen.carry), carry_digest: carryDigest(chosen.carry).toString("hex") }
+        : { refused: "no-encoding" },
+    };
+  };
+  const room = { max_leaves: 1024, pool_leaves: 3, period_cap: 1_000_000_000n, pools_total: 900_000_000n, min_share: 1_000n };
+  const carryCase = (name: string, carry: [string, bigint][], refused?: string): Vector => ({
+    name: `carry digest: ${name}`,
+    input: { op: "carry-digest", carry: carry.map(([credential, amount]) => ({ credential, amount: amount.toString() })) },
+    expected: refused ? { refused } : { digest: carryDigest(carry).toString("hex") },
+  });
+
+  const k = keyCredential("interim holder");
+  const base = (payment: string, stake = k, networkId = 0) => `0${networkId}${labelHex(`payment key ${payment}`, 28)}${stake.slice(2)}`;
+  const [paying, alsoPaying, notPaying] = pools;
+  const SNAPSHOT = 1_800_000_000_000n;
+  type Tx = { position: number[]; time_ms?: bigint; certificates: Certificate[]; inputs: [string, bigint][] };
+  const delegate = (pool: string, kind = 2, credential = k): Certificate => ({ kind, credential, pool_id: pool });
+  const interimCase = (name: string, txs: Tx[], o: { credential?: string; network_id?: number } = {}): Vector => {
+    const transactions: Delegation[] = txs.map((tx) => ({
+      position: tx.position,
+      time_ms: tx.time_ms ?? SNAPSHOT - 1_000_000n,
+      certificates: tx.certificates,
+      inputs: tx.inputs.map(([address, lovelace]) => ({ address, lovelace })),
+    }));
+    const credential = o.credential ?? k;
+    const networkId = o.network_id ?? 0;
+    return {
+      name: `interim address: ${name}`,
+      input: {
+        op: "interim-address", credential, network_id: networkId, snapshot_time_ms: SNAPSHOT.toString(), paying_pools: [paying, alsoPaying],
+        transactions: transactions.map((tx) => ({ ...tx, time_ms: tx.time_ms.toString(), inputs: tx.inputs.map((i) => ({ address: i.address, lovelace: i.lovelace.toString() })) })),
+      },
+      expected: { address: interimAddress(credential, networkId, SNAPSHOT, new Set([paying, alsoPaying]), transactions) },
+    };
+  };
+  const earlier: Tx = { position: [100, 0], certificates: [delegate(paying)], inputs: [[base("first"), 50n * ADA]] };
+  const later: Tx = { position: [200, 3], certificates: [delegate(alsoPaying)], inputs: [[base("second"), 10n * ADA]] };
+
+  return [
+    epochCase("mainnet, the first slot of Shelley is epoch 208", firstSlot(208, MAINNET)),
+    epochCase("mainnet, the first slot of epoch 600", firstSlot(600, MAINNET)),
+    epochCase("mainnet, the last slot of epoch 599", firstSlot(600, MAINNET) - 1n),
+    epochCase("preprod, the first slot of epoch 4", firstSlot(4, PREPROD), PREPROD),
+    epochCase("preprod, a slot late in epoch 300", firstSlot(301, PREPROD) - 7n, PREPROD),
+    epochCase("a slot before the first epoch", firstSlot(208, MAINNET) - 1n),
+    epochCase("an epoch past u32", 1_000_000_000_000_000n),
+    splitCase("one epoch, three credentials, the default margin", 3_000_000_000n, DEFAULT_TERMS, [{ epoch: 700, blocks: 1200, stake: [[a, 6_000_000n * ADA], [b, 2_000_000n * ADA], [c, 1_000n * ADA]] }]),
+    splitCase("the remainder of each floor stays in the pool leaf", 1_000_003n, DEFAULT_TERMS, [{ epoch: 700, blocks: 7, stake: [[a, 3n], [b, 3n], [c, 1n]] }]),
+    splitCase("two epochs, a credential that moved away and one that joined", 9_185_000_000n, { mode: 0, value: 500n }, [
+      { epoch: 700, blocks: 1674, stake: [[a, 3_000_000n * ADA], [b, 1_000_000n * ADA]] },
+      { epoch: 701, blocks: 2000, stake: [[a, 3_000_000n * ADA], [c, 4_000_000n * ADA]] },
+    ]),
+    splitCase("blocks in an epoch with no active stake stay in the pool leaf", 5_000_000_000n, DEFAULT_TERMS, [
+      { epoch: 700, blocks: 500, stake: [] },
+      { epoch: 701, blocks: 1500, stake: [[a, 1_000n * ADA], [s, 3_000n * ADA]] },
+    ]),
+    splitCase("a pool with no active stake keeps its whole amount", 5_000_000_000n, DEFAULT_TERMS, [{ epoch: 700, blocks: 2000, stake: [] }]),
+    splitCase("a credential with zero stake has no share", 5_000_000_000n, DEFAULT_TERMS, [{ epoch: 700, blocks: 2000, stake: [[a, 0n], [b, 9n * ADA]] }]),
+    splitCase("a flat fee below the floor pays the floor", 9_185_000_000n, { mode: 1, value: 1n }, [{ epoch: 700, blocks: 3674, stake: [[a, ADA], [b, 7n * ADA]] }]),
+    splitCase("a flat fee above the amount leaves nothing to delegate", 9_185_000_000n, { mode: 1, value: 10_000_000_000n }, [{ epoch: 700, blocks: 3674, stake: [[a, ADA]] }]),
+    splitCase("margin 10000 leaves nothing to delegate", 9_185_000_000n, { mode: 0, value: 10000n }, [{ epoch: 700, blocks: 3674, stake: [[a, ADA]] }]),
+    splitCase("flooring once per credential pays more than flooring each block", 10_000n, DEFAULT_TERMS, [
+      { epoch: 700, blocks: 4, stake: [[a, 1n], [b, 1n], [c, 1n]] },
+      { epoch: 701, blocks: 3, stake: [[a, 2n], [d, 1n]] },
+    ]),
+    splitCase("mainnet sizes are exact past 64 bits", 360_000_000_000n, { mode: 0, value: 333n }, [
+      { epoch: 700, blocks: 30000, stake: [[a, 31_000_000n * ADA], [b, 7_777_777n * ADA + 1n], [s, 123n]] },
+      { epoch: 701, blocks: 42000, stake: [[a, 30_000_000n * ADA], [e, 9_999_999n * ADA]] },
+    ]),
+    refusedSplit("stake Mithril does not certify", 5_000_000_000n, [{ epoch: 700, blocks: 2000, stake: [[a, 1_000n * ADA]], certified: 1_000n * ADA + 1n }]),
+    refusedSplit("a source that lost a pool's stake", 5_000_000_000n, [{ epoch: 700, blocks: 2000, stake: [], certified: 1_000n * ADA }]),
+    refusedSplit("a source that lists one credential twice", 5_000_000_000n, [{ epoch: 700, blocks: 2000, stake: [[a, 1_000n * ADA], [a, 1_000n * ADA]] }]),
+    selectCase("every credential at or above min_share gets a leaf", { ...room, fresh: [[a, 5_000n], [b, 1_000n], [s, 70_000n]], carry_in: [], addressed: null }),
+    selectCase("a share below min_share is carried", { ...room, fresh: [[a, 5_000n], [b, 999n]], carry_in: [], addressed: null }),
+    selectCase("a carry that reaches min_share is paid with the fresh share", { ...room, fresh: [[a, 5_000n], [b, 400n]], carry_in: [[b, 600n]], addressed: null }),
+    selectCase("a carried amount alone is paid", { ...room, fresh: [[a, 5_000n]], carry_in: [[c, 2_500n]], addressed: null }),
+    selectCase("with one slot left the largest debt is paid and the rest carried", { ...room, max_leaves: 4, fresh: [[a, 5_000n], [b, 3_000n]], carry_in: [[b, 2_001n]], addressed: null }),
+    selectCase("equal debts take slots in credential order", { ...room, max_leaves: 4, fresh: [[b, 5_000n], [a, 5_000n]], carry_in: [], addressed: null }),
+    selectCase("the cap limits what the carry releases", { ...room, pools_total: 999_996_000n, fresh: [[a, 5_000n], [b, 900n]], carry_in: [[a, 9_000n]], addressed: null }),
+    selectCase("a release too small to reach min_share carries all of it", { ...room, pools_total: 1_000_000_000n, fresh: [[a, 300n]], carry_in: [[a, 9_000n]], addressed: null }),
+    selectCase("interim, a credential with an address is paid and one without is carried", { ...room, fresh: [[a, 5_000n], [s, 70_000n]], carry_in: [], addressed: [a] }),
+    selectCase("interim, a credential with no address is carried whatever it is owed", { ...room, fresh: [[a, 5_000n], [s, 70_000n]], carry_in: [[b, 9_000n]], addressed: [] }),
+    selectCase("nothing to pay and nothing owed", { ...room, fresh: [], carry_in: [], addressed: null }),
+    selectCase("a carry past MAX_AMOUNT has no encoding", { ...room, pools_total: 1_000_000_000n, fresh: [[a, 10n]], carry_in: [[a, MAX_AMOUNT - 5n]], addressed: null }),
+    carryCase("the empty list", []),
+    carryCase("a key credential sorts before a script credential", [[a, 77n], [s, 5n]]),
+    carryCase("entries out of order have no digest", [[s, 5n], [a, 77n]], "carry-mismatch"),
+    carryCase("an entry of zero has no digest", [[a, 0n]], "carry-mismatch"),
+    interimCase("the latest delegation to a pool with a share", [earlier, later]),
+    interimCase("a later delegation to a pool with no share is passed over", [earlier, later, { position: [300, 0], certificates: [delegate(notPaying)], inputs: [[base("third"), 90n * ADA]] }]),
+    interimCase("a delegation after the snapshot is not read", [earlier, later, { position: [400, 0], time_ms: SNAPSHOT + 1n, certificates: [delegate(paying)], inputs: [[base("fourth"), 90n * ADA]] }]),
+    interimCase("the input with the most lovelace", [{ position: [100, 0], certificates: [delegate(paying)], inputs: [[base("x"), 5n * ADA], [base("y"), 9n * ADA], [base("z"), 7n * ADA]] }]),
+    interimCase("between equal inputs the first wins", [earlier, { position: [200, 0], certificates: [delegate(paying)], inputs: [[base("x"), 8n * ADA], [base("y"), 8n * ADA]] }]),
+    interimCase("inputs with another stake key, no stake key or a script payment are not read", [{
+      position: [100, 0],
+      certificates: [delegate(paying)],
+      inputs: [
+        [base("other", keyCredential("another holder")), 100n * ADA],
+        [`60${labelHex("payment key enterprise", 28)}`, 100n * ADA],
+        [`10${labelHex("payment script", 28)}${k.slice(2)}`, 100n * ADA],
+        [base("own"), ADA],
+      ],
+    }]),
+    interimCase("a script credential has none", [{ position: [100, 0], certificates: [delegate(paying, 2, s)], inputs: [[base("script", s), 9n * ADA]] }], { credential: s }),
+    interimCase("a delegation funded from an exchange has none", [{ position: [100, 0], certificates: [delegate(paying)], inputs: [[base("exchange", keyCredential("exchange")), 900n * ADA]] }]),
+    interimCase("a credential that delegated only to a pool with no share has none", [{ position: [100, 0], certificates: [delegate(notPaying)], inputs: [[base("first"), 9n * ADA]] }]),
+    interimCase("certificate kinds 11 and 13 delegate, and a later vote delegation does not", [
+      { position: [100, 0], certificates: [delegate(paying, 11)], inputs: [[base("registered"), 9n * ADA]] },
+      { position: [150, 0], certificates: [delegate(alsoPaying, 13)], inputs: [[base("voted"), 9n * ADA]] },
+      { position: [200, 0], certificates: [{ kind: 9, credential: k, pool_id: "" }], inputs: [[base("vote only"), 9n * ADA]] },
+    ]),
+    interimCase("certificate kind 10 delegates", [earlier, { position: [300, 0], certificates: [delegate(paying, 10)], inputs: [[base("kind 10"), 9n * ADA]] }]),
+    interimCase("a mainnet base address", [{ position: [100, 0], certificates: [delegate(paying)], inputs: [[base("mainnet", k, 1), 9n * ADA], [base("testnet", k, 0), 90n * ADA]] }], { network_id: 1 }),
+  ];
 }
 
 export const serialize = (vectors: Vector[]) => `${JSON.stringify(vectors, null, 2)}\n`;

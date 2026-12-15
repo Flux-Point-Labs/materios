@@ -1813,5 +1813,268 @@
       },
       "cbor": "d87b80"
     }
+  },
+  {
+    "name": "ClaimDelegator of a stake key's leaf to a base address",
+    "input": {
+      "type": "pot-redeemer",
+      "value": {
+        "name": "ClaimDelegator",
+        "index": 2,
+        "credential": {
+          "kind": "key",
+          "hash": "482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616"
+        },
+        "amount": "4321000000",
+        "proof": [
+          "1c357965c1607133de97fdbdf1063ba604e65c74df0ae640639491b048af04d3",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ],
+        "beneficiary": {
+          "payment": {
+            "kind": "key",
+            "hash": "ebc7bfd310bcd70160a1219dacf895f890a64dba50c762b874661e1e"
+          },
+          "stake": {
+            "kind": "key",
+            "hash": "482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616"
+          }
+        }
+      }
+    },
+    "expected": {
+      "data": {
+        "constructor": 3,
+        "fields": [
+          {
+            "int": "2"
+          },
+          {
+            "constructor": 0,
+            "fields": [
+              {
+                "bytes": "482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616"
+              }
+            ]
+          },
+          {
+            "int": "4321000000"
+          },
+          {
+            "list": [
+              {
+                "bytes": "1c357965c1607133de97fdbdf1063ba604e65c74df0ae640639491b048af04d3"
+              },
+              {
+                "bytes": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985"
+              },
+              {
+                "bytes": "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+              }
+            ]
+          },
+          {
+            "constructor": 0,
+            "fields": [
+              {
+                "constructor": 0,
+                "fields": [
+                  {
+                    "bytes": "ebc7bfd310bcd70160a1219dacf895f890a64dba50c762b874661e1e"
+                  }
+                ]
+              },
+              {
+                "constructor": 0,
+                "fields": [
+                  {
+                    "constructor": 0,
+                    "fields": [
+                      {
+                        "constructor": 0,
+                        "fields": [
+                          {
+                            "bytes": "482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "cbor": "d87c9f02d8799f581c482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616ff1b00000001018d3a409f58201c357965c1607133de97fdbdf1063ba604e65c74df0ae640639491b048af04d35820b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985582009796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507ffd8799fd8799f581cebc7bfd310bcd70160a1219dacf895f890a64dba50c762b874661e1effd8799fd8799fd8799f581c482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616ffffffffff"
+    }
+  },
+  {
+    "name": "ClaimDelegator of a stake script's leaf to a script address",
+    "input": {
+      "type": "pot-redeemer",
+      "value": {
+        "name": "ClaimDelegator",
+        "index": 4,
+        "credential": {
+          "kind": "script",
+          "hash": "c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616"
+        },
+        "amount": "1500000",
+        "proof": [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa",
+          "d09d44b07b69b8964ad003b5212c792aeb682600593c1106674a72a1fc560e9e"
+        ],
+        "beneficiary": {
+          "payment": {
+            "kind": "script",
+            "hash": "dbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcba"
+          },
+          "stake": null
+        }
+      }
+    },
+    "expected": {
+      "data": {
+        "constructor": 3,
+        "fields": [
+          {
+            "int": "4"
+          },
+          {
+            "constructor": 1,
+            "fields": [
+              {
+                "bytes": "c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616"
+              }
+            ]
+          },
+          {
+            "int": "1500000"
+          },
+          {
+            "list": [
+              {
+                "bytes": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa"
+              },
+              {
+                "bytes": "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa"
+              },
+              {
+                "bytes": "d09d44b07b69b8964ad003b5212c792aeb682600593c1106674a72a1fc560e9e"
+              }
+            ]
+          },
+          {
+            "constructor": 0,
+            "fields": [
+              {
+                "constructor": 1,
+                "fields": [
+                  {
+                    "bytes": "dbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcba"
+                  }
+                ]
+              },
+              {
+                "constructor": 1,
+                "fields": []
+              }
+            ]
+          }
+        ]
+      },
+      "cbor": "d87c9f04d87a9f581cc5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616ff1a0016e3609f5820bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa5820232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa5820d09d44b07b69b8964ad003b5212c792aeb682600593c1106674a72a1fc560e9effd8799fd87a9f581cdbd70e5f571dc4c2b904b78b0b12117959881633355806e8042cbcbaffd87a80ffff"
+    }
+  },
+  {
+    "name": "the terms datum of a margin declaration",
+    "input": {
+      "type": "terms-datum",
+      "value": {
+        "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+        "mode": 0,
+        "value": "400",
+        "period": 2,
+        "sequence": 1,
+        "cross_chain_key": "02e4505e71c21035e92ae456a09c85e1c095f3330c2008d6c8d4c08aa8941ccc7a",
+        "signature": "3e31d104078f85d29c2e62de424a05669c788d7e586965cb463a877f45d1e4c65f676779e317cce075ff808f67156ded8841b0398efbd2527384c2a31808d810"
+      }
+    },
+    "expected": {
+      "data": {
+        "constructor": 0,
+        "fields": [
+          {
+            "bytes": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
+          },
+          {
+            "int": "0"
+          },
+          {
+            "int": "400"
+          },
+          {
+            "int": "2"
+          },
+          {
+            "int": "1"
+          },
+          {
+            "bytes": "02e4505e71c21035e92ae456a09c85e1c095f3330c2008d6c8d4c08aa8941ccc7a"
+          },
+          {
+            "bytes": "3e31d104078f85d29c2e62de424a05669c788d7e586965cb463a877f45d1e4c65f676779e317cce075ff808f67156ded8841b0398efbd2527384c2a31808d810"
+          }
+        ]
+      },
+      "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001901900201582102e4505e71c21035e92ae456a09c85e1c095f3330c2008d6c8d4c08aa8941ccc7a58403e31d104078f85d29c2e62de424a05669c788d7e586965cb463a877f45d1e4c65f676779e317cce075ff808f67156ded8841b0398efbd2527384c2a31808d810ff"
+    }
+  },
+  {
+    "name": "the terms datum of a flat declaration with the largest values",
+    "input": {
+      "type": "terms-datum",
+      "value": {
+        "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+        "mode": 1,
+        "value": "9223372036854775807",
+        "period": 4294967295,
+        "sequence": 4294967295,
+        "cross_chain_key": "03c6c2390005ffd77ae0428fcafa2aab64cc96bb8a9531a1fc1d66933605b966ef",
+        "signature": "b66a39b0f75feb26fe86eaf7f5d308162f84dc7923499990ec6ce95b7dfc6f741cb64f339a8dc0991aee172ea4f88164576ab2763cb3972a9510a07cfdfe8c0d"
+      }
+    },
+    "expected": {
+      "data": {
+        "constructor": 0,
+        "fields": [
+          {
+            "bytes": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
+          },
+          {
+            "int": "1"
+          },
+          {
+            "int": "9223372036854775807"
+          },
+          {
+            "int": "4294967295"
+          },
+          {
+            "int": "4294967295"
+          },
+          {
+            "bytes": "03c6c2390005ffd77ae0428fcafa2aab64cc96bb8a9531a1fc1d66933605b966ef"
+          },
+          {
+            "bytes": "b66a39b0f75feb26fe86eaf7f5d308162f84dc7923499990ec6ce95b7dfc6f741cb64f339a8dc0991aee172ea4f88164576ab2763cb3972a9510a07cfdfe8c0d"
+          }
+        ]
+      },
+      "cbor": "d8799f581c1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d011b7fffffffffffffff1affffffff1affffffff582103c6c2390005ffd77ae0428fcafa2aab64cc96bb8a9531a1fc1d66933605b966ef5840b66a39b0f75feb26fe86eaf7f5d308162f84dc7923499990ec6ce95b7dfc6f741cb64f339a8dc0991aee172ea4f88164576ab2763cb3972a9510a07cfdfe8c0dff"
+    }
   }
 ]

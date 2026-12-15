@@ -19,12 +19,14 @@
         ],
         "threshold": 3,
         "rate": "2500000",
-        "period_cap": "1000000000000"
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 7,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -65,6 +67,50 @@
         "leaf_count": 5,
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "3000000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "75000000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "6092500000",
+            "mode": 0,
+            "value": "250",
+            "fee": "152312500",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "amount": "9185000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "229625000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "amount": "12277500000",
+            "mode": 0,
+            "value": "250",
+            "fee": "306937500",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "amount": "15370000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "384250000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -85,7 +131,7 @@
       "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -94,7 +140,8 @@
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
         "leaves": 5,
-        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705"
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "pot"
     }
@@ -119,12 +166,14 @@
         ],
         "threshold": 3,
         "rate": "2500000",
-        "period_cap": "1000000000000"
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 7,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -165,6 +214,50 @@
         "leaf_count": 5,
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "3000000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "75000000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "6092500000",
+            "mode": 0,
+            "value": "250",
+            "fee": "152312500",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "amount": "9185000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "229625000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "amount": "12277500000",
+            "mode": 0,
+            "value": "250",
+            "fee": "306937500",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "amount": "15370000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "384250000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -193,7 +286,7 @@
       "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -202,7 +295,8 @@
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
         "leaves": 5,
-        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705"
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "pot"
     }
@@ -227,12 +321,14 @@
         ],
         "threshold": 3,
         "rate": "2500000",
-        "period_cap": "1000000000000"
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 0,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -245,6 +341,18 @@
         "leaf_count": 1,
         "root": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
         "total": "3000000000",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "3000000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "75000000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -265,7 +373,7 @@
       "digest": "3e4b6b0e383901a230be131cb0f5d46da4617f764b72a1727863384e04376ede",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -274,7 +382,8 @@
         "root": "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
         "total": "3000000000",
         "leaves": 1,
-        "digest": "3e4b6b0e383901a230be131cb0f5d46da4617f764b72a1727863384e04376ede"
+        "digest": "3e4b6b0e383901a230be131cb0f5d46da4617f764b72a1727863384e04376ede",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "pot"
     }
@@ -299,16 +408,21 @@
         ],
         "threshold": 3,
         "rate": "2500000",
-        "period_cap": "1000000000000"
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 8,
+        "min_share": "1000000",
         "leaves": [],
         "leaf_count": 0,
         "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
         "total": "0",
+        "pools": [],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -329,7 +443,7 @@
       "digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -338,7 +452,8 @@
         "root": "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
         "total": "0",
         "leaves": 0,
-        "digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df"
+        "digest": "a8923df212385551931f2bf059eda9f52df5d39207efa5f85fc73d5da5ba35df",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "empty"
     }
@@ -363,12 +478,14 @@
         ],
         "threshold": 3,
         "rate": "2500000",
-        "period_cap": "10000000007"
+        "period_cap": "10000000007",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 7,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -409,6 +526,50 @@
         "leaf_count": 5,
         "root": "87c99050df705d17c39677562c2088fae83dc6a90795b49987a4bef72fbb4794",
         "total": "10000000005",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "653238977",
+            "mode": 0,
+            "value": "250",
+            "fee": "16330974",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "1326619489",
+            "mode": 0,
+            "value": "250",
+            "fee": "33165487",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "amount": "2000000001",
+            "mode": 0,
+            "value": "250",
+            "fee": "50000000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "amount": "2673380513",
+            "mode": 0,
+            "value": "250",
+            "fee": "66834512",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "amount": "3346761025",
+            "mode": 0,
+            "value": "250",
+            "fee": "83669025",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -429,7 +590,7 @@
       "digest": "db53ae8db7c49d7f47e75940e5dc348e8093186472801c1b3bf147b76f1d9ed3",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -438,7 +599,8 @@
         "root": "87c99050df705d17c39677562c2088fae83dc6a90795b49987a4bef72fbb4794",
         "total": "10000000005",
         "leaves": 5,
-        "digest": "db53ae8db7c49d7f47e75940e5dc348e8093186472801c1b3bf147b76f1d9ed3"
+        "digest": "db53ae8db7c49d7f47e75940e5dc348e8093186472801c1b3bf147b76f1d9ed3",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "pot"
     }
@@ -463,12 +625,14 @@
         ],
         "threshold": 3,
         "rate": "1",
-        "period_cap": "1"
+        "period_cap": "1",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 7,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -488,6 +652,26 @@
         "leaf_count": 2,
         "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
         "total": "0",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "0",
+            "mode": 0,
+            "value": "250",
+            "fee": "0",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "0",
+            "mode": 0,
+            "value": "250",
+            "fee": "0",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -508,7 +692,7 @@
       "digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -517,7 +701,8 @@
         "root": "f9d33180d2d327fb0711be8a3e5c40380da2e12397da1b610977a228a1e12368",
         "total": "0",
         "leaves": 2,
-        "digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27"
+        "digest": "edb72cfa39082b21d41c896c64de1f441c4058dd0ebb593cdee162a4d56cad27",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "empty"
     }
@@ -542,12 +727,14 @@
         ],
         "threshold": 3,
         "rate": "1",
-        "period_cap": "2"
+        "period_cap": "2",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 7,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -567,6 +754,26 @@
         "leaf_count": 2,
         "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
         "total": "1",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "0",
+            "mode": 0,
+            "value": "250",
+            "fee": "0",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "1",
+            "mode": 0,
+            "value": "250",
+            "fee": "0",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -587,7 +794,7 @@
       "digest": "19d3712caa2047b83ea8dd244a689ebc7821d3b1f18871c4462fcf5134d82c68",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -596,7 +803,8 @@
         "root": "5446c86a309779d43136660b48b9fc3f6b6742f21737ebaafdfb25c4ddf6c737",
         "total": "1",
         "leaves": 2,
-        "digest": "19d3712caa2047b83ea8dd244a689ebc7821d3b1f18871c4462fcf5134d82c68"
+        "digest": "19d3712caa2047b83ea8dd244a689ebc7821d3b1f18871c4462fcf5134d82c68",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "pot"
     }
@@ -621,12 +829,14 @@
         ],
         "threshold": 3,
         "rate": "2500000",
-        "period_cap": "1000000000000"
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 1,
         "hold_blocks": 14400,
         "period": 38,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -646,6 +856,26 @@
         "leaf_count": 2,
         "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
         "total": "36000000000",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "22500000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "562500000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "13500000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "337500000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
         "signatures": [
           {
             "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
@@ -666,7 +896,7 @@
       "digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 1,
         "hold": 14400,
@@ -675,7 +905,402 @@
         "root": "8cb4238a63aeccae190ebe83ca1ae9aae6dba76909046e7a7e57caf1f3995101",
         "total": "36000000000",
         "leaves": 2,
-        "digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe"
+        "digest": "7ea2c15819e5182627ca1709e7ad799f1c8b764ab36f815c6a600042d26418fe",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
+      },
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "period 7, five pools and their delegators",
+    "input": {
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
+      },
+      "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "min_share": "1000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "75000002"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "304625000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "229625002"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "3046375484"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          },
+          {
+            "kind": 2,
+            "index": 5,
+            "credential": "0106d42e8b051ed27a287c6ef844840dc397e7a372eb21d2fd045f82cd",
+            "amount": "4934656250"
+          },
+          {
+            "kind": 2,
+            "index": 6,
+            "credential": "014ab2a5d77f7a54a2db7c0a8614574b597f13ec171e891e7707ee8ce5",
+            "amount": "3687505183"
+          },
+          {
+            "kind": 2,
+            "index": 7,
+            "credential": "0189cfc71821a5ac51d85dc3d08e27d11fbbc30aca73f6060b63d563ef",
+            "amount": "1000165"
+          },
+          {
+            "kind": 2,
+            "index": 8,
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "9962374241"
+          },
+          {
+            "kind": 2,
+            "index": 9,
+            "credential": "01f768886a11f8ef58a9422357a8f5962165956f719f4e52372a0ee560",
+            "amount": "7461613725"
+          },
+          {
+            "kind": 2,
+            "index": 10,
+            "credential": "01ff64321d53db8d44704d97316a3bc7e2e79a0d759d66247466372464",
+            "amount": "5000000"
+          },
+          {
+            "kind": 2,
+            "index": 11,
+            "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+            "amount": "853218750"
+          }
+        ],
+        "leaf_count": 12,
+        "root": "bcffaccb8bc6630bdd2aca816676c55094452aa58b5762fe66a93c947767cb3a",
+        "total": "45930993802",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "3000000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "75000000",
+            "delegated": "2924999998"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "6092500000",
+            "mode": 0,
+            "value": "500",
+            "fee": "304625000",
+            "delegated": "5787875000"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "amount": "9185000000",
+            "mode": 1,
+            "value": "1",
+            "fee": "229625000",
+            "delegated": "8955374998"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "amount": "12277500000",
+            "mode": 1,
+            "value": "2000000000",
+            "fee": "2000000000",
+            "delegated": "9231124516"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "amount": "15370000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "384250000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [
+          {
+            "credential": "01306abd55c72b80cf7b41bf24a09c227603bdda04fd82069d903c2bc6",
+            "amount": "731"
+          },
+          {
+            "credential": "013f5e98655fbfdd36a29653fbb51d15214020638fc8daab2fd447960d",
+            "amount": "5267"
+          }
+        ],
+        "carry_in": "5999800",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "3dcdaa98e69467df61b46c654f5b08ced49354996266d42704510474dc5543223b3f0d828dc72059f3a48e212956b146394a583805309623d36bdde0dc8b2b02"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "c133a7190ad2bc7266dc95cefd94ac6671505f4a4732683f245e6d680b3354399bea99e25f2e3873855efe06617812d64d795b86f507626504ac4b972b0c5a0e"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "4b069ac714cd83655eb2e5da6da5afa131eb3d361e706f66b38c7eabb0c220370b3fa28c5aa99ded900fedcb8289292b89f2d04252d9e475fdcda880fb32a708"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "digest": "27c3e6fab3af7be383c7cef7cd88455005e7728f57703be1e7d4c9751f445778",
+      "anchor": {
+        "p": "materios-reward",
+        "v": 3,
+        "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
+        "period": 7,
+        "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "root": "bcffaccb8bc6630bdd2aca816676c55094452aa58b5762fe66a93c947767cb3a",
+        "total": "45930993802",
+        "leaves": 12,
+        "digest": "27c3e6fab3af7be383c7cef7cd88455005e7728f57703be1e7d4c9751f445778",
+        "carry": "b78ee85e2020506b3bb7862da499238a187c486ad1e09b6472b2eb4191676241"
+      },
+      "posts": "pot"
+    }
+  },
+  {
+    "name": "before a registry exists: a script credential is carried",
+    "input": {
+      "context": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "next_period": 7,
+        "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "signers": [
+          "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+          "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+          "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+          "40c88c1931b3914caa2a63c4fa2b5fdc8468c292c73eb25ecfff5e930e4e6592",
+          "b26281bf44bc22b20f9dba75c7befb4a196d0bf1519e69034ffebd9375fb601b"
+        ],
+        "threshold": 3,
+        "rate": "2500000",
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
+      },
+      "statement": {
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 7,
+        "min_share": "1000000",
+        "leaves": [
+          {
+            "kind": 1,
+            "index": 0,
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "blocks": 1200,
+            "amount": "75000002"
+          },
+          {
+            "kind": 1,
+            "index": 1,
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "blocks": 2437,
+            "amount": "304625000"
+          },
+          {
+            "kind": 1,
+            "index": 2,
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "blocks": 3674,
+            "amount": "229625002"
+          },
+          {
+            "kind": 1,
+            "index": 3,
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "blocks": 4911,
+            "amount": "3046375484"
+          },
+          {
+            "kind": 1,
+            "index": 4,
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "blocks": 6148,
+            "amount": "15370000000"
+          },
+          {
+            "kind": 2,
+            "index": 5,
+            "credential": "0106d42e8b051ed27a287c6ef844840dc397e7a372eb21d2fd045f82cd",
+            "amount": "4934656250"
+          },
+          {
+            "kind": 2,
+            "index": 6,
+            "credential": "014ab2a5d77f7a54a2db7c0a8614574b597f13ec171e891e7707ee8ce5",
+            "amount": "3687505183"
+          },
+          {
+            "kind": 2,
+            "index": 7,
+            "credential": "0189cfc71821a5ac51d85dc3d08e27d11fbbc30aca73f6060b63d563ef",
+            "amount": "1000165"
+          },
+          {
+            "kind": 2,
+            "index": 8,
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "9962374241"
+          },
+          {
+            "kind": 2,
+            "index": 9,
+            "credential": "01f768886a11f8ef58a9422357a8f5962165956f719f4e52372a0ee560",
+            "amount": "7461613725"
+          },
+          {
+            "kind": 2,
+            "index": 10,
+            "credential": "01ff64321d53db8d44704d97316a3bc7e2e79a0d759d66247466372464",
+            "amount": "5000000"
+          }
+        ],
+        "leaf_count": 11,
+        "root": "455da5d9192ffe569e9a94f2d0dcec7c87bcf2e63c83177a486644e43a127dc3",
+        "total": "45077775052",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "3000000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "75000000",
+            "delegated": "2924999998"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "6092500000",
+            "mode": 0,
+            "value": "500",
+            "fee": "304625000",
+            "delegated": "5787875000"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "amount": "9185000000",
+            "mode": 1,
+            "value": "1",
+            "fee": "229625000",
+            "delegated": "8955374998"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "amount": "12277500000",
+            "mode": 1,
+            "value": "2000000000",
+            "fee": "2000000000",
+            "delegated": "9231124516"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "amount": "15370000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "384250000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [
+          {
+            "credential": "01306abd55c72b80cf7b41bf24a09c227603bdda04fd82069d903c2bc6",
+            "amount": "731"
+          },
+          {
+            "credential": "013f5e98655fbfdd36a29653fbb51d15214020638fc8daab2fd447960d",
+            "amount": "5267"
+          },
+          {
+            "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+            "amount": "853218750"
+          }
+        ],
+        "carry_in": "5999800",
+        "signatures": [
+          {
+            "vkey": "111f35c5b51d0100acce4e1b307610e705ee6cee29dc504c4e1e97c03234f6d1",
+            "signature": "9b1f7c93c7e01ada75c97e10d07b829edacfe13784115101ae820e21b4b43e66da8a21f69ad49ecb3031ea8db659568fb4df9bbbc384e73e9a91713b561ca807"
+          },
+          {
+            "vkey": "1b84413b5ea2de219a8c11fe0bb052d645c81bce0ccbc3cc3ec0625f58496668",
+            "signature": "04d7879b942bedbeb75fe1ee55445b730ce91eaf8220124070b78e9d6b2902859a6cf065e3ba033f39adafc29dfd1326174dc6df6a643744d10e9f607316d202"
+          },
+          {
+            "vkey": "351d9a0f0fcfc4d3427cb740f4d157b0813f644274818ce746bae0024d892ade",
+            "signature": "7cb629c994d772e2fb6fb704ed8fc285b89183ab580b064fbe41a8e85472d5d111446c157bb366272da9ddbabea8a4731a967c4c3aa17bdc6259a6d23af41809"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "digest": "2b36d799f4f54dfc5bd1c07103957aa24d0e2241361bd38ae0706e926cc3100b",
+      "anchor": {
+        "p": "materios-reward",
+        "v": 3,
+        "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "eras": 5,
+        "hold": 14400,
+        "period": 7,
+        "prev": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
+        "root": "455da5d9192ffe569e9a94f2d0dcec7c87bcf2e63c83177a486644e43a127dc3",
+        "total": "45077775052",
+        "leaves": 11,
+        "digest": "2b36d799f4f54dfc5bd1c07103957aa24d0e2241361bd38ae0706e926cc3100b",
+        "carry": "03646108aeed8e4536a87a354830b2bf6696b0d96c11d55acceb1bc7b7087769"
       },
       "posts": "pot"
     }
@@ -692,12 +1317,14 @@
         "next_period": 7,
         "last_digest": "6fa80944de1ffc87836a700123bad81af963eaa2f811c2ac473cb2b07f4151f0",
         "rate": "2500000",
-        "period_cap": "1000000000000"
+        "period_cap": "1000000000000",
+        "min_share": "1000000"
       },
       "statement": {
         "period_eras": 5,
         "hold_blocks": 14400,
         "period": 7,
+        "min_share": "1000000",
         "leaves": [
           {
             "kind": 1,
@@ -738,6 +1365,82 @@
         "leaf_count": 5,
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
+        "pools": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "amount": "3000000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "75000000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "amount": "6092500000",
+            "mode": 0,
+            "value": "250",
+            "fee": "152312500",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "amount": "9185000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "229625000",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "amount": "12277500000",
+            "mode": 0,
+            "value": "250",
+            "fee": "306937500",
+            "delegated": "0"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "amount": "15370000000",
+            "mode": 0,
+            "value": "250",
+            "fee": "384250000",
+            "delegated": "0"
+          }
+        ],
+        "carry": [],
+        "carry_in": "0",
+        "stake": [
+          {
+            "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+            "epoch": 700,
+            "blocks": 1200,
+            "active_stake": "0"
+          },
+          {
+            "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+            "epoch": 700,
+            "blocks": 2437,
+            "active_stake": "0"
+          },
+          {
+            "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+            "epoch": 700,
+            "blocks": 3674,
+            "active_stake": "0"
+          },
+          {
+            "pool_id": "6e83ca22b10f21cdb7411ce1c28198b1058b91d843b5432e47df6c80",
+            "epoch": 700,
+            "blocks": 4911,
+            "active_stake": "0"
+          },
+          {
+            "pool_id": "7a2dfbccbde40ab41f7b31c2f9cc2d4df8e633063e471ce9d2a03038",
+            "epoch": 700,
+            "blocks": 6148,
+            "active_stake": "0"
+          }
+        ],
         "signatures": []
       }
     },
@@ -745,7 +1448,7 @@
       "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
       "anchor": {
         "p": "materios-reward",
-        "v": 2,
+        "v": 3,
         "chain": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "eras": 5,
         "hold": 14400,
@@ -754,7 +1457,8 @@
         "root": "4622e3cfc9368164bbb41d88696b511fc1299a6bf90bf2228e7f44d4e7020f0b",
         "total": "45925000000",
         "leaves": 5,
-        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705"
+        "digest": "e257e49be52e9e824d867efeb301a6f4f12f553f441c3421e3f282979b5a7705",
+        "carry": "bcd8b677c3e7820fc8b92f3d80ffedc9b46acb9360f3567d697eebf195db637c"
       },
       "posts": "pot"
     }

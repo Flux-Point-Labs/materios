@@ -321,5 +321,82 @@
         ]
       ]
     }
+  },
+  {
+    "name": "two pool leaves and three delegator leaves",
+    "input": {
+      "leaves": [
+        {
+          "kind": 1,
+          "index": 0,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "blocks": 1200,
+          "amount": "3000000000"
+        },
+        {
+          "kind": 1,
+          "index": 1,
+          "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+          "blocks": 2437,
+          "amount": "6092500000"
+        },
+        {
+          "kind": 2,
+          "index": 2,
+          "credential": "01482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616",
+          "amount": "4321000000"
+        },
+        {
+          "kind": 2,
+          "index": 3,
+          "credential": "0181b1a4f8c48602d28199b50863d466229b263a692c2b6457150a4578",
+          "amount": "2000000"
+        },
+        {
+          "kind": 2,
+          "index": 4,
+          "credential": "02c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616",
+          "amount": "1500000"
+        }
+      ]
+    },
+    "expected": {
+      "depth": 3,
+      "leaf_hashes": [
+        "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+        "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+        "99cd80a0b7fee29cd4b236e3c2118efd41d6c609be186a002c8f173b902c0ee4",
+        "1c357965c1607133de97fdbdf1063ba604e65c74df0ae640639491b048af04d3",
+        "02f5bb1916f4e5b3bc4191f56c91f0dcaec5fa2055a675ff2bfe70218e139782"
+      ],
+      "root": "8f394d34a4beb647e496d520042dbf30970a7c4a4b9b9b82b758dba84be1fd2b",
+      "proofs": [
+        [
+          "db7ab66a4bae070d33c4ed895384abbf4693756495eb338c70e2f46ac06179d7",
+          "a3cfcbc20602b9aa90453e38a54020ef23dcd34f426b79780d2b396840c717e0",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ],
+        [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+          "a3cfcbc20602b9aa90453e38a54020ef23dcd34f426b79780d2b396840c717e0",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ],
+        [
+          "1c357965c1607133de97fdbdf1063ba604e65c74df0ae640639491b048af04d3",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ],
+        [
+          "99cd80a0b7fee29cd4b236e3c2118efd41d6c609be186a002c8f173b902c0ee4",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ],
+        [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa",
+          "d09d44b07b69b8964ad003b5212c792aeb682600593c1106674a72a1fc560e9e"
+        ]
+      ]
+    }
   }
 ]

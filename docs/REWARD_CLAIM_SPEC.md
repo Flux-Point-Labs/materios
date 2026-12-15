@@ -1,22 +1,24 @@
-# Reward claim interface, revision 3.1
+# Reward claim interface, revision 4
 
 This document is the normative interface for paying Materios block authors in cMATRA on Cardano without trusting a single payer. Every implementation lane builds against it and against the vectors in `tools/reward-vectors/vectors/`. Where this text and a vector disagree, that is a defect in this lane. Stop and report it; neither side wins by default.
 
-The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Rules are numbered so that tests can cite them. A rule's number never changes; a removed rule keeps its number and is marked removed. Section 14 lists every rule that revision 3 changed or added, section 15 says what each build lane has to change, section 16 keeps the list of revision 2, and section 17 lists what revision 3.1 changed and what lane D has to change for it. Section numbers 14 to 16 are kept as revision 3 had them, because the lanes cite them.
+The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. Rules are numbered so that tests can cite them. A rule's number never changes; a removed rule keeps its number and is marked removed. Section 14 lists every rule that revision 3 changed or added, section 15 says what each build lane has to change, section 16 keeps the list of revision 2, section 17 lists what revision 3.1 changed and what lane D has to change for it, section 18 is how the float pays delegator leaves before a registry exists, and section 19 lists what revision 4 changed and what each lane has to change for it. Section numbers 1 to 17 are kept as revision 3.1 had them, because the lanes cite them.
 
 Revision 3 changes one encoding: the registry datum gains `chain_start_ms` and `slot_ms` (POST-12) and carries version 3, so no registry minted under revision 2 is a revision 3 registry. The root digest, the statement file, the 8746 anchor and the record keep version 2 and their bytes. Revision 3 also changes which Cardano outputs count as registrations (MAP-3, MAP-10, MAP-12), so a statement built under revision 2's literal reading of MAP-3 can differ from the one revision 3 builds, and it closes three ways to freeze or drain the treasury that a red team of lane C found (POST-10, POST-12, POST-13, EXP-3).
 
 Revision 3.1 changes no encoding, no contract rule and no vector of revision 3. A second red team of lane C found the contracts sound and the deployment verifier's rules too weak. Revision 3.1 requires `chain_start_ms` to be exact (DEP-4), funds the treasury in tranches (FND-3, DEP-10), states as numbered checks every property the contracts rely on the deployment verifier for (section 9.8, DEP-7 to DEP-12), corrects the trust paragraph of section 1, and adds `deployment.json`.
 
+Revision 4 passes each pool's cMATRA to the stake delegated to it. A pool declares fee terms, a margin or a flat fee that never undercuts 2.5%, in an output at a fixed address no transaction can spend, signed by the cross-chain key its registration binds to its cold key; terms take effect two periods after they land (section 7.4). After the fee, the pool's amount is split over the stake credentials delegated to it, block by block, under the stake distribution of the Cardano epoch each block falls in, which is the one that epoch's ADA rewards use (section 7.5). Each credential is paid by a new leaf, kind `0x02`, claimed by a transaction that withdraws from the credential (AUT-5, DCL-3). A share below `min_share`, and what a period cannot fit, carries to later periods (DLG-8 to DLG-11). Before a registry exists, the float pays each delegator leaf to an address read from the credential's delegation transaction, and carries what it cannot pay (section 18). Kind `0x02` changes from a reserved kind to the delegator leaf, and the attestor reservation moves to `0x03` (ENC-2). The root digest, the rotation digest, the claim message, the registry datum, its redeemers and the pot datum keep their revision 3 bytes, so the registry script needs no change and no digest version bumps. The pot redeemer gains a constructor, so the pot script and its hash change. The statement file and the 8746 anchor carry version 3.
+
 Code citations are relative to the repository root at `origin/main` 6ae94d8. Partner-chains citations are to the dependency pinned in `partnerchain/Cargo.lock` (tag v1.5.1, commit 20e607f), or to its vendored copy under `partnerchain/vendor/`. Substrate citations are to polkadot-sdk tag `polkadot-stable2409-4` (commit c455194), the pin of `partnerchain/Cargo.lock`, under `substrate/`, and to the crates it locks: schnorrkel 0.11.5, merlin 3.0.0 and secp256k1 0.28.2. Citations of lane C are to `cardano/reward-claim/` at d72f2b0f, of lane B1 to `tools/reward-statement/` at 626cc4f6, and of lane B2 to `tools/reward-recomputer/` at 3e5e5227.
 
 ## 1. Model
 
-Once per period, an off-chain builder computes how many finalized Materios blocks each Cardano stake pool authored and writes a statement: one leaf per pool, a Merkle root over the leaves, and a total. M of N independent signers each recompute the statement from their own node and sign a digest of it. Anyone posts the signed root to the registry on Cardano. Posting moves exactly the statement's total from the treasury into a new pot for that period. After a delay, each pool claims its leaf from the pot with a Merkle proof and its cold key. After the pot expires, anyone returns what is left to the treasury.
+Once per period, an off-chain builder computes how many finalized Materios blocks each Cardano stake pool authored and how each pool's amount divides between the pool's fee and the stake delegated to it, and writes a statement: one pool leaf per pool, one delegator leaf per stake credential that is due a payment, a Merkle root over the leaves, a total, and the amounts carried to later periods. M of N independent signers each recompute the statement from their own node and Cardano sources and sign a digest of it. Anyone posts the signed root to the registry on Cardano. Posting moves exactly the statement's total from the treasury into a new pot for that period. After a delay, each pool claims its leaf from the pot with a Merkle proof and its cold key, and each delegator claims its leaf with a Merkle proof and a withdrawal from its stake credential. After the pot expires, anyone returns what is left to the treasury.
 
 The same statement is published under Cardano metadata label 8746. Plutus cannot read metadata, so that copy is for watchers: a guardian compares it, the posted root and its own recomputation, and cancels the pot before it opens if they differ.
 
-Trust: a claim is correct if M of N signers are honest, or if the guardian cancels a wrong pot before it opens. A colluding signer quorum can move at most `period_cap` for each period that can have ended: by any time `t`, at most `period_cap` times the number of periods `p` whose earliest posting time `chain_start_ms + hold_block(p) × slot_ms` (POST-12) is at or before `t`, less what the guardian cancels. The bound holds only with `chain_start_ms` exact (DEP-4). A Materios block takes at least one slot, so no honest post waits longer than the chain itself, a backlog after an outage is posted at once, and a quorum can never post ahead of the slot clock. The bound counts Aura slots, and blocks can lag them: after a Materios outage the chain has fewer blocks than the slots that have passed, and a quorum on a correct clock can be ahead of the real chain by up to one period for every `period_blocks × slot_ms` of missed slots, which is five days on mainnet. A colluding quorum cannot reach the rest of the treasury, pay a pool's leaf to an address the pool did not choose, or cause a leaf to be paid twice. The guardian can only send an unopened pot back to the treasury and clear a pending signer rotation.
+Trust: a claim is correct if M of N signers are honest, or if the guardian cancels a wrong pot before it opens. A colluding signer quorum can move at most `period_cap` for each period that can have ended: by any time `t`, at most `period_cap` times the number of periods `p` whose earliest posting time `chain_start_ms + hold_block(p) × slot_ms` (POST-12) is at or before `t`, less what the guardian cancels. The bound holds only with `chain_start_ms` exact (DEP-4). A Materios block takes at least one slot, so no honest post waits longer than the chain itself, a backlog after an outage is posted at once, and a quorum can never post ahead of the slot clock. The bound counts Aura slots, and blocks can lag them: after a Materios outage the chain has fewer blocks than the slots that have passed, and a quorum on a correct clock can be ahead of the real chain by up to one period for every `period_blocks × slot_ms` of missed slots, which is five days on mainnet. A colluding quorum cannot reach the rest of the treasury, pay a pool's leaf to an address the pool did not choose, pay a delegator's leaf in a transaction the delegator's stake credential did not authorize, or cause a leaf to be paid twice. The guardian can only send an unopened pot back to the treasury and clear a pending signer rotation. A pool's fee terms are not the quorum's to set: they come from declarations on Cardano that every signer reads for itself, and a stolen cross-chain key can change only the split between a pool and its delegators, within the bounds of TRM-1, from two periods after its declaration lands (TRM-7).
 
 Availability depends on the quorum. Only PostRoot spends the treasury, so a quorum that stops signing, loses its keys or colludes freezes everything the treasury holds and every pot remainder that returns to it. Version 1 has no recovery path, because any path that moves treasury funds without a quorum is a second way to take them. The treasury is funded in tranches instead: it never holds more than `tranche_periods × period_cap` (FND-3), so a frozen or stolen treasury loses at most one tranche.
 
@@ -39,6 +41,8 @@ This interface changes nothing in the runtime. A root committed by the runtime i
 | `MAX_POT_LOVELACE` | 5 000 000 | the most lovelace the treasury gives a pot (POST-10) |
 | `MAX_TREASURY_INPUTS` | 8 | the most treasury inputs a post spends (POST-13) |
 | `REGISTRY_NAME` | the 15 ASCII bytes `reward-registry` (`7265776172642d7265676973747279`) | asset name of the registry NFT (REG-5) |
+| `MIN_MARGIN_BPS` | 250 | the least margin, and the floor of a flat fee (TRM-1) |
+| `MAX_MARGIN_BPS` | 10000 | a margin of the whole amount (TRM-1) |
 
 `ERAS_PER_PERIOD`, `PERIOD_BLOCKS` and `HOLD_BLOCKS` were constants in revision 1. They are removed: the period length and the holding delay are deployment parameters.
 
@@ -70,6 +74,17 @@ The deployment verifier (section 9.8) has four settings of its own. The deployme
 | `max_claim_window_ms` | the greatest `claim_window_ms` the verifier accepts (DEP-8) | 1 to `MAX_AMOUNT` |
 | `min_rotation_delay_ms` | the least `rotation_delay_ms` the verifier accepts (DEP-8) | 0 to `MAX_AMOUNT` |
 
+Revision 4 adds six parameters of the same kind: fixed once, published with the registry, and not fields of the registry datum, because no script reads them. Before a registry exists they are settings of the builder and of every recomputer, like the others.
+
+| Parameter | Meaning | Range |
+|---|---|---|
+| `min_share` | the least amount of a delegator leaf (DLG-9) | 1 to `MAX_AMOUNT` |
+| `carry_start` | the period whose carry in is empty (DLG-10) | 0 to 2^32 − 1 |
+| `cardano_first_epoch` | the Cardano epoch that starts at `cardano_first_epoch_ms`: the `MC__FIRST_EPOCH_NUMBER` the Materios nodes run with (DLG-1) | 0 to 2^32 − 1 |
+| `cardano_first_epoch_ms` | `MC__FIRST_EPOCH_TIMESTAMP_MILLIS` | 0 to `MAX_AMOUNT` |
+| `cardano_epoch_ms` | `MC__EPOCH_DURATION_MILLIS` | 1 to `MAX_AMOUNT` |
+| `network_id` | the Cardano network id: 1 for mainnet, 0 for the test networks (ENC-19) | 0 or 1 |
+
 - **PER-6.** `period_eras` and `hold_blocks` are part of the signed root digest (section 4.4), so a statement built under one pair of values cannot be posted, anchored or paid under another. A value outside its range has no encoding and is refused as `bad-parameters`.
 
 ### 2.3 Mainnet values (informative)
@@ -87,8 +102,12 @@ These are the values decided for the mainnet deployment. They are inputs to the 
 | `min_claim_delay_ms` | 86 400 000, 24 hours |
 | `max_claim_window_ms` | 31 536 000 000, 365 days |
 | `min_rotation_delay_ms` | 259 200 000, 72 hours |
+| `cardano_first_epoch`, `cardano_first_epoch_ms`, `cardano_epoch_ms` | 208, 1 596 059 091 000 and 432 000 000: the start of the Shelley era, as `partnerchain/node/src/chain_spec_mainnet.rs:56-58` sets them |
+| `network_id` | 1 |
+| `carry_start` | the interim's `first_period`, the first period paid at all |
+| `min_share` | not decided (OPEN-21) |
 
-`rate` and `period_cap` are stored in base units: with `d` decimals, `rate = 5 × 10^d` and `period_cap = 360 000 × 10^d`. The cMATRA policy id and its decimals are deployment inputs that this document does not set; `d` can be at most 13 for the cap to stay below `MAX_AMOUNT`. Because the cap equals the rate times the blocks of a period, AMT-2 never scales a mainnet period down. A period pays at most 360 000 cMATRA and a year has 73 periods, so the bucket lasts at least 319 periods, a little over four years, and longer for every block authored by a seat that earns nothing (MAP-6).
+`rate` and `period_cap` are stored in base units: with `d` decimals, `rate = 5 × 10^d` and `period_cap = 360 000 × 10^d`. The cMATRA policy id and its decimals are deployment inputs that this document does not set; `d` can be at most 13 for the cap to stay below `MAX_AMOUNT`. Because the cap equals the rate times the blocks of a period, AMT-2 never scales a mainnet period down. A period pays at most 360 000 cMATRA and a year has 73 periods, so the bucket lasts at least 319 periods, a little over four years, and longer for every block authored by a seat that earns nothing (MAP-6). A mainnet period of 72 000 blocks is 432 000 seconds of slots, exactly one Cardano epoch, so a period falls in two Cardano epochs unless it starts on an epoch boundary, and in more after missed slots (DLG-1).
 
 Protocol parameters, informative, as read from preprod Koios `cli_protocol_params` on 2026-11-23 (protocol version 11): `maxTxExecutionUnits` 17 500 000 memory and 10 000 000 000 steps, `maxBlockExecutionUnits` 77 500 000 and 20 000 000 000, `maxValueSize` 5000 bytes, `maxTxSize` 16 384 bytes, `utxoCostPerByte` 4310. The red team of lane C measured against a mainnet transaction limit of 16 500 000 memory and 10 000 000 000 steps, which this lane did not read from mainnet. Lane C measures against the lower of the two networks' limits.
 
@@ -98,10 +117,12 @@ Preprod may use `period_eras` 1, a period of one day. A deployment that changes 
 
 | Use | Function | Why |
 |---|---|---|
-| Leaf, node and empty hashes; root digest; rotation digest; record, set and configuration digests | BLAKE2b-256 (RFC 7693, 32-byte digest, no key) | Plutus V3 builtin `blake2b_256`; one function for the whole interface |
+| Leaf, node and empty hashes; root digest; rotation digest; record, set and configuration digests; carry digest | BLAKE2b-256 (RFC 7693, 32-byte digest, no key) | Plutus V3 builtin `blake2b_256`; one function for the whole interface |
 | Pool id from a cold verification key | BLAKE2b-224 (28-byte digest, no key) | It is how Cardano derives a pool id and a key hash, so the pool id equals the hash a required signer is listed under; Plutus V3 builtin `blake2b_224`. Partner-chains derives the same value at `MainchainKeyHash::from_vkey` |
 | Root-signer, rotation, claim and registration signatures | Ed25519 (RFC 8032), verified as HSH-4 says | Plutus builtin `verify_ed25519_signature`; the key type of a Cardano cold key |
+| The terms address (ENC-19) | BLAKE2b-224 of `0x00` and a native script | how the ledger hashes a native script |
 | The sidechain signature of a registration (MAP-3 check 3) | secp256k1 ECDSA by public-key recovery over BLAKE2b-256, verified as HSH-5 says | the runtime's check; the registration tooling signs so |
+| The signature of a terms declaration (TRM-6 check 5) | the same, by the same key | the key a registration binds to the pool's cold key, held on the validator host |
 | The Aura seal of a Materios header (MAP-9) | sr25519 (Schnorrkel over Ristretto255, Merlin transcript), verified as HSH-6 says | Substrate's Aura authority key type |
 
 - **HSH-1.** BLAKE2b-256 is not BLAKE2b-512 truncated: the digest length is part of the parameter block. An implementation MUST use a real 32-byte (or 28-byte) BLAKE2b. `node:crypto` offers only `blake2b512` and rejects other lengths, which is why `tools/reward-vectors/blake2b.ts` exists.
@@ -149,6 +170,8 @@ Preprod may use `period_eras` 1, a period of one day. A deployment that changes 
 
   There is no low-s rule: libsecp256k1 recovers from a signature with `s > n/2`, and the runtime accepts it, so HSH-5 accepts it. Recovery ids 2 and 3, whose `R` has x-coordinate `r + n`, are never tried. A `K` whose first byte is not `02` or `03`, or that encodes no point, is never the recovered key and is refused as `other-key`. Where `K` encodes a point `Q`, the rule is the same as: `X = [e/s]G + [r/s]Q` is not the identity and the x-coordinate of `X` is `r` itself, not merely `r` modulo `n`; the checker computes it that way.
 
+  HSH-5 decides the signature of a terms declaration the same way (TRM-6 check 5), with `K` the declaration's `cross_chain_key`, `σ` its `signature` and `M` the terms message of ENC-17. A signature that fails any step fails that check; `secp256k1.json` pins the steps.
+
   Known to match: lane B2's `reward_recomputer/secp256k1.py`, the generator's `generate-crypto.ts` (both by recovery) and the checker's `check-curves.ts` (by the equation above) agree on every entry of `secp256k1.json`, which holds the sidechain signature of a real preprod registration. A verifier that enforces low s (libsecp256k1's `secp256k1_ecdsa_verify`, BIP 62) refuses signatures the runtime accepts and MUST NOT be used as it is. A verifier that accepts an `X` whose x-coordinate is `r + n` differs from HSH-5 only on signatures that need a nonce whose point has an x-coordinate of `n` or more, which nobody can find (about one nonce in 2^127).
 
 ### 3.3 The Aura seal
@@ -173,7 +196,7 @@ All integers are unsigned, big-endian and fixed-width. `u8`, `u32` and `u64` are
 
 ### 4.1 Leaf
 
-A leaf is 45 bytes:
+A leaf is a pool leaf or a delegator leaf. A pool leaf is 45 bytes:
 
 | Offset | Width | Field | Rule |
 |---|---|---|---|
@@ -181,12 +204,21 @@ A leaf is 45 bytes:
 | 1 | 4 | `index` | `u32`, the leaf's position in the tree and its bit in the claimed bitmap |
 | 5 | 28 | `pool_id` | BLAKE2b-224 of the pool's cold verification key |
 | 33 | 4 | `blocks` | `u32`, blocks the pool authored in the period, 1 to `period_blocks` |
-| 37 | 8 | `amount` | `u64`, cMATRA base units |
+| 37 | 8 | `amount` | `u64`, cMATRA base units: the pool's own part (AMT-7) |
 
-- **ENC-2.** `kind` `0x02` is reserved for attestor leaves. Its body is not specified. Every implementation MUST refuse to encode, sign, accept or pay a leaf whose kind is not `0x01`. Every other value is unassigned and refused the same way.
-- **ENC-3.** `leaf_hash = BLAKE2b-256(0x00 ‖ leaf)`.
+A delegator leaf is 42 bytes:
 
-Example (`leaf.json`, "an SPO leaf"): index 2, blocks 3674, amount 9185000000 encodes as `01 00000002 4f6aa058…43e5148d 00000e5a 000000022377fa40`.
+| Offset | Width | Field | Rule |
+|---|---|---|---|
+| 0 | 1 | `kind` | `0x02` = delegator |
+| 1 | 4 | `index` | `u32`, as for a pool leaf |
+| 5 | 29 | `credential` | the stake credential (ENC-15) |
+| 34 | 8 | `amount` | `u64`, cMATRA base units, at least `min_share` (DLG-9) |
+
+- **ENC-2 (kinds).** Kind `0x01` is the pool leaf and kind `0x02` the delegator leaf. Kind `0x03` is reserved for attestor leaves; its body is not specified. Every implementation MUST refuse to encode, sign, accept or pay a leaf of kind `0x03` (`reserved-kind`) or of any kind other than `0x01` and `0x02` (`unknown-kind`). In revisions 1 to 3.1 `0x02` was the reserved kind, so an implementation of those revisions refuses every statement that has a delegator leaf.
+- **ENC-3.** `leaf_hash = BLAKE2b-256(0x00 ‖ leaf)`, for a leaf of either kind.
+
+Examples (`leaf.json`): "an SPO leaf", index 2, blocks 3674, amount 9185000000, encodes as `01 00000002 4f6aa058…43e5148d 00000e5a 000000022377fa40`. "a delegator leaf with a stake key", index 5, amount 4321000000, encodes as `02 00000005 01 482f2237…72ffeaf616 00000001018d3a40`.
 
 ### 4.2 Tree
 
@@ -196,7 +228,7 @@ Example (`leaf.json`, "an SPO leaf"): index 2, blocks 3674, amount 9185000000 en
 - **ENC-7.** The proof for leaf `i` is a list of exactly `depth` sibling hashes, bottom level first. Verification starts from `acc = leaf_hash` and, for level `l` from 0, sets `acc = node_hash(sibling_l, acc)` if bit `l` of `i` is 1 and `node_hash(acc, sibling_l)` otherwise. The proof is valid when the final `acc` equals the root.
 - **ENC-8.** A verifier MUST check `index < leaf_count` and `len(proof) == depth(leaf_count)` before folding.
 
-Why this shape cannot be exploited: the three one-byte tags make a leaf, a node and a padding position distinct preimages, so an interior node cannot be presented as a leaf and padding cannot be claimed (a claimable leaf is always `0x00` followed by 45 bytes). No node is ever duplicated, so two different leaf lists cannot share a root by repetition. The leaf carries its own index and the verifier walks left or right by the bits of that index, so a leaf proves only at its own position. `leaf_count` is in the signed digest, which fixes the depth and so the proof length.
+Why this shape cannot be exploited: the three one-byte tags make a leaf, a node and a padding position distinct preimages, so an interior node cannot be presented as a leaf and padding cannot be claimed (a claimable leaf is always `0x00` followed by the 45 bytes of a pool leaf or the 42 bytes of a delegator leaf). The kind byte that follows the tag keeps the two kinds of leaf apart, so a delegator leaf cannot be claimed as a pool leaf or the other way round, and a credential cannot be read as a pool id. No node is ever duplicated, so two different leaf lists cannot share a root by repetition. The leaf carries its own index and the verifier walks left or right by the bits of that index, so a leaf proves only at its own position. `leaf_count` is in the signed digest, which fixes the depth and so the proof length.
 
 ### 4.3 Claimed bitmap
 
@@ -248,7 +280,7 @@ The rotation digest is unchanged from revision 1. A rotation does not depend on 
 
 ### 4.7 Plutus Data
 
-- **ENC-14.** Datums and redeemers are Plutus Data with exactly the shapes of sections 9.1 and 9.4 and of the table below. A pair is a two-element list with no constructor tag. An implementation MUST NOT wrap a pair in a constructor: the validators refuse it.
+- **ENC-14.** Datums and redeemers are Plutus Data with exactly the shapes of sections 9.1 and 9.4, of ENC-18 and of the table below. A pair is a two-element list with no constructor tag. An implementation MUST NOT wrap a pair in a constructor: the validators refuse it.
 
 | Type | Plutus Data |
 |---|---|
@@ -262,7 +294,49 @@ The rotation digest is unchanged from revision 1. A rotation does not depend on 
 | `StakeCredential` | constructor 0 `[Credential]` (inline); constructor 1 `[Int, Int, Int]` (pointer: slot, transaction index, certificate index) |
 | `OutputReference` | constructor 0 `[transaction_id: Bytes(32), output_index: Int]` |
 
-Validators compare Plutus Data as data, so any CBOR encoding of the same data is accepted. `plutus-data.json` gives each value in two forms. `data` is the detailed form used by cardano-cli and by chain indexers (`{"constructor": n, "fields": [...]}`, `{"int": ...}`, `{"bytes": hex}`, `{"list": [...]}`), except that every integer is written as decimal text. `cbor` is the encoding of the Plutus `serialiseData` builtin: constructor `i` below 7 is tag `121 + i`, a non-empty list or field list has indefinite length, an empty one is `80`, and a byte string longer than 64 bytes is split into 64-byte chunks. The vectors were checked against Aiken's `cbor.serialise` on lane C's types.
+Validators compare Plutus Data as data, so any CBOR encoding of the same data is accepted. `plutus-data.json` gives each value in two forms. `data` is the detailed form used by cardano-cli and by chain indexers (`{"constructor": n, "fields": [...]}`, `{"int": ...}`, `{"bytes": hex}`, `{"list": [...]}`), except that every integer is written as decimal text. `cbor` is the encoding of the Plutus `serialiseData` builtin: constructor `i` below 7 is tag `121 + i`, a non-empty list or field list has indefinite length, an empty one is `80`, and a byte string longer than 64 bytes is split into 64-byte chunks. The revision 3 vectors were checked against Aiken's `cbor.serialise` on lane C's types. The `ClaimDelegator` and terms datum vectors of revision 4 were not; lane C checks them (section 19.1).
+
+### 4.8 Stake credentials
+
+- **ENC-15 (credential).** A stake credential is 29 bytes: a tag and a 28-byte hash. Tag `0x01` is a verification-key hash and tag `0x02` a script hash, the values AUT-1 uses. A Cardano reward address holds the same credential after its header byte: `0xe0` or `0xe1` for a key hash and `0xf0` or `0xf1` for a script hash (CIP-19), which is how a credential is read from db-sync's `stake_address.hash_raw`. Another tag has no encoding (`no-encoding`). Credentials are ordered by their 29 bytes, so every key hash comes before every script hash. In Plutus Data a credential is a `Credential` (ENC-14): constructor 0 for tag `0x01` and constructor 1 for tag `0x02`.
+
+### 4.9 Carry digest
+
+```
+carry_digest = BLAKE2b-256(
+    "MATERIOS-REWARD-CARRY-v1"  24 bytes
+  ‖ u32(count)                   4
+  ‖ for each entry, in credential order:
+        credential              29   ENC-15
+      ‖ u64(amount)              8
+)
+```
+
+- **ENC-16.** The entries are the carry list of DLG-10: strictly ascending credentials, each with an amount of 1 to `MAX_AMOUNT`. The digest of the empty list is BLAKE2b-256 of the tag and four zero bytes. The carry digest is not part of the root digest; it is in the 8746 anchor (ANC-1).
+
+### 4.10 Terms declarations
+
+```
+terms_message =
+    "MATERIOS-REWARD-TERMS-v1"  24 bytes
+  ‖ genesis_hash                32   the Materios chain
+  ‖ pool_id                     28
+  ‖ u8(mode)                     1   0 margin, 1 flat (TRM-1)
+  ‖ u64(value)                   8
+  ‖ u32(period)                  4   the period the declaration lands in (TRM-4)
+  ‖ u32(sequence)                4
+```
+
+- **ENC-17 (terms message).** The terms message is the 101 bytes above. It names the Materios chain and no registry, so one declaration holds for the interim and for any registry of the chain, and for no other chain.
+- **ENC-18 (terms datum).** `TermsDatum` = constructor 0 `[pool_id: Bytes(28), mode: Int, value: Int, period: Int, sequence: Int, cross_chain_key: Bytes(33), signature: Bytes(64)]`. `mode` fits `u8`, `value` fits `u64` and is at most `MAX_AMOUNT`, and `period` and `sequence` fit `u32`. Data of another shape, or a field outside its width or length, is not a terms datum.
+- **ENC-19 (terms address).** The terms address of a chain is the enterprise address of the native script
+
+  ```
+  terms_script = [1, [[0, TAG], [2, []]]]
+  TAG = BLAKE2b-224("MATERIOS-REWARD-TERMS-v1" ‖ genesis_hash)
+  ```
+
+  in the CDDL of native scripts: all of (a signature by the key hash `TAG`, any of nothing). Its bytes are the definite-length CBOR `82 01 82 82 00 58 1c ‖ TAG ‖ 82 02 80`, 38 bytes. Its script hash is `BLAKE2b-224(0x00 ‖ terms_script)`, and the address is the 29 bytes `(0x70 | network_id) ‖ script hash`: CIP-19 header type 7, a script payment credential and no stake credential. No transaction can spend an output there. The ledger evaluates `any` of an empty list as false and `all` of a list that holds a false as false (`RequireAnyOf` and `RequireAllOf` in cardano-ledger's `evalTimelock`), whatever the transaction's signatures and validity interval. `TAG` only makes the address unique to the chain: nobody holds a key whose hash it is, and the script stays unsatisfiable if somebody did. With no stake credential, the lovelace locked there earns rewards for nobody. `terms.json` gives the script, its hash and the address under both network ids for the vectors' chain.
 
 ## 5. Periods
 
@@ -297,6 +371,12 @@ From Cardano, up to the snapshot of MAP-5, each output with the bytes of the tra
 
 4. Every transaction output ever created at `committee_candidate_address`, whatever datum it carries: inline, by hash, or none. Spent outputs are included.
 5. Every output ever created that holds a token of `permissioned_candidates_policy_id`, whatever datum it carries.
+6. Every output ever created at the terms address (ENC-19), with its block and the position of its transaction in the block (TRM-9).
+7. For each registration of item 4, the transaction that spent it, if one did, with its block and position (TRM-6 check 6).
+8. For each pool with a leaf and each Cardano epoch its blocks fall in (DLG-1), the pool's active stake distribution in that epoch (DLG-2) and the Mithril-certified stake distribution that matches it (DLG-3).
+9. Before a registry exists, the delegation transactions and spent outputs that section 18 reads.
+
+Items 6, 7 and 9 are read from transaction bytes under MAP-12, as items 4 and 5 are. Item 8 is not in any transaction.
 
 ### 6.2 Rules
 
@@ -308,7 +388,7 @@ From Cardano, up to the snapshot of MAP-5, each output with the bytes of the tra
   3. `sidechain_signature` is valid under HSH-5 for `sidechain_pub_key` over `M` (`:197-201`) [`sidechain-signature`].
   4. `registration_utxo` is one of the inputs of the transaction that created the output, as that transaction's body lists them (`:268-274`) [`registration-utxo`].
 
-  An output of item 4 that carries no datum, or a datum hash whose preimage its creating transaction does not carry (MAP-10), is not a registration and is skipped; the period is not refused. Stake is not checked. Materios state already records which seats sat, so the Ariadne selection is never re-run. Check 2 is stricter than the runtime's (HSH-4): a registration the runtime accepted can earn nothing here.
+  An output of item 4 that carries no datum, or a datum hash whose preimage its creating transaction does not carry (MAP-10), is not a registration and is skipped; the period is not refused. A pool's stake plays no part in whether its registration counts; section 7.5 uses stake only to split the pool's amount. Materios state already records which seats sat, so the Ariadne selection is never re-run. Check 2 is stricter than the runtime's (HSH-4): a registration the runtime accepted can earn nothing here.
 
   The runtime counts a registration by hash as it counts an inline one. The db-sync follower, the node's default (`node/src/main_chain_follower.rs:26-60`), selects each output's datum with `LEFT JOIN datum ON tx_out.data_hash = datum.hash` (`vendor/db-sync-follower/src/db_model.rs:515`, `:526`). db-sync sets `tx_out.data_hash` for an output with a datum hash and for one with an inline datum, and its `datum` table holds every datum it has seen inline or in a witness set. `parse_candidates` (`vendor/db-sync-follower/src/candidates/mod.rs:242-277`) then requires a datum and decodes it the same way whichever kind the output carries; an output with no datum it can find is logged and skipped (`:246-249`, `:269-274`). The yaci follower reads only the inline datum (`vendor/yaci-follower/src/db_model.rs:155`, `:162-165`, `:474`) and does not see a registration by hash (OPEN-18).
 
@@ -409,10 +489,11 @@ A recorder follows the finalized head of a node its operator runs and appends on
 
 - **AMT-1.** `raw(P) = blocks(P) × rate`. `raw_total` is the sum over pools with `blocks(P) ≥ 1`.
 - **AMT-2.** If `raw_total ≤ period_cap`, `amount(P) = raw(P)`. Otherwise `amount(P) = floor(raw(P) × period_cap / raw_total)`. The arithmetic MUST be exact (arbitrary precision); a 64-bit product overflows.
-- **AMT-3.** A pool with zero blocks has no leaf. A pool with at least one block has a leaf even if AMT-2 rounds its amount to zero; that leaf cannot be claimed (CLM-7). A statement whose amounts all round to zero keeps its leaves, has `total = 0`, and is posted without a pot (AMT-6).
-- **AMT-4.** Leaves are sorted by `pool_id` in ascending byte order and numbered from 0. A `pool_id` appears at most once.
-- **AMT-5.** `total` is the sum of the leaf amounts. `total ≤ period_cap` always holds. Whatever rounding leaves over (`min(raw_total, period_cap) − total`) never leaves the treasury.
-- **AMT-6.** A period in which no pool authored a block has the empty statement: `leaf_count = 0`, `total = 0`, `root = EMPTY`. A period in which pools authored blocks but every amount rounds to zero has `leaf_count ≥ 1`, `total = 0` and the root of its leaves. Both are signed, anchored and posted, and both are posted as an empty period: no pot is created, the registry's period advances by one, and the digest binds the root, the total of 0 and the leaf count exactly as for any other period (POST-3, POST-9, OPEN-13). No period is ever skipped and no statement that is valid off chain is refused on chain.
+- **AMT-3.** A pool with zero blocks has no pool leaf. A pool with at least one block has a pool leaf even if AMT-2 rounds its amount to zero or its delegators take all of it; such a leaf cannot be claimed (CLM-7). A statement whose amounts all round to zero keeps its leaves, has `total = 0`, and is posted without a pot (AMT-6).
+- **AMT-4.** Pool leaves come first, sorted by `pool_id` in ascending byte order, then delegator leaves, sorted by credential (ENC-15). Leaves are numbered from 0 in that order. A `pool_id` appears at most once, and so does a credential.
+- **AMT-5.** `total` is the sum of the leaf amounts. `total ≤ period_cap` always holds (DLG-9). Whatever rounding leaves over (`min(raw_total, period_cap) − Σ amount(P)`) never leaves the treasury, and what a period carries (DLG-10) stays in the treasury until a later period pays it.
+- **AMT-6.** A period with no leaf has the empty statement: `leaf_count = 0`, `total = 0`, `root = EMPTY`. That is a period in which no pool authored a block and no carried amount was paid. A period whose leaves are all pool leaves of amount zero has `leaf_count ≥ 1`, `total = 0` and the root of its leaves. Both are signed, anchored and posted, and both are posted as an empty period: no pot is created, the registry's period advances by one, and the digest binds the root, the total of 0 and the leaf count exactly as for any other period (POST-3, POST-9, OPEN-13). No period is ever skipped and no statement that is valid off chain is refused on chain.
+- **AMT-7 (the pool leaf).** `amount(P)` of AMT-2 is the pool's whole amount, fee and delegators together. The pool leaf of `P` has `blocks(P)` and the amount `amount(P) − delegated(P)`, where `delegated(P)` is what DLG-5 gives `P`'s delegators. That is the fee of TRM-1, the rounding of DLG-7 and the part of DLG-6. `amounts.json` holds pools with no active stake, whose pool leaf is `amount(P)`.
 
 ### 7.1 Statement file
 
@@ -420,17 +501,23 @@ The statement exchanged between builder, signers and transaction builders is one
 
 ```
 {
-  "version": 2,
+  "version": 3,
   "genesis_hash", "registry_policy", "registry_name",
   "period_eras", "hold_blocks",
-  "period", "prev_digest", "rate", "period_cap",
-  "leaves": [ { "kind": 1, "index", "pool_id", "blocks", "amount" } ],
+  "period", "prev_digest", "rate", "period_cap", "min_share",
+  "leaves": [ { "kind": 1, "index", "pool_id", "blocks", "amount" },
+              { "kind": 2, "index", "credential", "amount" } ],
   "leaf_count", "root", "total", "digest",
+  "carry": [ { "credential", "amount" } ],
   "evidence": {
     "first_block", "last_block", "last_block_hash",
     "finalized_head": { "number", "hash" },
     "snapshot_time_ms", "cardano_snapshot": { "slot", "block_hash" },
-    "blocks_paid", "blocks_unpaid"
+    "blocks_paid", "blocks_unpaid",
+    "pools": [ { "pool_id", "amount", "mode", "value", "fee", "delegated" } ],
+    "stake": [ { "pool_id", "epoch", "blocks", "active_stake" } ],
+    "carry_in",
+    "payouts": [ { "index", "address" } ]
   },
   "signatures": [ { "vkey", "signature" } ]
 }
@@ -438,17 +525,22 @@ The statement exchanged between builder, signers and transaction builders is one
 
 | Field | Type |
 |---|---|
-| `version` | the number 2 |
-| `period_eras`, `hold_blocks`, `period`, `leaf_count`, `index`, `blocks`, `first_block`, `last_block`, `finalized_head.number`, `cardano_snapshot.slot`, `blocks_paid`, `blocks_unpaid` | `u32` |
-| `kind` | the number 1 |
-| `rate`, `period_cap`, `total`, `amount`, `snapshot_time_ms` | `u64` |
+| `version` | the number 3 |
+| `period_eras`, `hold_blocks`, `period`, `leaf_count`, `index`, `blocks`, `first_block`, `last_block`, `finalized_head.number`, `cardano_snapshot.slot`, `blocks_paid`, `blocks_unpaid`, `epoch` | `u32` |
+| `kind` | the number 1 or 2 |
+| `mode` | the number 0 or 1 |
+| `rate`, `period_cap`, `min_share`, `total`, `amount`, `snapshot_time_ms`, `value`, `fee`, `delegated`, `active_stake`, `carry_in` | `u64` |
 | `genesis_hash`, `prev_digest`, `root`, `digest`, `last_block_hash`, `finalized_head.hash`, `cardano_snapshot.block_hash`, `vkey` | 32 bytes |
 | `registry_policy`, `pool_id` | 28 bytes |
+| `credential` | 29 bytes (ENC-15) |
+| `address` | 57 bytes, a base address (INT-2) |
 | `registry_name` | 0 to 32 bytes |
 | `signature` | 64 bytes |
 
+A leaf object has the keys of its kind, in the order shown. `carry` is the carry list of DLG-10. `evidence.pools` holds, for each pool leaf in leaf order, the pool's whole amount `amount(P)`, the terms in force (TRM-8), the fee and `delegated(P)`. `evidence.stake` holds, for each pool leaf and each Cardano epoch of its blocks, in order of `pool_id` and then `epoch`, `n(P, e)` and `T(P, e)` (DLG-2, DLG-4). `evidence.carry_in` is the sum of the carry in. `evidence.payouts` holds, before a registry exists, the address INT-2 found for each delegator leaf, in leaf order; with a registry it is `[]`.
+
 - **STM-12 (canonical serialization).** A statement has exactly one file. The keys are the ones above, all present, none added, in the order shown. The file is UTF-8 without a byte order mark, indented by two spaces per level, with one key or array element per line, `": "` between a key and its value, no other whitespace, line feeds only, and one line feed after the closing brace. An empty array is `[]`. A `u32` is a JSON number in decimal with no sign, fraction, exponent or leading zero. A `u64` is a JSON string holding the same decimal form. Bytes are a JSON string of lowercase hex with no `0x`. This is what `JSON.stringify(statement, null, 2)` followed by a line feed writes for an object built in that key order. A reader MUST refuse a file whose bytes are not the canonical serialization of what it parses to, with `not-canonical`. `statement-file.json` holds whole files; the statement-file entries of `negative.json` break the form one way each.
-- **STM-11 (evidence).** `evidence` is not signed. It lets a second party reproduce the inputs, and two honest runs over the same chain MUST write the same evidence. `first_block` and `last_block` are those of PER-2. `finalized_head` is the block at exactly `hold_block(p)`, by number and hash, whenever the run happens (PER-7); it is not the node's head at the time of the run. `last_block_hash` is the hash reached in step 3 of PER-7. `snapshot_time_ms` is `T_p` of MAP-5 and `cardano_snapshot` is the last Cardano block of the snapshot. `blocks_paid` is the sum of the leaves' `blocks`, and `blocks_paid + blocks_unpaid` equals `period_blocks`. A file whose evidence breaks one of the relations a reader can check from the file alone (the two block numbers, `finalized_head.number`, the two sums) is refused with `evidence-mismatch`.
+- **STM-11 (evidence).** `evidence` is not signed. It lets a second party reproduce the inputs, and two honest runs over the same chain MUST write the same evidence. `first_block` and `last_block` are those of PER-2. `finalized_head` is the block at exactly `hold_block(p)`, by number and hash, whenever the run happens (PER-7); it is not the node's head at the time of the run. `last_block_hash` is the hash reached in step 3 of PER-7. `snapshot_time_ms` is `T_p` of MAP-5 and `cardano_snapshot` is the last Cardano block of the snapshot. `blocks_paid` is the sum of the pool leaves' `blocks`, and `blocks_paid + blocks_unpaid` equals `period_blocks`. `pools` has one entry for each pool leaf, in leaf order, with the leaf's `pool_id`. `stake` is in strictly ascending order of `pool_id` and then `epoch`, names only pools that have a leaf, has `blocks` of at least 1 in each entry, and a pool's entries add up to its leaf's `blocks`. `payouts` has, before a registry exists (the zero registry id of ENC-11), one entry for each delegator leaf in leaf order with the leaf's `index`, and with a registry none. A file whose evidence breaks one of the relations a reader can check from the file alone (the two block numbers, `finalized_head.number`, the two sums, and the relations of `pools`, `stake` and `payouts` to the leaves) is refused with `evidence-mismatch`.
 
 ### 7.2 Checking a statement
 
@@ -459,15 +551,16 @@ A recomputer or signer applies these checks in this order and refuses with the f
 | **STM-12** | The file is canonical | `not-canonical` |
 | **STM-11** | The evidence is consistent with the file | `evidence-mismatch` |
 | **STM-1** | The signer set satisfies ENC-12. Checked only where a signer set is known (below) | `bad-threshold`, `too-many-signers`, `duplicate-signer`, `unsorted-signers` |
-| **STM-10** | `period_eras` and `hold_blocks` equal the checker's own, which with a registry are the registry datum's. So do `genesis_hash`, `registry_policy`, `registry_name`, `rate` and `period_cap` | `parameter-mismatch` |
+| **STM-10** | `period_eras` and `hold_blocks` equal the checker's own, which with a registry are the registry datum's. So do `genesis_hash`, `registry_policy`, `registry_name`, `rate`, `period_cap` and `min_share` | `parameter-mismatch` |
 | **STM-2** | `period` equals the next period: the registry's `next_period`, or in the interim the one section 10.1 derives | `wrong-period` |
 | **STM-3** | `leaf_count` equals the number of leaves and is at most `MAX_LEAVES` | `leaf-count` |
-| **STM-4** | For each leaf in order: kind is `0x01`; `index` equals its position; `blocks` is 1 to `period_blocks`; `pool_id` is strictly greater than the previous leaf's | `reserved-kind`, `unknown-kind`, `bad-index`, `zero-blocks`, `blocks-range`, `duplicate-pool`, `unsorted-leaves` |
-| **STM-5** | Every `amount` equals AMT-2 applied to the leaves' `blocks`, the `rate` and the `period_cap` | `amount-mismatch` |
+| **STM-4** | For each leaf in order: its kind is `0x01` or `0x02` and its fields have encodings (ENC-1, ENC-2, ENC-15); `index` equals its position; no pool leaf follows a delegator leaf; for a pool leaf, `blocks` is 1 to `period_blocks` and `pool_id` is strictly greater than the previous pool leaf's; for a delegator leaf, `credential` is strictly greater than the previous delegator leaf's | `reserved-kind`, `unknown-kind`, `no-encoding`, `bad-index`, `unsorted-leaves`, `zero-blocks`, `blocks-range`, `duplicate-pool`, `duplicate-credential` |
+| **STM-5** | For each pool leaf and its `pools` entry: `amount` equals AMT-2 applied to the pool leaves' `blocks`, the `rate` and the `period_cap`; `mode` and `value` are terms TRM-1 allows; `fee` is TRM-1's fee of `amount`; `delegated ≤ amount − fee`; and the leaf's amount is `amount − delegated` | `amount-mismatch` |
 | **STM-6** | `total` equals the sum of the amounts | `total-mismatch` |
 | **STM-7** | `root` equals the root of the leaves (ENC-6) | `root-mismatch` |
+| **STM-13** | Every delegator leaf's amount is at least `min_share`; `total ≤ period_cap`; the carry list is in strictly ascending credential order with amounts of 1 or more; and the delegator leaves and the carry add up to the delegated amounts and the carry in (DLG-11) | `below-min-share`, `total-over-cap`, `carry-mismatch` |
 | **STM-8** | The signatures present satisfy ENC-13's checks of each pair over the root digest built from the checker's own `genesis_hash`, registry NFT, period parameters, next period and last digest; where the statement must be complete, there are at least `threshold` of them. Checked only where a signer set is known | `duplicate-signature`, `unsorted-signatures`, `unknown-signer`, `bad-signature`, then `insufficient-signatures` where the statement must be complete |
-| **STM-9** | The leaves equal the ones the checker derived itself under sections 5 and 6 (recomputer only; REC-4) | `leaves-mismatch` |
+| **STM-9** | The leaves and the carry list equal the ones the checker derived itself under sections 5, 6, 7.4 and 7.5 (recomputer only; REC-4) | `leaves-mismatch` |
 
 A statement signed for another chain, another registry, another previous digest or other period parameters fails STM-8 as `bad-signature`.
 
@@ -475,23 +568,77 @@ Where a signer set is known: the builder holds no signer set. It runs STM-1 and 
 
 Where the statement must be complete: a statement is collected by adding signatures to it, so it is complete only when it is posted or paid. STM-8 refuses `insufficient-signatures` at posting (POST-5, BLD-7), when paying from the float, and when a statement is checked as final (lane B2's `check-statement`). A recomputer that adds its own signature checks every pair already present and not their number. That is lane B2's reading, adopted: the threshold protects the treasury, and it is enforced where the treasury is spent.
 
-The `statement.json` vectors hold only the fields these checks read; whole files are in `statement-file.json`. Their expected value names the digest, the 8746 anchor, and `posts`: `pot` when `total > 0` and `empty` when it is 0 (AMT-6).
+The `statement.json` vectors hold only the fields these checks read, with `pools`, `carry` and `carry_in` beside the leaves; whole files are in `statement-file.json`. Their expected value names the digest, the 8746 anchor, and `posts`: `pot` when `total > 0` and `empty` when it is 0 (AMT-6).
 
 ### 7.3 Anchor under label 8746
 
 - **ANC-1.** For every statement the builder publishes a Cardano transaction with metadata label 8746 holding the map below. Text values are lowercase hex, 64 characters at most, which fits the 64-byte metadata string limit.
 
   ```
-  { "p": "materios-reward", "v": 2, "chain": genesis_hash, "eras": period_eras, "hold": hold_blocks,
-    "period": int, "prev": prev_digest, "root": root, "total": decimal text, "leaves": int, "digest": digest }
+  { "p": "materios-reward", "v": 3, "chain": genesis_hash, "eras": period_eras, "hold": hold_blocks,
+    "period": int, "prev": prev_digest, "root": root, "total": decimal text, "leaves": int, "digest": digest,
+    "carry": carry_digest }
   ```
 
-- **ANC-2.** `"p": "materios-reward"` distinguishes these from receipt checkpoints, which use `"p": "materios"` under the same label. A consumer MUST ignore entries whose `p` or `v` it does not know. Revision 1 anchors have `"v": 1`.
-- **ANC-3.** The anchor is published before the root is posted, by a key that is not a root signer's. The guardian watcher compares three things for each period: its own recomputed digest, the anchored digest and the digest the registry accepted. If any two differ, or the registry accepted a digest with no anchor, it cancels the pot (section 9.6). A period posted without a pot has nothing to cancel; the watcher reports the difference.
+  `carry` is the carry digest of the statement's carry list (ENC-16). It makes the amounts owed to delegators a public record, and a recomputer compares it with its own before it signs (REC-5).
+- **ANC-2.** `"p": "materios-reward"` distinguishes these from receipt checkpoints, which use `"p": "materios"` under the same label. A consumer MUST ignore entries whose `p` or `v` it does not know. Revision 1 anchors have `"v": 1`, and revisions 2 to 3.1 `"v": 2`.
+- **ANC-3.** The anchor is published before the root is posted, by a key that is not a root signer's. The guardian watcher compares three things for each period: its own recomputed digest, the anchored digest and the digest the registry accepted. If any two differ, or the registry accepted a digest with no anchor, it cancels the pot (section 9.6). A period posted without a pot has nothing to cancel; the watcher reports the difference. A watcher also compares the anchored carry digest with its own and reports a difference; it does not cancel for it, because the pot pays the leaves the digest binds and the carry is paid only by later statements, which every recomputer derives from its own carry (DLG-10). A watcher that reads only `"v": 2` finds no anchor for a revision 4 statement and cancels its pot, so every watcher reads `"v": 3` before the first revision 4 statement is posted.
+
+### 7.4 Pool terms
+
+A pool chooses one fee mode. The fee comes out of the pool's whole amount, and the rest belongs to the stake delegated to it (section 7.5).
+
+- **TRM-1 (fee).** A pool's terms are a mode and a value. In margin mode (0) the value is in basis points, `MIN_MARGIN_BPS` to `MAX_MARGIN_BPS`, and the fee on a pool amount `A` is `floor(A × value / 10000)`. In flat mode (1) the value is in cMATRA base units, 0 to `MAX_AMOUNT`, and the fee is `min(A, max(value, floor(A × MIN_MARGIN_BPS / 10000)))`: never less than the 2.5% margin fee and never more than `A`. The arithmetic is exact; `A × value` overflows 64 bits. The fee is paid in the pool leaf (AMT-7), which is claimed as in revision 3 (AUT-1 to AUT-4), so only the cold key chooses where it goes.
+- **TRM-2 (default).** A pool with no declaration in force (TRM-8) has margin 250.
+- **TRM-3 (declaring).** A pool declares terms in a transaction output at the terms address of the chain (ENC-19) with an inline `TermsDatum` (ENC-18), signed by a cross-chain key that a registration binds to the pool's cold key (MAP-3). That key is the node's `crch` key, held on the validator host, so a declaration needs no cold-key sitting. The output's lovelace is locked for good, which makes spam cost its sender. Informative: partner-chains' `sc_public_key_and_signature` (`toolkit/cli/commands/src/signing.rs:11-15`) applied to the BLAKE2b-256 of the terms message makes a signature HSH-5 accepts.
+- **TRM-4 (landing).** A declaration lands in the least period `q` with `t ≤ T_q`, where `t` is the slot start time in milliseconds of the Cardano block that holds it and `T_q = slot(last_block(q)) × SLOT_MS` (MAP-5). It lands in the first period whose Cardano snapshot holds it. A declaration in a block at or before `T_0` lands in period 0.
+- **TRM-5 (position).** Declarations and registrations are ordered by chain position: block height, then the transaction's position in the block, then the output's index in the transaction.
+- **TRM-6 (validity).** An output at the terms address is a declaration for `pool_id` when all of these hold, checked in this order. The name in brackets is the `refused_by` value in `terms.json`.
+  1. Its datum is inline, read from its creating transaction's bytes (MAP-10, MAP-12), and is a `TermsDatum` (ENC-18) [`datum`]. A datum by hash, or none, fails this check.
+  2. `mode` is 0 or 1 [`mode`].
+  3. `value` is in the range TRM-1 gives its mode [`value-range`].
+  4. `period` is the period the declaration lands in (TRM-4) [`period`].
+  5. `signature` is valid under HSH-5 for `cross_chain_key` over the terms message (ENC-17) built from the chain's genesis hash and the datum's fields [`signature`].
+  6. `cross_chain_key` is the `sidechain_pub_key` of a valid registration (MAP-3, under the configuration of the period being built) whose `stake_ownership.pub_key` has BLAKE2b-224 `pool_id`, and whose output was created before the declaration's transaction and not spent before it (TRM-5) [`not-registered`].
+
+  An output there that fails a check is ignored: it changes no pool's terms, the terms of TRM-8 stand, and the period is built as if the output were absent.
+- **TRM-7 (a stolen key).** Whoever holds a pool's cross-chain key can declare any terms TRM-1 allows for that pool, which take effect two periods after they land. That changes only the split between the pool leaf and the delegators. It cannot change where the pool leaf is paid (AUT-1 to AUT-4), pay a delegator leaf to anyone (AUT-5), or declare for another pool (check 6). An operator who rotates the key spends the registration that binds it, which ends the old key's declarations at the spend (check 6), and restores its terms with a new declaration that takes effect two periods after it lands.
+- **TRM-8 (terms in force).** The terms of pool `P` for period `p` are those of the declaration for `P`, among the valid ones that landed in a period at most `p − 2`, with the greatest `period`, then the greatest `sequence`, then the latest chain position (TRM-5). With none, they are the default of TRM-2. A declaration that lands in `p` therefore governs `p + 2` onward, and a delegator sees every change for at least one whole period, `p + 1`, before it applies. `period` binds a declaration to the period it lands in, so the same signed declaration posted again in a later period fails check 4; `sequence` orders declarations that land in one period, so one posted again in its own period loses to any with a higher `sequence`. Periods 0 and 1 therefore have the default terms for every pool.
+- **TRM-9 (data).** The terms for period `p` depend only on declarations that landed at or before `T_{p−2}`, which is inside the Cardano snapshot of `p` (MAP-5) and stable under it. An implementation reads them and the spends of check 6 from its own Cardano source (REC-1), and each `T_q` from its own node or its own statement file for `q` (`snapshot_time_ms`, STM-11).
+
+### 7.5 Delegator shares
+
+A block's reward after the pool's fee belongs to the stake that backed the pool in the Cardano epoch the block falls in, in proportion to each credential's active stake in that epoch's snapshot: the snapshot Cardano pays that epoch's ADA rewards from.
+
+- **DLG-1 (a block's epoch).** The Cardano epoch of Materios block `b` with Aura slot `s` is `epoch(b) = cardano_first_epoch + floor((s × SLOT_MS − cardano_first_epoch_ms) / cardano_epoch_ms)`. This is partner-chains' `timestamp_to_mainchain_epoch` (`toolkit/primitives/domain/src/mainchain_epoch.rs:67-89`) applied to the block's slot time, the time MAP-5 uses. A slot time before `cardano_first_epoch_ms`, or an epoch past `2^32 − 1`, refuses the period with `epoch-range`.
+- **DLG-2 (active stake).** `S(P, e)` maps each stake credential delegated to pool `P` in the stake distribution of Cardano epoch `e` to its stake in lovelace. That is the distribution taken at the end of epoch `e − 2`, which the ledger uses for epoch `e`'s leader schedule and for the ADA rewards of epoch `e`'s blocks. In cardano-db-sync it is the rows of `epoch_stake` with `epoch_no = e` and the `pool_id` of `P`, each credential read from its `stake_address.hash_raw` (ENC-15); the follower's per-pool query sums the same rows (`partnerchain/vendor/db-sync-follower/src/db_model.rs:443-452`). In yaci-store it is the rows of `epoch_stake` with `active_epoch = e`; that table's `epoch` column is `e − 2` (`partnerchain/vendor/yaci-follower/src/db_model.rs:324-347`). The pool's owners and its pledge are credentials like any other. A credential with zero stake has no weight. `T(P, e)` is the sum of `S(P, e)`.
+- **DLG-3 (sources).** The builder and every recomputer read `S(P, e)` from a Cardano source they operate (REC-1). A recomputer's stake source MUST NOT be the builder's: not the same database and not the same provider. It SHOULD also be other software, so that one side runs cardano-db-sync and the other yaci-store, whose stake tables come from separate implementations of the ledger rules. A recomputer MUST, and a builder SHOULD, check for each `P` and `e` it uses that `T(P, e)` equals the stake of `P` in the Mithril-certified Cardano stake distribution labelled `e − 2`, verified against the network's Mithril genesis verification key, where a pool the distribution does not list has 0. A mismatch refuses the period with `stake-mismatch`, and so does a source that lists one credential twice for one pool and epoch. A builder that does not check says so in its report. A source that cannot give `S(P, e)` refuses with `stake-unavailable`. The label offset is the one the follower locks (`partnerchain/vendor/yaci-follower/src/mithril_stake.rs:11-39` and its test `epoch_alignment_offset_is_two`), which records the per-pool totals of db-sync and Mithril as equal on two preprod epoch pairs; the live comparison `mithril_stake_distribution_matches_db_sync_golden_active_epoch_297` (`partnerchain/vendor/yaci-follower/src/candidates/tests.rs:159-184`) needs a Mithril aggregator and is ignored in CI.
+
+  Mithril certifies each pool's total and not how it divides. Two sources that agree byte for byte on the leaves and the carry (REC-4) check the division; Mithril checks that neither source left stake out or added stake that was not there (OPEN-24).
+- **DLG-4 (blocks by epoch).** `n(P, e)` is the number of the period's blocks counted for `P` under MAP-7 whose epoch (DLG-1) is `e`. Summed over `e` it is `blocks(P)`.
+- **DLG-5 (shares).** Let `A = amount(P)` (AMT-2), `F` the fee of `P`'s terms in force on `A` (TRM-1, TRM-8), and `D = A − F`. The share of `P`'s amount that belongs to credential `c` is
+
+  ```
+  share(P, c) = floor( D × Σ_e [ n(P, e) × S(P, e)(c) / T(P, e) ] / blocks(P) )
+  ```
+
+  summed over the epochs with `T(P, e) > 0`, computed exactly in rational arithmetic and floored once. That is the exact sum, over `P`'s blocks, of each block's part of `D`, which is `D / blocks(P)`, divided by stake in the block's epoch, floored once for each pool and credential. Splitting block by block and flooring each block gives another result and does not conform. One exact method, the one `delegators.json` shows: with `L` the product of the nonzero `T(P, e)`, `share(P, c) = floor(D × Σ_e n(P, e) × S(P, e)(c) × (L / T(P, e)) / (blocks(P) × L))`. Every exact method floors the same rational. `delegated(P)` is the sum of `share(P, c)` over every credential.
+- **DLG-6 (an epoch with no stake).** A block in an epoch where `T(P, e) = 0` adds no weight, so its part of `D` stays in the pool leaf. No credential backed that block: paying its part to another epoch's delegators would pay stake that did not back it, and holding it back would take it from the operator who authored the block. The rule never takes anything from a credential that had stake behind a block, so an operator gains nothing by arranging it. A seat can author blocks while its pool has no active stake, because Ariadne selects seats from the data of an earlier Cardano epoch (`data_epoch` in partner-chains' `toolkit/primitives/authority-selection-inherents/src/ariadne_inherent_data_provider.rs:74`): a pool whose delegators all left, or a new pool. A pool with no active stake in any epoch of its blocks keeps all of `A`.
+- **DLG-7 (rounding).** Flooring leaves less than one base unit for each credential with weight. That remainder stays in the pool leaf with the fee and the part of DLG-6, so the pool leaf and its delegators' shares add up to `amount(P)` exactly, and AMT-2 and AMT-5 hold unchanged.
+- **DLG-8 (owed).** A credential's fresh amount is `fresh(c) = Σ_P share(P, c)` over every pool with a leaf. A credential can have shares from several pools in one period, one for each epoch it moved its delegation. Its owed amount is `owed(c) = carry_in(c) + fresh(c)`, with the carry in of DLG-10.
+- **DLG-9 (delegator leaves).** A credential is a candidate when `owed(c) ≥ min_share`, and, before a registry exists, INT-2 finds it an address (INT-3). Let `slots = MAX_LEAVES −` the number of pool leaves, and `budget = period_cap − Σ_P amount(P) + Σ fresh(c)` over the credentials that are not candidates. Take the candidates in order of `owed` descending, then credential ascending. For each, let `r = min(carry_in(c), budget)`. If `slots > 0` and `fresh(c) + r ≥ min_share`, the credential has a delegator leaf of amount `fresh(c) + r`, and `slots` falls by one and `budget` by `r`. Otherwise it has no leaf, and `slots` and `budget` stay as they are. A credential that is not a candidate has no leaf.
+
+  The leaves cannot outgrow `MAX_LEAVES`, because pool leaves come first and every delegator leaf takes a slot. `total` cannot pass `period_cap`: it is `Σ_P amount(P)`, less the fresh amounts of the credentials without a leaf, plus the `r` released, and the `r` add up to at most `budget`, which is the room under `period_cap` plus the fresh amounts of the non-candidates. A candidate skipped for want of a slot or of budget keeps all it is owed, and its owed amount grows each period it earns, so it moves up the order until it is paid. The largest debts are paid first, and a carry too large for one period's budget is paid over several.
+- **DLG-10 (carry).** A credential carries `carry_out(c) = owed(c) −` its delegator leaf's amount, or `owed(c)` when it has none. The carry list of period `p` is every credential with `carry_out(c) > 0`, in credential order, with that amount. The carry in of period `p` is the carry list of the statement for `p − 1`, taken from the implementer's own statement file for `p − 1` (BLD-13) whatever registry id that file has, so the interim's last period carries into a registry's first. For `p = carry_start` the carry in is empty. A carried amount above `MAX_AMOUNT` has no encoding and refuses the period with `no-encoding`. Nothing carried expires (OPEN-23).
+
+  The carry is not in the root digest, and nothing on chain reads it. It is in the statement file, which a recomputer compares byte for byte with its own (REC-4), and its digest is in the 8746 anchor (ANC-1), which a recomputer compares with its own before it signs (REC-5). A carry that two implementations compute differently stops the signing of the period in which it first differs.
+- **DLG-11 (conservation).** The delegator leaves and the carry list add up to the delegated amounts and the carry in: `Σ delegator leaves + Σ carry_out = Σ_P delegated(P) + Σ carry_in`. A reader checks it from the statement file alone (STM-13).
+
+`delegators.json` holds the epoch of a block, the split of one pool's amount, the selection of delegator leaves and the carry, and the interim address.
 
 ## 8. Claim authorization
 
-A leaf is paid to a beneficiary address chosen by the holder of the pool's cold key and by no one else.
+A pool leaf is paid to a beneficiary address chosen by the holder of the pool's cold key and by no one else (AUT-1 to AUT-4). A delegator leaf is paid to a beneficiary address chosen by whoever can withdraw from its stake credential (AUT-5).
 
 - **AUT-1 (beneficiary).** A beneficiary is a Shelley address with a verification-key payment credential and an optional stake credential. It encodes to 58 bytes: `0x00 ‖ payment_key_hash(28) ‖ stake_tag(1) ‖ stake_hash(28)`, where `stake_tag` is `0x00` (none; `stake_hash` is 28 zero bytes), `0x01` (stake key hash) or `0x02` (stake script hash). The leading `0x00` marks a key payment credential; script payment credentials and pointer addresses are not supported (OPEN-8).
 - **AUT-2 (required signer).** A claim is authorized if the transaction lists `pool_id` among its required signers. The pool id is the key hash of the cold key, so the ledger has already checked the cold key's witness.
@@ -511,6 +658,7 @@ A leaf is paid to a beneficiary address chosen by the holder of the pool's cold 
 
   The nonce is the pair (period, leaf index). A leaf is paid at most once (CLM-6), so a signed message can be used at most once in a given deployment, and the registry NFT keeps it from being used in another. The message layout is unchanged from revision 1; the pot script hash in it is new because the pot validator changed (CLM-9).
 - **AUT-4.** With AUT-3 anyone may submit the claim; with either path the payout goes only to the beneficiary. A root signer never sees or chooses a payout address, because a leaf carries a pool id and no address.
+- **AUT-5 (delegator leaf).** A delegator leaf is paid to a beneficiary chosen by whoever can withdraw from its stake credential, and by no one else. A claim of a delegator leaf is authorized if the transaction's withdrawals name the leaf's credential, with any amount, zero included. The ledger then has checked the credential's witness: the stake key's signature over the transaction body for a key hash, and the script for a script hash. That witness covers the whole body, so it also fixes the beneficiary, and a delegator claim needs no signed message. The ledger accepts the withdrawal only when the amount is the reward account's whole balance and the account is registered, and since protocol version 10 refuses a withdrawal from a key-hash account that is not delegated to a DRep (`ConwayWdrlNotDelegatedToDRep`). A credential that has deregistered since its stake was counted, or a key hash with no DRep, registers or delegates its vote (to the always-abstain DRep, for example) in a transaction before the claim. A credential whose script anyone can satisfy lets anyone claim its leaf, as it lets anyone withdraw its ADA rewards.
 
 ## 9. Cardano state and transitions
 
@@ -681,8 +829,11 @@ The pot datum is unchanged from revision 1. The pot validator takes no parameter
 | 0 | `Claim` | `[index: Int, pool_id: Bytes(28), blocks: Int, amount: Int, proof: List<Bytes(32)>, beneficiary: Address, authorization: Authorization]` |
 | 1 | `Expire` | `[]` |
 | 2 | `Cancel` | `[]` |
+| 3 | `ClaimDelegator` | `[index: Int, credential: Credential, amount: Int, proof: List<Bytes(32)>, beneficiary: Address]` |
 
 `Authorization` = constructor 0 `[]` (required signer, AUT-2) or constructor 1 `[cold_vkey: Bytes(32), signature: Bytes(64)]` (signed message, AUT-3).
+
+Constructors 0 to 2 keep their revision 3 bytes. Constructor 3 is new in revision 4, so the pot validator, its script hash and the pot address change, and the registry datum's `pot` address carries the new hash (DEP-2). A pot created under the revision 3 validator stays under it and cannot pay a delegator leaf; a deployment verifier checks DEP-2 against a blueprint whose pot has `ClaimDelegator`, so a registry that names a revision 3 pot fails it.
 
 - **POT-1.** In every pot transition the pot input is the only script input of the transaction (INP-1). Two pots, or a pot and the registry or treasury, can never be spent together, so one output can never satisfy two validators.
 - **POT-2.** No pot transition mints or burns any token.
@@ -691,7 +842,7 @@ The pot datum is unchanged from revision 1. The pot validator takes no parameter
 
 - **CLM-1.** POT-1 and POT-2 hold.
 - **CLM-2.** `lo` and `hi` are finite, `lo ≥ open_time` and `hi < expiry` (TIM-2).
-- **CLM-3.** The validator builds the leaf (section 4.1) with kind `0x01` and the redeemer's `index`, `pool_id`, `blocks` and `amount`. It has no way to build a leaf of another kind.
+- **CLM-3.** The validator builds the leaf (section 4.1) with kind `0x01` and the redeemer's `index`, `pool_id`, `blocks` and `amount`. A `Claim` has no way to build a leaf of another kind.
 - **CLM-4.** `0 ≤ index < leaf_count` and `len(proof) == depth(leaf_count)`.
 - **CLM-5.** The proof folds to `root` (ENC-7).
 - **CLM-6.** Bit `index` of `claimed` is 0.
@@ -699,6 +850,13 @@ The pot datum is unchanged from revision 1. The pot validator takes no parameter
 - **CLM-8.** The claim is authorized by AUT-2 or AUT-3 for `pool_id`, with the claim message built from this pot's script hash, the datum's registry NFT and `period`, the redeemer's `index`, and the encoding of `beneficiary`. `beneficiary` has a key payment credential and no pointer.
 - **CLM-9.** Output 0 is the pot's continuation: the same address as the pot input, no reference script, and an inline datum equal to the input datum except `remaining − amount` and bit `index` of `claimed` set. Its value holds lovelace and cMATRA and no other asset: cMATRA is the input's quantity less exactly `amount`, and lovelace is at least the input's (`other-asset`, `cmatra-mismatch`, `lovelace-removed` in `value.json`). "No other asset" is the strict reading: the continuing output holds nothing but lovelace and cMATRA, whatever the input held. A real pot never holds anything else (POST-8).
 - **CLM-10.** Output 1 is at `beneficiary` exactly (payment and stake credential) and holds at least `amount` of the cMATRA asset.
+
+A `ClaimDelegator` pays a delegator leaf:
+
+- **DCL-1.** CLM-1, CLM-2, CLM-4, CLM-5, CLM-6, CLM-7 and CLM-9 hold, with the redeemer's `index`, `amount` and `proof`.
+- **DCL-2.** The validator builds the leaf (section 4.1) with kind `0x02`, the redeemer's `index` and `amount`, and the credential of ENC-15: tag `0x01` for constructor 0 of `Credential` and tag `0x02` for constructor 1, then the 28-byte hash. A credential whose hash is not 28 bytes builds no leaf and is refused. A `ClaimDelegator` has no way to build a leaf of another kind, so it cannot pay a pool leaf, and a `Claim` cannot pay a delegator leaf.
+- **DCL-3.** The claim is authorized by AUT-5: `credential` is a key of the transaction's withdrawals (`no-withdrawal` in `claim.json`).
+- **DCL-4.** Output 1 is at `beneficiary` exactly and holds at least `amount` of the cMATRA asset. `beneficiary` is any address the Plutus `Address` type holds, with a key or a script payment credential; the credential's witness fixed it (AUT-5), so a mistaken address costs only the claimer. A builder pays to a key address or to a script that can spend an output with no datum.
 
 The pot remains after its last claim with `remaining = 0` and returns its ada to the treasury at expiry. A pot whose lovelace falls below a raised ledger minimum can be topped up by any claimer, and if nobody does, it still expires to the treasury, because EXP-3 asks for at least the pot's value.
 
@@ -742,6 +900,7 @@ Nothing on chain can check that the registry datum names the real treasury and p
 | 10 | funding | DEP-6, DEP-10, FND-3 |
 | 11 | the post builder | DEP-11 |
 | 12 | how a real pot is found | DEP-12 |
+| 13 | the parameters of revision 4, which no script reads and every signer applies | DEP-13 |
 
 Where `deployment.json` names a refusal, the code is in brackets. Every other difference the verifier reports by field, with both values (DEP-6).
 
@@ -752,13 +911,14 @@ Where `deployment.json` names a refusal, the code is in brackets. Every other di
 
   The clock must be exact because POST-12 is the only rule that ties a post to the chain, and it reads the chain's age from `chain_start_ms`. A later value delays every honest post by the difference. An earlier value tells the registry the chain is older than it is, and a colluding quorum can then post, in one validity window, every period the false clock says has ended, each up to `period_cap` and the rest as empty periods that spend nothing (AMT-6). With `chain_start_ms` 0 that is thousands of periods: in `deployment.json` one window posts 4086 periods where the exact clock posts one, and the second red team had the compiled registry accept 4159 chained posts on a registry minted with `chain_start_ms` 0. Even if the guardian cancels every pot, `next_period` is left at 4093, whose hold block the real chain reaches about 56 years after block 1. No honest statement can be posted before then (PER-4, STM-2), and because only PostRoot spends the treasury, the treasury is frozen for that long. The mint accepts any `chain_start_ms` in range (REG-1), so this check is the only defence.
 - **DEP-5.** The registry holds the lovelace REG-2 recommends, and a pot datum of `MAX_LEAVES` leaves with the deployment's guardians fits the transaction size limit together with a post's signatures.
-- **DEP-6.** Until DEP-1 to DEP-5 and DEP-7 to DEP-9 pass, nothing is paid to the treasury address (FND-1, DEP-10), no signer signs a statement for the registry (REC-9), and no statement builder is configured with its policy id. A verifier that finds a difference reports the field and both values.
+- **DEP-6.** Until DEP-1 to DEP-5, DEP-7 to DEP-9 and DEP-13 pass, nothing is paid to the treasury address (FND-1, DEP-10), no signer signs a statement for the registry (REC-9), and no statement builder is configured with its policy id. A verifier that finds a difference reports the field and both values.
 - **DEP-7 (distinct credentials).** The registry script hash, the treasury's payment credential and the pot's payment credential are pairwise distinct, and the cMATRA asset is not the registry NFT. POST-10 counts treasury inputs and outputs by credential, POST-8 and POST-9 find the pot by its credential, and REG-5 finds the registry by its NFT, so a shared credential would let one output play two roles, and a cMATRA asset equal to the NFT would count the registry's own token as treasury funds.
 - **DEP-8 (delays).** `claim_delay_ms ≥ min_claim_delay_ms` [`claim-delay-short`], so that the guardians have time to compare the anchor and cancel (ANC-3). `0 < claim_window_ms ≤ max_claim_window_ms` [`claim-window`], so that a pot can be claimed at all and its remainder returns to the treasury in bounded time. `rotation_delay_ms ≥ min_rotation_delay_ms` [`rotation-delay-short`], so that the guardians have time to veto (ROT-5). The mint accepts any delay that is not negative (REG-1). On mainnet the bounds are 24 hours, 365 days and 72 hours (section 2.3), and the defaults of OPEN-3 meet them.
-- **DEP-9 (the first period).** `next_period` equals the deployment's `first_period`, and `first_period` is after the last period paid from the interim float, as the float's payer publishes it. A period at or before it would be paid twice: once from the float against its interim digest and again by the registry against its own (ENC-11). The verifier reports the backlog, the periods from `first_period` to the latest that has ended, and the most it can move, the backlog times `period_cap`. Every period of the backlog can be posted as soon as the registry exists (POST-12), so the deployment accepts the backlog before DEP-6 lets funding start.
+- **DEP-9 (the first period).** `next_period` equals the deployment's `first_period`, and `first_period` is the period right after the last period paid from the interim float, as the float's payer publishes it, so that the interim's last statement file carries into the registry's first statement (DLG-10). Revisions 3 and 3.1 asked only that it be after; a gap would leave the periods between unpaid and break the carry chain. A period at or before it would be paid twice: once from the float against its interim digest and again by the registry against its own (ENC-11). The verifier reports the backlog, the periods from `first_period` to the latest that has ended, and the most it can move, the backlog times `period_cap`. Every period of the backlog can be posted as soon as the registry exists (POST-12), so the deployment accepts the backlog before DEP-6 lets funding start.
 - **DEP-10 (funding).** Every output of a top-up is at the registry's `treasury` address exactly (payment and stake credential), carries no datum and no reference script, and holds lovelace and cMATRA and nothing else (FND-1, BLD-10). A top-up has at most `MAX_TREASURY_INPUTS` outputs [`too-many-top-up-outputs`], each holding at least `period_cap` cMATRA [`top-up-output-small`], so that one clean input covers any post and POST-13's input bound never binds. Before each top-up the verifier counts what the treasury holds under FND-3 and refuses a top-up that would take it past `tranche_periods × period_cap` [`tranche-exceeded`]. Nothing is paid to the treasury before DEP-6 allows it.
 - **DEP-11 (the post builder).** A post spends at most `MAX_TREASURY_INPUTS` clean treasury inputs, each holding lovelace and cMATRA only and no datum hash, and pays one change output (POST-10, POST-13, BLD-7). Its `lo` is at or after the period's POST-12 time, and its fee comes from inputs held by a key (INP-1). It adds no other input or output, because each one adds to the cost of every script that reads the transaction: with a pending rotation of 16 signers, eight treasury inputs and 100 extra wallet inputs and outputs, a post reaches 96.9% of the mainnet memory limit (the second red team measured 3 815 294 memory units for the registry and 1 521 315 for each treasury input, against 16 500 000). A builder keeps posts small and evaluates each against the compiled scripts before it submits it (BLD-7).
 - **DEP-12 (finding a pot).** A real pot is output 1 of a transaction that spent the registry NFT with `PostRoot` and a `total` above 0. Guardians, watchers, claim builders and the FND-3 count find pots that way and never by the pot address, because anyone can pay to the pot script with any datum (section 9.4).
+- **DEP-13 (the parameters of revision 4).** `cardano_first_epoch`, `cardano_first_epoch_ms` and `cardano_epoch_ms` equal the `MC__FIRST_EPOCH_NUMBER`, `MC__FIRST_EPOCH_TIMESTAMP_MILLIS` and `MC__EPOCH_DURATION_MILLIS` the verifier's own Materios node runs with. `network_id` is the network id in the header of the registry's `treasury` address. `carry_start` is the interim's first period, as the float's payer publishes it, and `min_share` is the published value, at least 1. A recomputer configured with another value derives other leaves and refuses to sign (STM-9, STM-10), so the verifier publishes the six values with its report, and builders and recomputers are configured from that report.
 
 ## 10. Refusal lists
 
@@ -773,8 +933,10 @@ A refusal is a code from this document and a free-text detail. The code is norma
 - **BLD-5.** The statement would need more than `MAX_LEAVES` leaves (`too-many-leaves`), or the statement it built fails any of STM-10 and STM-2 to STM-7, or STM-1 and STM-8 when a signer set was supplied to it (the codes of section 7.2).
 - **BLD-6 (with a registry).** The builder reads the registry datum from its own Cardano source: the unspent output holding the registry NFT. It refuses with `parameter-mismatch` when not exactly one unspent output holds the NFT, when that output carries no inline datum or one that is not a version 3 `RegistryDatum` (section 9.1), and when the datum's `genesis_hash`, `period_eras`, `hold_blocks`, `rate` or `period_cap` differ from its configuration. It refuses with `wrong-period` when `period` is not the datum's `next_period`, and with `wrong-prev-digest` when the previous digest BLD-13 derives from its own files is not the datum's `last_digest`. The statement's `prev_digest` is the datum's `last_digest`. Using `parameter-mismatch` for the holder and the datum is lane B1's reading, adopted: either way the builder is not looking at the registry it was configured for.
 - **BLD-13 (the builder's own chain).** The builder keeps one statement file per period and derives the next period and the previous digest from them and from `first_period`. For `period < first_period` it refuses with `wrong-period`. For `period == first_period` the previous digest is 32 zero bytes. Otherwise it needs its own file for `period − 1`: with none it refuses with `wrong-period`; if that file is not canonical (STM-12), its evidence fails STM-11, it is not for `period − 1`, it has another `genesis_hash`, registry NFT, `period_eras` or `hold_blocks` than the configuration, or its `digest` is not the root digest of its own fields, it refuses with `wrong-prev-digest`. The previous digest is that file's `digest`. In the interim this is the only source of the next period and the last digest, and the digest uses the zero registry id of ENC-11. With a registry, BLD-6 is applied as well. `sequence.json` holds these cases.
+
+  The carry in (DLG-10) comes from the same files. For `period == carry_start` it is empty and needs no file. For `period > carry_start` it is the carry list of the builder's own file for `period − 1`, and that file is needed even when `period == first_period`: there it is the interim's last file, whose registry id is the zero one. With no such file the builder refuses with `wrong-period`. If the file is not canonical, its evidence fails STM-11, it fails STM-13, it is not for `period − 1`, it has another `genesis_hash`, `period_eras` or `hold_blocks` than the configuration, or its `digest` is not the root digest of its own fields, it refuses with `wrong-prev-digest`. A configuration with `carry_start > first_period` has no carry for the periods between and is refused with `bad-parameters`.
 - **BLD-14.** State the period needs is not available: `state-unavailable` (MAP-11). A record file fails RCD-4 or RCD-5: the codes named there.
-- **BLD-12.** Any leaf has a kind other than `0x01`: `reserved-kind`, `unknown-kind`.
+- **BLD-12.** Any leaf has kind `0x03` (`reserved-kind`) or a kind other than `0x01` and `0x02` (`unknown-kind`).
 - **BLD-15 (order).** Where more than one refusal applies, the builder reports the one from the earliest step below. Within a step that ranges over blocks, any failing block may be the one reported; for one block the codes apply in the order listed.
 
   | Step | What is checked | Codes, in order |
@@ -788,8 +950,11 @@ A refusal is a code from this document and a free-text detail. The code is norma
   | 7 | the record files, when the period is read from them: every line read under RCD-4, then RCD-5 | `not-canonical`, `bad-record`, `header-hash-mismatch`, `missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`, `author-not-in-authority-set`, `record-hash-mismatch`, `record-chain-broken`, `block-gap`, `broken-chain`, `not-finalized` |
   | 8 | the Cardano snapshot (MAP-5, MAP-10, MAP-12) | `state-unavailable` (the once-per-period read), `cardano-no-spent-outputs`, `cardano-not-stable`, `datum-unavailable` |
   | 9 | the period's blocks (PER-7 step 4 and section 6.1, or the records of step 7) | `state-unavailable`, `not-finalized`, `header-hash-mismatch`, `missing-aura-digest`, `duplicate-aura-digest`, `bad-aura-digest`, `author-not-in-authority-set`, `bad-seal`, `block-out-of-period`, `duplicate-block`, `block-gap`, `broken-chain` |
-  | 10 | the statement (BLD-5) | `too-many-leaves`, then the codes of section 7.2 in its order |
-  | 11 | the output directory | `period-already-built` |
+  | 10 | the epochs of the blocks and the stake behind them (DLG-1 to DLG-3), then the carry (DLG-10) | `epoch-range`, `stake-unavailable`, `stake-mismatch`, then `no-encoding` |
+  | 11 | the statement (BLD-5) | `too-many-leaves`, then the codes of section 7.2 in its order |
+  | 12 | the output directory | `period-already-built` |
+
+  The terms declarations (TRM-9) are part of the Cardano snapshot of step 8, read with the same codes. Step 10 is new in revision 4, and the steps that were 10 and 11 are now 11 and 12. Step 11 cannot report `too-many-leaves` for delegator leaves, because DLG-9 never makes more than `MAX_LEAVES`.
 
   Step 7 comes before the Cardano snapshot because the snapshot's configuration is read from the records (RCD-5): a record file that fails RCD-4 is reported as such, and no Cardano read is made with a configuration nobody has checked. Lane B1 at 626cc4f6 reads that configuration before it checks the files; the outcome is still a refusal, but the code it reports for a damaged file can be a Cardano one.
 
@@ -802,6 +967,8 @@ A refusal is a code from this document and a free-text detail. The code is norma
 - **BLD-9 (expire, cancel).** The time condition of EXP-2 or CAN-2 does not hold, the pot holds another asset, or the output would not be the datum's `treasury` address with no datum, no reference script and lovelace and cMATRA only (EXP-3).
 - **BLD-10 (fund).** The destination is not the registry's `treasury` address byte for byte, or the transaction carries a datum, a script or a reference script, or the output to the treasury holds an asset other than lovelace and cMATRA, or the deployment has not passed section 9.8, or the top-up fails DEP-10: more than `MAX_TREASURY_INPUTS` outputs, an output below `period_cap`, or a count under FND-3 past `tranche_periods × period_cap` (`too-many-top-up-outputs`, `top-up-output-small`, `tranche-exceeded`).
 - **BLD-11 (rotate).** The proposed set fails ENC-12, a rotation is already pending, or the signatures were made over a different `rotation_nonce`.
+- **BLD-16 (claim of a delegator leaf).** The leaf is not in the statement, the proof does not fold to the pot's root, the leaf's bit is set, the amount is zero, the validity interval does not satisfy CLM-2 as TIM-2 reads it, or the transaction does not withdraw the whole reward balance of the leaf's credential, read from the builder's own Cardano source. It refuses with `not-registered` when the reward account is not registered and with `no-drep` when a key-hash credential has no DRep delegation (AUT-5), and names the certificate the claimer submits first. The beneficiary comes from the claimer's own input, never from the statement or a signer.
+- **BLD-17 (declare terms).** The mode or value is outside TRM-1 [`value-range`], or the key is not the `sidechain_pub_key` of a registration of the pool that is unspent at the builder's Cardano tip [`not-registered`]. The builder sets `period` to the period `q` the declaration is for, and the validity interval to `lo > T_{q−1}`, read from its own node, and `hi ≤ chain_start_ms + last_block(q) × SLOT_MS`, with `chain_start_ms = (slot(1) − 1) × SLOT_MS` from its own node (DEP-4). A Cardano block in that interval has a time `t` with `T_{q−1} < t < hi`, and `T_q` is at least that bound because each block's slot is at least one more than its parent's, so the declaration lands in `q` (TRM-4). It pays the output to the terms address of ENC-19 for the deployment's `network_id`, with the inline datum and the least lovelace the ledger asks, and reports the first period the terms govern, `q + 2`.
 
 ### 10.3 Independent recomputer and signer
 
@@ -811,18 +978,20 @@ A recomputer MUST refuse to sign, and MUST report the difference, when one of th
 - **REC-2.** The statement fails any of STM-12, STM-11, STM-10 and STM-2 to STM-7 [the codes of section 7.2].
 - **REC-3.** It cannot derive the statement itself (missing state for a parent block, a pruned node with no record file of its own, a creating transaction it cannot have) [`state-unavailable`, `datum-unavailable`]. It does not sign what it could not recompute.
 - **REC-4.** The leaves it derived differ from the statement's in any byte (STM-9) [`leaves-mismatch`], or the statement file it would write, with the signatures removed, differs from the one it was given in any byte [`statement-mismatch`]. Evidence is part of that comparison.
-- **REC-5.** The digest it computed differs from the one it is asked to sign [`digest-mismatch`], or from the one anchored under label 8746 for that period [`anchor-mismatch`].
+- **REC-5.** The digest it computed differs from the one it is asked to sign [`digest-mismatch`], or from the one anchored under label 8746 for that period, or the carry digest it computed differs from the anchored one (ANC-1) [`anchor-mismatch`].
 - **REC-6.** It has already signed a different digest for the same registry and period [`already-signed`]. A signer signs at most one digest per period.
 - **REC-7.** The registry's `next_period` or `last_digest` is not what the statement assumes [`wrong-period`, `wrong-prev-digest`].
 - **REC-8.** The Aura seal of any block of the period does not verify (MAP-9) [`bad-seal`]. A recomputer that cannot verify sr25519 does not sign [`seal-unverified`].
 - **REC-9.** It signs for a registry and does not have the signer set from that registry's datum, read from its own Cardano source [`signer-set-unavailable`], or its own key is not in that set [`not-a-signer`], or STM-1 or STM-8 fails for the signatures already on the statement [the codes of STM-1 and STM-8, without `insufficient-signatures`], or the deployment has not passed section 9.8 [`deployment-unverified`].
 - **REC-10.** Its signing key cannot be read, or the file holds no Ed25519 secret key whose public key is the one it signs as [`bad-key-file`].
+- **REC-11 (stake and terms).** Its stake source is the builder's, or it has not checked the stake it used against the Mithril-certified distribution (DLG-3) [`stake-unavailable`]; the check fails [`stake-mismatch`]; or it cannot read the terms declarations, the registrations they name or the spends of those registrations from its own Cardano source (TRM-9) [`datum-unavailable`]. Like REC-1, whether two sources are independent is operational: the signer runbook names the stake source of each signer and of the builder, and no two are the same database or provider.
+- **REC-12 (carry).** Its own file for `period − 1` is missing or damaged as BLD-13 reads it for the carry in [`wrong-period`, `wrong-prev-digest`]. A recomputer keeps its own statement files from `carry_start` on, as the builder does, so that its carry is its own and never the builder's.
 
 The recomputer is written from this document by a different author and model than the builder and shares no code with it.
 
 ## 11. Vectors
 
-`tools/reward-vectors/` holds a generator (`generate.ts`, with `generate-crypto.ts` and `generate-cardano.ts`), an independent checker (`check.ts`, with `check-curves.ts` and `check-cardano.ts`) and the vectors. They need Node 24.2 or later and nothing else. The repository has no `@noble/hashes`, and `node:crypto` has no 32-byte BLAKE2b, so `blake2b.ts` implements RFC 7693 and is tested against the RFC's vector and against `node:crypto`'s 64-byte BLAKE2b; it is the one file the two sides share. The generator does Ed25519, secp256k1 and sr25519 with its own arithmetic, recovering secp256k1 keys in affine coordinates and signing sr25519 on extended Edwards coordinates, and builds and reads Cardano transactions with its own CBOR. The checker screens Ed25519 bytes and calls `node:crypto`, checks secp256k1 by the verification equation in Jacobian coordinates and sr25519 on projective coordinates with its own Keccak, and reads transactions and datums with its own CBOR reader over hex. `preprod-inputs.json` holds the real preprod headers and transactions the generator reads, with where they came from.
+`tools/reward-vectors/` holds a generator (`generate.ts`, with `generate-crypto.ts`, `generate-cardano.ts` and `generate-delegators.ts`), an independent checker (`check.ts`, with `check-curves.ts`, `check-cardano.ts`, `check-delegators.ts` and `check-encoding.ts`) and the vectors. They need Node 24.2 or later and nothing else. The repository has no `@noble/hashes`, and `node:crypto` has no 32-byte BLAKE2b, so `blake2b.ts` implements RFC 7693 and is tested against the RFC's vector and against `node:crypto`'s 64-byte BLAKE2b; it is the one file the two sides share. The generator does Ed25519, secp256k1 and sr25519 with its own arithmetic, recovering secp256k1 keys in affine coordinates and signing sr25519 on extended Edwards coordinates, and builds and reads Cardano transactions with its own CBOR. The checker screens Ed25519 bytes and calls `node:crypto`, checks secp256k1 by the verification equation in Jacobian coordinates and sr25519 on projective coordinates with its own Keccak, and reads transactions and datums with its own CBOR reader over hex. The generator splits a pool's amount over one common denominator, the product of the epochs' stake totals; the checker adds a reduced fraction for each epoch (DLG-5). `preprod-inputs.json` holds the real preprod headers and transactions the generator reads, with where they came from.
 
 ```
 node tools/reward-vectors/check.ts
@@ -833,34 +1002,36 @@ Each vector is `{ name, input, expected }`. `expected` is either the recomputed 
 
 | File | Vectors | Covers | Rules |
 |---|---|---|---|
-| `leaf.json` | 8 | leaf encoding and hash; reserved and unknown kinds; values outside their widths | ENC-1 to ENC-3 |
+| `leaf.json` | 15 | pool and delegator leaf encodings and hashes; the reserved kind 3 and unknown kinds; credential tags that are neither key nor script; values outside their widths | ENC-1 to ENC-3, ENC-15 |
 | `node.json` | 4 | node hash, order sensitivity, `EMPTY` | ENC-4, ENC-5 |
-| `tree.json` | 6 | roots and every proof for 0, 1, 2, 3, 5 and 8 leaves | ENC-6, ENC-7 |
+| `tree.json` | 7 | roots and every proof for 0, 1, 2, 3, 5 and 8 pool leaves, and for two pool leaves and three delegator leaves | ENC-6, ENC-7, AMT-4 |
 | `bitmap.json` | 9 | claimed bitmap layout | ENC-9 |
 | `digest.json` | 10 | root digest preimage and digest under several period parameters | ENC-10, ENC-11, PER-6 |
 | `rotation.json` | 7 | rotation digest; invalid signer sets | ENC-12, ROT-3 |
 | `amounts.json` | 15 | rate times blocks, cap reached, zero-block pool omitted, sorting, all-zero and mixed-zero statements, `period_eras` 1 | AMT-1 to AMT-6 |
 | `period.json` | 39 | period and era bounds, block to period, hold block, for three parameter pairs | PER-1 to PER-4, PER-6 |
 | `claim-message.json` | 6 | beneficiary encoding, claim message, pool id, signature check | AUT-1, AUT-3 |
-| `statement.json` | 9 | signed statements, their 8746 anchors and whether they post a pot | STM-1 to STM-10, ANC-1, AMT-6 |
-| `statement-file.json` | 7 | whole statement files in canonical form, and a statement with an undefined key that has none | STM-11, STM-12 |
-| `sequence.json` | 12 | the previous digest from the builder's own files and from a registry | BLD-6, BLD-13 |
-| `claim.json` | 7 | accepted claims and the pot state after them | CLM-3 to CLM-7, CLM-9 |
+| `statement.json` | 11 | signed statements, their 8746 anchors with the carry digest, and whether they post a pot; five pools and their delegators under four kinds of terms, with a carry in and a carry out; the interim, where a script credential is carried | STM-1 to STM-10, STM-13, ANC-1, AMT-6, AMT-7 |
+| `statement-file.json` | 10 | whole statement files of version 3 in canonical form, with delegator leaves, a carry and interim payouts; a statement with an undefined key and a revision 3.1 file, which have none | STM-11, STM-12 |
+| `sequence.json` | 19 | the previous digest and the carry in from the builder's own files and from a registry; a registry's first period carrying in the interim's last file | BLD-6, BLD-13, DLG-10 |
+| `claim.json` | 10 | accepted claims and the pot state after them; delegator leaves claimed with a withdrawal from their credential | CLM-3 to CLM-7, CLM-9, DCL-1 to DCL-3 |
 | `post.json` | 15 | what a registry does with a post: digest, next period, pot or none; each refused post carries a quorum over its own fields, so it is refused only by the rule it names | POST-2 to POST-6, POST-8, POST-9 |
 | `value.json` | 40 | lovelace and assets of the registry, the pot and the treasury across a transition; the treasury inputs and outputs of a post, each a post with a pot, with junk assets, datums, reference scripts and too many inputs or outputs; the output that returns a pot | REG-2, CLM-9, POST-10, POST-13, EXP-3, CAN-4, OUT-1 |
 | `time.json` | 32 | every time comparison at its boundary; the earliest posting time at and one millisecond before it for `period_eras` 5 and 1; how many periods one validity window can post | TIM-1, TIM-2, POST-12 |
 | `deployment.json` | 19 | the clock exact, one slot early, zero, one millisecond late and with another slot length; how many periods one window posts under the exact clock and under `chain_start_ms` 0; the delays at and past their bounds; top-ups to the tranche, past it, with an open pot, with a small output and with too many outputs | DEP-4, DEP-8, DEP-10, FND-3 |
-| `plutus-data.json` | 22 | every datum, redeemer and address shape, as data and as CBOR; the registry datum of version 3 with its 23 fields | ENC-14, sections 9.1 and 9.4 |
+| `plutus-data.json` | 26 | every datum, redeemer and address shape, as data and as CBOR; the registry datum of version 3 with its 23 fields; `ClaimDelegator` and the terms datum | ENC-14, ENC-18, sections 9.1 and 9.4 |
 | `registry-mint.json` | 35 | the constraints of the registry mint, with the revision 2 version and the clock fields refused | REG-1, REG-5 |
 | `ed25519.json` | 20 | strict Ed25519 verification, step by step | HSH-4 |
 | `record.json` | 12 | header hash, set and configuration digests, records, record chains | RCD-1 to RCD-5 |
 | `secp256k1.json` | 16 | the sidechain signature of a preprod registration; both recovery ids; a high `s`; every refusal step | HSH-5 |
 | `seal.json` | 14 | four preprod headers with their seals and authors, a seal the generator made, a tampered header, every refusal step and every malformed seal log | MAP-9, HSH-6 |
 | `registration.json` | 29 | the preprod registration of seat `74379dc2…` and the preprod permissioned candidates, from their transactions' bytes; inline, by hash, unpublished and missing datums; a transaction that is not the one named, one that cannot be had, and one whose datum option is neither kind; every MAP-3 step, and three registrations that fail two or three checks, to pin their order | MAP-3, MAP-6, MAP-10, MAP-12, HSH-5 |
-| `period-fixture.json` | 1 | a whole period of `period_eras` 1 and `hold_blocks` 2 from two record files and ten Cardano transactions, and its statement file | DIF-1 to DIF-3 |
-| `negative.json` | 73 | statements (26), claims (11), statement files (18) and record chains (18) that must be refused, with the code | STM-*, CLM-*, RCD-*, MAP-1 |
+| `period-fixture.json` | 1 | a whole period of `period_eras` 1 and `hold_blocks` 2 from two record files, ten Cardano transactions, the stake of two Cardano epochs and eight delegation transactions, and its statement file | DIF-1 to DIF-3 |
+| `terms.json` | 58 | the fee in both modes at the floor, at the whole amount and past 64 bits (17); the terms address on both networks (4); the terms message (3); declarations through each check of TRM-6, at and one millisecond past a snapshot time, with a high `s`, and against spent, later and foreign registrations (24); the terms in force, by landing, sequence and position (10) | TRM-1, TRM-2, TRM-4, TRM-6, TRM-8, ENC-17 to ENC-19 |
+| `delegators.json` | 49 | the Cardano epoch of a slot (7); the split of one pool's amount across epochs, with epochs of no stake, both fee modes and the Mithril check (14); delegator leaves and the carry under `min_share`, `MAX_LEAVES` and the cap (12); the carry digest (4); the interim address (12) | DLG-1, DLG-3, DLG-5 to DLG-10, ENC-16, INT-1, INT-2 |
+| `negative.json` | 99 | statements (40), claims (16), statement files (25) and record chains (18) that must be refused, with the code | STM-*, CLM-*, DCL-3, RCD-*, MAP-1 |
 
-467 vectors in 26 files, and the two record files of `vectors/period-fixture/`. Revision 3 had 448 in 25, and revision 2 had 357 in 21.
+627 vectors in 28 files, and the two record files of `vectors/period-fixture/`. Revision 3.1 had 467 in 26, revision 3 had 448 in 25, and revision 2 had 357 in 21.
 
 The keys in the vectors are derived from public labels in `generate.ts` and protect nothing.
 
@@ -868,9 +1039,9 @@ The keys in the vectors are derived from public labels in `generate.ts` and prot
 
 Lanes B1 and B2 are written by different authors and share no code. The differential is how they show they read this document the same way.
 
-- **DIF-1 (input).** `period-fixture.json` holds one period's inputs: the deployment (`config`: the interim registry id, `period_eras` 1, `hold_blocks` 2, `rate`, `period_cap`, `first_period` and `period` 0), the node (`genesis_hash`, `finalized_number`, `parent_of_first`), the record files (`records`: a path under `vectors/` and its BLAKE2b-256 for each) and the Cardano source (`cardano`: `tip_height`; `blocks`, each with `height`, `hash`, `slot` and `time` in Unix seconds; `transactions`, each with `block_height`, `tx_hash` and `tx_cbor`). Its `expected.text` is the statement file.
-- **DIF-2 (procedure).** Each implementation builds the period with its own code, changing only where the inputs come from. Its record reader reads the record files in their order (RCD-4, RCD-5). The node is the records: its genesis hash and finalized head are those of `node`, its block at each number is that number's record, and the block before the first is `parent_of_first`. Its Cardano reader answers from `cardano`: the snapshot of MAP-5 is the blocks whose `time × 1000 ≤ T_p`, its last block is the one with the greatest height among them, stability is `tip_height` minus that height, and items 4 and 5 are the outputs of the transactions at or below that height, read from `tx_cbor` under MAP-12. Every seal is verified (MAP-9). The statement file it writes MUST be `expected.text` byte for byte, so the two lanes' files are byte-identical to each other. Each lane runs this as a test of its own, and a change that breaks it is a defect in that lane or in this document, reported as section 12 says.
-- **DIF-3 (what the fixture holds).** Five seats in sets that change at block 7201, three blocks (10001 to 10003) whose committee order disagrees with the authorities (MAP-2), a slot skipped every seventh block, two record files split at the first block of era 1, an inline registration, two registrations by hash with their preimages, a seat both registered and permissioned (MAP-6), a seat registered under two cold keys (MAP-4), a registration with a bad cold-key signature, an output whose datum hash has no preimage, a registration after the snapshot that would make a paid seat ambiguous if it were counted, and a stability margin of exactly 2160 blocks. Two pools earn leaves and 5143 blocks are unpaid.
+- **DIF-1 (input).** `period-fixture.json` holds one period's inputs: the deployment (`config`: the interim registry id, `period_eras` 1, `hold_blocks` 2, `rate`, `period_cap`, `min_share`, `first_period`, `carry_start` and `period` 0, `network_id` 0, and the three Cardano epoch parameters of DLG-1), the node (`genesis_hash`, `finalized_number`, `parent_of_first`), the record files (`records`: a path under `vectors/` and its BLAKE2b-256 for each) and the Cardano source (`cardano`: `tip_height`; `blocks`, each with `height`, `hash`, `slot` and `time` in Unix seconds; `transactions`, each with `block_height`, `tx_hash` and `tx_cbor`; `stake`, the source's `S(P, e)` for each pool and epoch the period needs, as `pool_id`, `epoch` and `entries` of `credential` and `amount`; `certified`, the Mithril-certified total of each pool for each epoch, where a pool the list leaves out has 0; and `delegations`, the delegation transactions INT-2 reads, already decoded: chain `position`, the `time_ms` of their block, `certificates` of `kind`, `credential` and `pool_id`, and `inputs` with the `address` and `lovelace` of the output each spends). Its `expected.text` is the statement file.
+- **DIF-2 (procedure).** Each implementation builds the period with its own code, changing only where the inputs come from. Its record reader reads the record files in their order (RCD-4, RCD-5). The node is the records: its genesis hash and finalized head are those of `node`, its block at each number is that number's record, and the block before the first is `parent_of_first`. Its Cardano reader answers from `cardano`: the snapshot of MAP-5 is the blocks whose `time × 1000 ≤ T_p`, its last block is the one with the greatest height among them, stability is `tip_height` minus that height, and items 4 and 5 are the outputs of the transactions at or below that height, read from `tx_cbor` under MAP-12. Every seal is verified (MAP-9). Its stake source answers from `cardano.stake`, and a pool and epoch it does not list refuses with `stake-unavailable`; its Mithril check answers from `cardano.certified`; its INT-2 reader answers from `cardano.delegations`, which stand for the transaction bytes MAP-12 reads. No declaration can be in force in period 0 (TRM-8), so the fixture holds no terms and every pool has the default. The statement file it writes MUST be `expected.text` byte for byte, so the two lanes' files are byte-identical to each other. Each lane runs this as a test of its own, and a change that breaks it is a defect in that lane or in this document, reported as section 12 says.
+- **DIF-3 (what the fixture holds).** Five seats in sets that change at block 7201, three blocks (10001 to 10003) whose committee order disagrees with the authorities (MAP-2), a slot skipped every seventh block, two record files split at the first block of era 1, an inline registration, two registrations by hash with their preimages, a seat both registered and permissioned (MAP-6), a seat registered under two cold keys (MAP-4), a registration with a bad cold-key signature, an output whose datum hash has no preimage, a registration after the snapshot that would make a paid seat ambiguous if it were counted, and a stability margin of exactly 2160 blocks. The stake spans two Cardano epochs whose boundary falls between blocks 8999 and 9000. One pool has no active stake in the first epoch, so its blocks there stay in its pool leaf (DLG-6). One credential has shares from both pools under a delegation that moved between them, and one delegated with certificate kind 13. A script credential, a credential that delegated from an exchange's address and a credential whose share is below `min_share` are carried. A later delegation after the snapshot, from an address with more lovelace, is not read, and neither is an enterprise input with more lovelace than the base addresses beside it. Two pools earn leaves, three delegator leaves are paid and 5143 blocks are unpaid.
 - **DIF-4 (a recorded period).** The fixture does not replace the comparison on a real period. For a recorded preprod period, each implementation runs on its own node, its own record files and its own Cardano source, and the two statement files MUST be byte-identical (REC-4).
 
 A period is at least one era: `period_eras` is 1 or more, and `ERA_LENGTH` is the runtime's 14400 blocks, which a test cannot shorten. `hold_blocks` has no floor; 0 is allowed (PER-3), and the fixture uses 2 so that the walk of PER-7 crosses blocks past the period. The first record file holds 14400 records, about 14 MB.
@@ -881,12 +1052,12 @@ Each lane implements the rules listed and tests them against the vectors named. 
 
 | Lane | Builds | Rules it MUST implement | Vectors it MUST pass |
 |---|---|---|---|
-| C: Aiken contracts (`cardano/reward-claim/`) | registry, treasury and pot validators, the registry NFT policy, leaf and Merkle libraries, the committee signature check with threshold at least 1 | HSH-1 to HSH-3; ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; REG-1 to REG-5; POST-1 to POST-13; OUT-1; TRS-1; POT-1, POT-2; CLM-1 to CLM-10; EXP-1 to EXP-4; CAN-1 to CAN-4; ROT-1 to ROT-6 | `leaf`, `node`, `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, and the claim entries of `negative`, every entry through the validator; one failing test per numbered rule |
-| B1: statement builder (`tools/reward-statement/`) | statement file and 8746 anchor from a node or its own record files and a Cardano source; the recorder | HSH-4, HSH-5, and HSH-6 where it verifies seals; PER-1 to PER-7; MAP-1 to MAP-12 (MAP-9 as SHOULD); RCD-1 to RCD-6; AMT-1 to AMT-6; ENC-1 to ENC-11; STM-1 to STM-7, STM-10 to STM-12; ANC-1 to ANC-3; BLD-1 to BLD-6, BLD-12 to BLD-15; DIF-2 | `leaf`, `node`, `tree`, `digest`, `amounts`, `period`, `statement`, `statement-file`, `sequence`, `ed25519`, `record`, `secp256k1`, `registration`, `period-fixture`, `seal` where it verifies seals, and the statement, statement-file and record entries of `negative` |
-| B2: independent recomputer and signer (`tools/reward-recomputer/`) | the same statement from a second node, and the signature | everything in B1 except ANC-1, with MAP-9 and HSH-6 as MUST; STM-8, STM-9; ENC-12, ENC-13; REC-1 to REC-10; DIF-2, DIF-4 | the same as B1 with `seal`; DIF-4 on a recorded period |
-| D: transaction builders, claim CLI and deployment verifier (`tools/reward-claim/`) | post-root, claim, expire, cancel, rotate and fund transactions; the checks of section 9.8 | ENC-1 to ENC-14; AUT-1 to AUT-4; INP-1; TIM-1 to TIM-3; FND-1 to FND-3; DEP-1 to DEP-12; BLD-7 to BLD-12; and it MUST produce transactions that satisfy every POST, CLM, EXP, CAN and ROT rule when evaluated against lane C's blueprint | `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `deployment`, `plutus-data`, `registry-mint`, `negative` |
+| C: Aiken contracts (`cardano/reward-claim/`) | registry, treasury and pot validators, the registry NFT policy, leaf and Merkle libraries, the committee signature check with threshold at least 1 | HSH-1 to HSH-3; ENC-1 to ENC-15; AUT-1 to AUT-5; INP-1; TIM-1 to TIM-3; REG-1 to REG-5; POST-1 to POST-13; OUT-1; TRS-1; POT-1, POT-2; CLM-1 to CLM-10; DCL-1 to DCL-4; EXP-1 to EXP-4; CAN-1 to CAN-4; ROT-1 to ROT-6 | `leaf`, `node`, `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `plutus-data`, `registry-mint`, and the claim entries of `negative`, every entry through the validator; one failing test per numbered rule |
+| B1: statement builder (`tools/reward-statement/`) | statement file and 8746 anchor from a node or its own record files and a Cardano source; the recorder | HSH-4, HSH-5, and HSH-6 where it verifies seals; PER-1 to PER-7; MAP-1 to MAP-12 (MAP-9 as SHOULD); RCD-1 to RCD-6; AMT-1 to AMT-7; ENC-1 to ENC-11, ENC-15 to ENC-19; STM-1 to STM-7, STM-10 to STM-13; ANC-1 to ANC-3; TRM-1 to TRM-9; DLG-1 to DLG-11; INT-1 to INT-4; BLD-1 to BLD-6, BLD-12 to BLD-15; DIF-2 | `leaf`, `node`, `tree`, `digest`, `amounts`, `period`, `statement`, `statement-file`, `sequence`, `ed25519`, `record`, `secp256k1`, `registration`, `period-fixture`, `terms`, `delegators`, `seal` where it verifies seals, and the statement, statement-file and record entries of `negative` |
+| B2: independent recomputer and signer (`tools/reward-recomputer/`) | the same statement from a second node, and the signature | everything in B1 except ANC-1, with MAP-9 and HSH-6 as MUST; STM-8, STM-9; ENC-12, ENC-13; REC-1 to REC-12; DIF-2, DIF-4 | the same as B1 with `seal`; DIF-4 on a recorded period |
+| D: transaction builders, claim CLI and deployment verifier (`tools/reward-claim/`) | post-root, claim, expire, cancel, rotate and fund transactions; the checks of section 9.8 | ENC-1 to ENC-19; AUT-1 to AUT-5; INP-1; TIM-1 to TIM-3; FND-1 to FND-3; DEP-1 to DEP-13; BLD-7 to BLD-12, BLD-16, BLD-17; TRM-1, TRM-3, TRM-4; and it MUST produce transactions that satisfy every POST, CLM, DCL, EXP, CAN and ROT rule when evaluated against lane C's blueprint | `tree`, `bitmap`, `digest`, `rotation`, `claim-message`, `claim`, `post`, `value`, `time`, `deployment`, `plutus-data`, `registry-mint`, `terms`, `negative` |
 | A: runtime root (after genesis) | an on-chain authorship root per era | PER-1 to PER-3; MAP-1; ENC-2 to ENC-6. It replaces the parent-state reads of section 6.1 item 3 and fills `authorship_root` of RCD-1; the Cardano side is unchanged | `leaf`, `node`, `tree`, `period` |
-| F: operator documentation | the claim, signer, recorder and deployment runbooks | describes AUT-2 and AUT-3, FND-1, FND-3, INP-1, REC-6, section 6.3, section 9.8 and the guardian duties of ANC-3 | none |
+| F: operator documentation | the claim, signer, recorder and deployment runbooks | describes AUT-2 and AUT-3, FND-1, FND-3, INP-1, REC-6, section 6.3, section 9.8 and the guardian duties of ANC-3; for delegators AUT-5 and OPEN-26; for operators TRM-3, TRM-7, TRM-8 and BLD-17; for the float's payer INT-5 | none |
 
 Lanes B1, B2, C and D depend only on this document and the vectors. D also depends on C's compiled blueprint.
 
@@ -913,6 +1084,14 @@ Each is decided by default here so that the lanes can proceed. Changing a defaul
 - **OPEN-17. The interim signer set.** Before a registry exists no signer set is on chain (section 7.2). Which keys the float's payer checks statements against is an operational decision this interface does not fix.
 - **OPEN-18. The yaci follower and registrations by hash. OPEN, for the runtime lane.** The launch manifest lets each authority run its node on `MAIN_CHAIN_FOLLOWER` `db-sync` or `yaci` (`tools/launch-preflight/README.md`, rule 9). The db-sync follower reads a registration's datum whether it is inline or by hash; the yaci follower reads only inline datums (MAP-3). A registration by hash would be a candidate to db-sync nodes and not to yaci nodes, so the two would compute different Ariadne inputs, which is the disagreement `vendor/yaci-follower/src/db_model.rs:409-412` warns wedges GRANDPA finality. Every preprod registration today is inline, so no current period is affected. This interface counts registrations by hash (MAP-3), as the db-sync follower does. The fix belongs to the follower: read `datum.datum` for a hash datum, or refuse to start next to a db-sync quorum.
 - **OPEN-19. Malformed Aura pre-runtime items.** Default: a header with an `aura` pre-runtime item whose payload is not exactly a SCALE `u64`, or with two such items, refuses the period (`bad-aura-digest`, `duplicate-aura-digest`; RCD-4, BLD-4). Substrate's Aura client ignores an `aura` pre-runtime item that does not decode (`DecodeAll`, `primitives/runtime/src/generic/digest.rs:396-400`; `client/consensus/aura/src/standalone.rs:170-187`), and `pallet_aura` reads the first such item with `Decode`, which accepts a longer payload (`frame/aura/src/lib.rs:233-243`). An authority could therefore author a block that Materios imports and every implementation of this interface refuses, which stops the reward of that period for every pool until a later revision says how to read it. Not changed in revision 3; the alternative, reading the slot exactly as `pallet_aura` reads it, needs its own vectors.
+- **OPEN-20. The terms signer.** Default: a declaration is signed with the node's cross-chain key, the `crch` key in its keystore, as partner-chains' `sc_public_key_and_signature` signs a registration (TRM-3), and lane F gives operators a command on the validator host that builds the terms message, signs it and prints the datum, so that the key never leaves the host. No such command exists yet; partner-chains at the pinned revision has no general message signer for that key.
+- **OPEN-21. The value of `min_share`. OPEN, for the CEO.** It is the least delegator leaf and the least amount worth a claim. A claim costs the delegator a transaction fee of about 0.3 ADA, and before a registry exists every delegator leaf costs FPS about 1.2 ADA of minimum lovelace (OPEN-25). A higher value means fewer, larger leaves and longer waits for small delegators (OPEN-22).
+- **OPEN-22. Small delegators wait. OPEN, for the CEO and lane C.** One pot per period with at most `MAX_LEAVES` leaves pays at most about 990 delegators a period, since a few dozen leaves go to pools (OPEN-11). With the mainnet cap the delegated amount is about 351 000 cMATRA a period, so in steady state the average delegator leaf is about 350 cMATRA, and a credential is paid about once every `350 / fresh(c)` periods. With 700 million ADA behind the paying pools, a delegator with 7 000 ADA is paid about every 100 periods (1.4 years) and one with 700 ADA about every 1 000 periods. Nothing is lost, because DLG-9 pays the largest debts first and the carry never shrinks, but the wait is long. Raising `MAX_LEAVES` alone does not scale: claims of one pot spend one UTxO in turn, about one a Cardano block, so 16 384 leaves would take about 91 hours of uncontested claiming in a 120-hour period, and the bitmap grows to 2 KB. The two ways out are several pots per period, one per range of leaves, each under its own root bound by the digest, or a cumulative claim: a leaf carries what a credential has earned in total and the claim pays the difference from a per-credential record on chain. Both change the registry and the pot, and both are a revision 5.
+- **OPEN-23. Carried amounts never expire. OPEN, for the CEO.** A credential that never reaches `min_share`, or that stops claiming, stays in the carry list for good, so the list and the statement file grow with every credential that ever earned anything. An expiry, after a number of periods without a fresh share, would bound the list and return the amounts to the treasury, and would take them from delegators. A delegator leaf that is not claimed before its pot expires is already lost to its delegator, as a pool leaf is.
+- **OPEN-24. Mithril does not certify the division.** The Mithril stake distribution certifies each pool's total, so DLG-3 proves that the sources neither added nor removed stake, but not how they divide it among credentials. Two independent sources check the division (REC-11). A Mithril-certified Cardano database snapshot holds the ledger state the distribution comes from, and reading the per-credential stake from it would certify the division too. The follower does not read it yet.
+- **OPEN-25. The interim's cost to FPS.** Each delegator leaf paid in the interim is an output holding cMATRA, which needs about 1.2 ADA of minimum lovelace at today's parameters. At up to about 990 leaves a period and 73 periods a year that is up to about 87 000 ADA a year, which `min_share` and the number of delegators bound. Default: FPS pays it (INT-5); a smaller interim bound on delegator leaves is a CEO decision and changes the statements, so it is a deployment parameter if it is taken.
+- **OPEN-26. Claims need a registered, DRep-delegated account.** A delegator who has deregistered its stake key since the snapshot pays the 2 ADA deposit again to claim, and a key-hash credential with no DRep delegation submits one first (AUT-5). Default: the claim builder tells the claimer which certificate is missing (BLD-16). The alternative, authorization by a signature from the stake key over a claim message, needs no ledger state but asks every wallet to sign arbitrary data with a stake key, and gives script credentials no path at all.
+- **OPEN-27. The mainnet terms address.** The terms address depends on the mainnet genesis hash (ENC-19). It is published with the genesis, and the operator kit reads it from there.
 
 ## 14. Changes in revision 3
 
@@ -1189,3 +1368,126 @@ Tests come first: the item's `deployment.json` entries, or a test named after th
 10. **DEP-6.** The gate on funding, signing and builder configuration covers DEP-7 to DEP-9.
 11. **POST-12.** Replay the `window` entries of `deployment.json` through the function the post builder uses to set `lo`: the exact clock posts one period in the window, `chain_start_ms` 0 posts 4086.
 12. **Tests.** Count 19 vectors in `deployment.json`.
+
+## 18. Paying delegator leaves before a registry exists (interim)
+
+This section holds only while no registry exists: for statement files with the zero registry id (ENC-11), from `carry_start` to the period before the registry's `first_period` (DEP-9). It is not part of the contracts, and nothing in it applies once a registry exists. Until then the float's payer, FPS, pays each complete statement (STM-8): the pool leaves as in revision 3.1, and each delegator leaf to an address read from Cardano, because no pot exists to claim from.
+
+- **INT-1 (delegation transactions).** A delegation transaction of credential `c` is a Cardano transaction with a certificate that delegates `c`'s stake to a pool: certificate kind 2 (`stake_delegation`), 10 (`stake_vote_deleg_cert`), 11 (`stake_reg_deleg_cert`) or 13 (`stake_vote_reg_deleg_cert`) of the Conway CDDL, whose first field is `c` and second the pool's key hash. The ledger accepts such a certificate only with `c`'s witness, so the transaction, its inputs included, carries the consent of whoever holds `c`.
+- **INT-2 (the address).** The interim address of credential `c` for period `p` is found from the delegation transactions of `c` at or before `T_p` (MAP-5) that delegate to a pool for which `share(P, c) > 0` in period `p` (DLG-5). Take the latest of them by chain position (TRM-5). Among its inputs, read with the outputs they spend from transaction bytes (MAP-12), keep those whose address is a base address with a key payment credential and the stake key `c`: 57 bytes, header `0x00 | network_id`, then the payment key hash, then `c`'s hash. The address of the kept input with the most lovelace is the interim address; between inputs with equal lovelace the first in the order of the transaction's inputs wins. A credential has no interim address when it is a script hash, when it has no such delegation transaction, or when that transaction has no kept input: a delegation funded from an exchange, from a custodian or from a script.
+- **INT-3 (candidates).** In the interim a credential is a candidate of DLG-9 only if it has an interim address. A credential without one has no leaf and carries what it is owed (DLG-10), and with a registry it claims under AUT-5 like any other.
+- **INT-4 (evidence).** `evidence.payouts` holds the interim address of each delegator leaf, in leaf order (STM-11). A recomputer derives it from its own Cardano source and compares it byte for byte (REC-4). The root digest does not bind the addresses: they are the instructions to a payer who already holds the float.
+- **INT-5 (paying).** The payer pays each delegator leaf of a complete statement once, in a transaction output at its interim address holding the leaf's amount of cMATRA and the least lovelace the ledger asks, which the payer provides. It pays nothing that is not a leaf and never pays a carried amount before a statement makes it a leaf. It publishes, for each period, the transactions that paid it, so that DEP-9 can take the last period paid.
+- **INT-6 (into the registry).** The registry's first statement carries in the interim's last carry list (DLG-10, DEP-9). A credential carried for want of an interim address is a candidate there, and claims its leaf under AUT-5.
+
+`delegators.json` holds INT-2's cases: the latest delegation, delegations to pools with and without a share, the most lovelace, the tie, an input with another stake credential, an enterprise input, a script credential and a delegation funded from elsewhere.
+
+## 19. Changes in revision 4
+
+Every rule whose meaning changed, and every rule added, so that each pool's cMATRA reaches the stake delegated to it. A rule not listed here reads as it did in revision 3.1.
+
+### What revision 4 breaks
+
+- **Kind `0x02` (ENC-2).** Revisions 1 to 3.1 reserve it, so their builders, signers, contracts and transaction builders refuse every revision 4 statement that has a delegator leaf (`reserved-kind`). The attestor reservation moves to `0x03`, and the reserved-kind entries of `leaf.json` and `negative.json` move with it.
+- **The pot script (section 9.4).** `ClaimDelegator` is constructor 3 of the pot redeemer, so the pot validator, its hash, the pot address and the pot script hash in every claim message (AUT-3) change. A registry whose datum names a revision 3 pot fails DEP-2 against the revision 4 blueprint. The registry and treasury scripts and every datum keep their bytes.
+- **The statement file and the anchor (section 7.1, ANC-1).** Both carry version 3. A revision 3.1 reader refuses a version 3 file as `not-canonical`. A watcher that reads only `"v": 2` finds no anchor for a revision 4 statement and cancels its pot (ANC-3), so every watcher and recomputer moves to revision 4 before the first revision 4 statement is posted.
+- **Pool leaf amounts (AMT-7).** A pool leaf holds the fee and the parts of DLG-6 and DLG-7, so a pool with active stake gets less in its own leaf than in revision 3.1. `amount(P)`, the total, the cap and the root digest are computed as before.
+- **DEP-9.** `first_period` is the period right after the last interim period. Revisions 3 and 3.1 accepted any later period.
+- **BLD-15.** Reading the stake is step 10, and the steps after it are renumbered.
+- **Vectors.** `leaf`, `tree`, `claim` and `plutus-data` keep every revision 3.1 entry but the reserved-kind entry of `leaf`, and add their own. The entries of `statement`, `statement-file`, `sequence` and `period-fixture`, and the statement, statement-file and reserved-kind entries of `negative`, gain the fields of revision 4. Every other file keeps its bytes.
+
+### What revision 4 makes riskier
+
+- **A new trust input.** The split depends on the Cardano stake distribution. A builder and a recomputer that read it from one database would agree on a wrong one, so DLG-3 requires independent sources and checks each pool's total against Mithril. The division among credentials rests on the two sources alone (OPEN-24).
+- **The carry lives off chain.** The carry list stays outside the root digest, and no script reads it. A colluding quorum can sign a statement that drops what a credential is owed. The anchored carry digest makes that public and every honest recomputer refuses to sign it (REC-5, ANC-3), but the pot still pays. The bound of section 1 holds: no period pays more than `period_cap`.
+- **A stolen cross-chain key** sets the split between its pool and the pool's delegators, within TRM-1, from two periods after its declaration lands (TRM-7). In revision 3.1 that key decided nothing about payment.
+- **Claims cost delegators.** A delegator claims by withdrawing, which needs a registered stake credential and, for a key hash, a DRep delegation (AUT-5, OPEN-26). Shares below `min_share` and leaves past `MAX_LEAVES` wait in the carry (OPEN-21 to OPEN-23).
+- **The interim pays by address.** Before a registry exists, the float pays each delegator leaf to an address whose payment key signed the credential's latest delegation (INT-2), which a delegator may since have stopped using.
+
+### Changed
+
+| Rule | What changed |
+|---|---|
+| Section 1 | The model has delegator leaves and a carry; the trust paragraph covers delegator claims and the terms |
+| Section 2 | `MIN_MARGIN_BPS`, `MAX_MARGIN_BPS`, six parameters published with the registry, and their mainnet values |
+| Section 3 | The carry digest, the terms address and the terms signature (HSH-5) |
+| ENC-2, ENC-3 | `0x02` is the delegator leaf and `0x03` the reserved kind; the leaf hash covers both kinds |
+| ENC-14 | The terms datum is one of the shapes (ENC-18) |
+| Section 6.1 | Items 6 to 9: the stake distribution, the Mithril totals, the terms declarations and the delegation transactions |
+| AMT-3 to AMT-6 | A pool leaf exists even when its delegators take all of its amount; pool leaves come before delegator leaves; the total stays within the cap with the carry; an empty period has no leaf of either kind |
+| Section 7.1, STM-11, STM-12 | Version 3: `min_share`, delegator leaves, `carry`, and the evidence `pools`, `stake`, `carry_in` and `payouts`, with their relations to the leaves |
+| STM-4, STM-5 | Two kinds of leaf and their order; the pool's whole amount, its terms, its fee and what it delegated |
+| STM-9, STM-10 | The checker derives the carry too; `min_share` is a parameter |
+| ANC-1 to ANC-3 | Anchor version 3 carries the carry digest; a watcher reads version 3 and reports a different carry |
+| Section 8 | A delegator leaf is paid where its stake credential chooses |
+| Section 9.4 | `ClaimDelegator`, constructor 3, and a new pot script hash |
+| CLM-3 | A `Claim` builds a pool leaf only |
+| BLD-12 | The reserved kind is `0x03` |
+| BLD-13 | The carry in comes from the builder's own file for `period − 1`, across the interim and a registry's first period; `carry_start > first_period` is `bad-parameters` |
+| BLD-15 | Step 10 reads the stake (`epoch-range`, `stake-unavailable`, `stake-mismatch`); the terms are read in step 8 |
+| REC-5 | The recomputer compares the anchored carry digest with its own |
+| DEP-6 | The gate covers DEP-13 |
+| DEP-9 | `first_period` is right after the last interim period |
+| Sections 11, 11.1, 12 | The new vector files, the fixture's stake and delegations, and the lanes' rules |
+
+### Added
+
+| Rule | What it says |
+|---|---|
+| ENC-15 | A stake credential is a tag and a 28-byte hash, ordered by its 29 bytes |
+| ENC-16 | The carry digest |
+| ENC-17 to ENC-19 | The terms message, the terms datum and the terms address, an output there being unspendable |
+| AMT-7 | The pool leaf is the pool's amount less what its delegators get |
+| STM-13 | `min_share`, the cap and the carry list, and conservation, checked from the file |
+| TRM-1 to TRM-9 | Fee terms in two modes, the default, declaring, landing, validity, a stolen key, the terms in force from `p + 2`, and their data |
+| DLG-1 to DLG-11 | A block's Cardano epoch, the active stake and its sources, shares floored once, epochs with no stake, rounding, leaves under `min_share`, `MAX_LEAVES` and the cap, the carry, and conservation |
+| AUT-5, DCL-1 to DCL-4 | A delegator leaf is claimed by a withdrawal from its credential and paid to any address |
+| BLD-16, BLD-17 | The delegator claim builder and the terms declaration builder |
+| REC-11, REC-12 | The recomputer's own stake source, Mithril check and terms, and its own carry |
+| DEP-13 | The parameters of revision 4 against their sources |
+| INT-1 to INT-6 | Section 18: paying delegator leaves from the float |
+| OPEN-20 to OPEN-27 | The terms signer, `min_share`, small delegators, the carry's lifetime, Mithril and the division, the interim's cost, registered accounts, the mainnet terms address |
+| `terms.json`, `delegators.json` | 58 and 49 vectors |
+
+### 19.1 Lane C: contracts (`cardano/reward-claim/`)
+
+The pot script changes, so its hash, the pot script hash in every claim message and the blueprint change. The registry and treasury scripts keep their code. Tests come first: each item's vectors, or a test named after the rule, fail before the code changes.
+
+1. **`lib/types.ak` (section 9.4).** Add `ClaimDelegator { index: Int, credential: Credential, amount: Int, proof: List<ByteArray>, beneficiary: Address }` as constructor 3 of the pot redeemer, after `Cancel`. Replay the `ClaimDelegator` entries of `plutus-data.json`, and check them and the terms datum entries against `cbor.serialise`.
+2. **`lib/leaf.ak` (ENC-2, DCL-2).** A delegator leaf: `0x02 ‖ u32(index) ‖ tag ‖ hash ‖ u64(amount)`, with tag `0x01` for a `VerificationKey` credential and `0x02` for a `Script` credential, and a hash of 28 bytes. Kind `0x03` stays unbuildable. Replay `leaf.json` and `tree.json`.
+3. **`validators/pot.ak`, `ClaimDelegator` (DCL-1, DCL-3, DCL-4).** CLM-1, CLM-2, CLM-4 to CLM-7 and CLM-9 as for `Claim`; the credential is a key of `self.withdrawals`; output 1 is at `beneficiary` exactly with at least `amount` of cMATRA. Replay the delegator entries of `claim.json` and the claim entries of `negative.json`: `no-withdrawal` for a claim that withdraws from no credential or from another, and `proof-mismatch` for a pool leaf's proof presented as a delegator claim.
+4. **`validators/pot_test.ak`.** Tests named `dcl_*` for each check of item 3, and a `Claim` whose fields would encode a delegator leaf refused (CLM-3).
+5. **`mutate.ts`.** Mutants for the withdrawal check, the kind byte, the credential tag and the beneficiary check, each killed by a named test and by the replays.
+6. **`measure.ts`.** Measure a `ClaimDelegator` of a pot of 1024 leaves against the lower of the networks' limits (section 2.3).
+7. **`README.md`, `plutus.json`.** Rebuild and update the pot hash, the rule table and the vector table (`leaf.json` 15, `tree.json` 7, `claim.json` 10, `plutus-data.json` 26, `negative.json` 99).
+
+### 19.2 Lane B1: statement builder (`tools/reward-statement/`)
+
+1. **`src/encoding.ts` (ENC-2, ENC-15, ENC-16).** The delegator leaf, the reserved kind `0x03`, credentials and the carry digest. Replay `leaf.json`, `tree.json` and the carry digest entries of `delegators.json`.
+2. **`src/cardano.ts`, `src/koios.ts` (TRM-3 to TRM-9, ENC-17 to ENC-19).** Read the outputs at the terms address from transaction bytes (MAP-12) up to `T_{p−2}`, check each under TRM-6 in its order, and take the terms in force under TRM-8. Replay the address, message, declaration and in-force entries of `terms.json`.
+3. **A stake source (DLG-1 to DLG-4).** Read `S(P, e)` from cardano-db-sync's `epoch_stake` or yaci-store's, with each block's epoch from its slot, and check each pool's total against the Mithril stake distribution labelled `e − 2`. Refuse with `epoch-range`, `stake-unavailable` and `stake-mismatch` at BLD-15 step 10. Replay the epoch and split entries of `delegators.json`.
+4. **`src/amounts.ts` (TRM-1, DLG-5 to DLG-10, AMT-7).** The fee, the split floored once per pool and credential, the selection under `min_share`, `MAX_LEAVES` and the cap, and the carry from the builder's own file for `period − 1` (BLD-13). Replay the fee and select entries of `terms.json` and `delegators.json`, and `sequence.json`.
+5. **The interim (INT-1 to INT-4).** Read each delegation transaction's bytes and the outputs its inputs spend, and find each credential's interim address. Replay the interim address entries of `delegators.json`.
+6. **`src/statement.ts`, `src/canonical.ts` (section 7.1, STM-11 to STM-13, ANC-1).** The version 3 file, its evidence and the version 3 anchor with the carry digest. Replay `statement.json`, `statement-file.json` and the statement and statement-file entries of `negative.json`.
+7. **`test/fixture.test.ts` (DIF-2).** Answer the stake source, the Mithril check and the INT-2 reader from the fixture's `stake`, `certified` and `delegations`, and require `expected.text` byte for byte.
+
+### 19.3 Lane B2: recomputer and signer (`tools/reward-recomputer/`)
+
+1. Items 1 to 7 of section 19.2, in `reward_recomputer/`.
+2. **REC-11.** A stake source of other software than the builder's (yaci-store where the builder runs cardano-db-sync, or the other way round), and the Mithril check as MUST.
+3. **REC-12, `reward_recomputer/sequence.py`.** Keep its own statement files from `carry_start` on, and take the carry in from them.
+4. **REC-5.** Compare the anchored carry digest with its own before signing.
+
+### 19.4 Lane D: transaction builders, claim CLI and deployment verifier (`tools/reward-claim/`)
+
+1. **`src/plutus.ts`, `src/encoding.ts`.** `ClaimDelegator` and the terms datum. Replay `plutus-data.json` and the address and message entries of `terms.json`.
+2. **`src/builders.ts`, BLD-16.** The delegator claim: a withdrawal of the credential's whole reward balance, the pot input, output 0 as DCL-1 requires and output 1 at the beneficiary. Refuse with `not-registered` for an account that is not registered and with `no-drep` for a key-hash account with no DRep delegation, before building. Replay the delegator entries of `claim.json`.
+3. **`src/builders.ts`, BLD-17.** The terms declaration: the inline datum, the terms address for `network_id`, and the validity interval that lands it in its period.
+4. **`src/deployment.ts`, DEP-2, DEP-9, DEP-13.** The pot hash of the revision 4 blueprint; `first_period` right after the last interim period; the six parameters of revision 4.
+
+### 19.5 Lane F: operator documentation
+
+1. **Delegators.** How to claim a delegator leaf with a withdrawal, and what to do first when the stake key is deregistered or has no DRep (AUT-5, OPEN-26).
+2. **Operators.** How to declare terms with the node's cross-chain key, when they take effect, and what a rotated key ends (TRM-3, TRM-7, TRM-8, BLD-17).
+3. **The float's payer.** What it pays, to which address, and what it publishes for DEP-9 (INT-5).
+4. **Watchers.** The version 3 anchor and the carry digest (ANC-3).

@@ -1,5 +1,91 @@
 [
   {
+    "name": "a delegator leaf claimed with a withdrawal from its stake key",
+    "input": {
+      "pot": {
+        "root": "8f394d34a4beb647e496d520042dbf30970a7c4a4b9b9b82b758dba84be1fd2b",
+        "leaf_count": 5,
+        "remaining": "13417000000",
+        "claimed": "00"
+      },
+      "claim": {
+        "kind": 2,
+        "index": 2,
+        "credential": "01482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616",
+        "amount": "4321000000",
+        "proof": [
+          "1c357965c1607133de97fdbdf1063ba604e65c74df0ae640639491b048af04d3",
+          "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ]
+      },
+      "withdrawals": [
+        "01482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616"
+      ]
+    },
+    "expected": {
+      "remaining_after": "9096000000",
+      "claimed_after": "04"
+    }
+  },
+  {
+    "name": "a delegator leaf of a stake script claimed beside a withdrawal from another credential",
+    "input": {
+      "pot": {
+        "root": "8f394d34a4beb647e496d520042dbf30970a7c4a4b9b9b82b758dba84be1fd2b",
+        "leaf_count": 5,
+        "remaining": "6096000000",
+        "claimed": "05"
+      },
+      "claim": {
+        "kind": 2,
+        "index": 4,
+        "credential": "02c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616",
+        "amount": "1500000",
+        "proof": [
+          "bb30a42c1e62f0afda5f0a4e8a562f7a13a24cea00ee81917b86b89e801314aa",
+          "232fe69c9bd03fee8bbb9e5e0e7fb79d20dd7278fa08b7cc5be3871956cdc0aa",
+          "d09d44b07b69b8964ad003b5212c792aeb682600593c1106674a72a1fc560e9e"
+        ]
+      },
+      "withdrawals": [
+        "0181b1a4f8c48602d28199b50863d466229b263a692c2b6457150a4578",
+        "02c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616"
+      ]
+    },
+    "expected": {
+      "remaining_after": "6094500000",
+      "claimed_after": "15"
+    }
+  },
+  {
+    "name": "a pool leaf claimed beside delegator leaves",
+    "input": {
+      "pot": {
+        "root": "8f394d34a4beb647e496d520042dbf30970a7c4a4b9b9b82b758dba84be1fd2b",
+        "leaf_count": 5,
+        "remaining": "9096000000",
+        "claimed": "04"
+      },
+      "claim": {
+        "kind": 1,
+        "index": 1,
+        "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d",
+        "blocks": 2437,
+        "amount": "6092500000",
+        "proof": [
+          "27f4f32fa4055f88b81de4b267fc81182a0a50a414a26b8151c70b56d005f78f",
+          "a3cfcbc20602b9aa90453e38a54020ef23dcd34f426b79780d2b396840c717e0",
+          "09796df95efd9bed4f41beff03d48adb9647b503909952d448eeb2ebf2009507"
+        ]
+      }
+    },
+    "expected": {
+      "remaining_after": "3003500000",
+      "claimed_after": "06"
+    }
+  },
+  {
     "name": "the first claim of five",
     "input": {
       "pot": {

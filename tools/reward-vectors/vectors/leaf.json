@@ -42,9 +42,48 @@
     }
   },
   {
-    "name": "the reserved attestor kind has no encoding",
+    "name": "a delegator leaf with a stake key",
     "input": {
       "kind": 2,
+      "index": 5,
+      "credential": "01482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616",
+      "amount": "4321000000"
+    },
+    "expected": {
+      "encoding": "020000000501482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf61600000001018d3a40",
+      "hash": "61fdafc2e04d8cfd75126aaaa6139e958e96581a9c86492390a2d5d54fc93227"
+    }
+  },
+  {
+    "name": "a delegator leaf with a stake script",
+    "input": {
+      "kind": 2,
+      "index": 6,
+      "credential": "02c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f616",
+      "amount": "1"
+    },
+    "expected": {
+      "encoding": "020000000602c5dc48e551cbefc0d530b1dedc64020af9dc2ef75444d1044533f6160000000000000001",
+      "hash": "37cc530df0d2015d006f5dfe6be52d15c67f7471a0fa1a41fb12c05842b3ee04"
+    }
+  },
+  {
+    "name": "a delegator leaf of the largest values",
+    "input": {
+      "kind": 2,
+      "index": 1023,
+      "credential": "02ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "amount": "9223372036854775807"
+    },
+    "expected": {
+      "encoding": "02000003ff02ffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffff",
+      "hash": "52636cc160a0d7c94fb179514c24435300205213162c5cd0f0d255903ad59a4d"
+    }
+  },
+  {
+    "name": "the reserved attestor kind 3 has no encoding",
+    "input": {
+      "kind": 3,
       "index": 2,
       "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
       "blocks": 3674,
@@ -65,6 +104,55 @@
     },
     "expected": {
       "refused": "unknown-kind"
+    }
+  },
+  {
+    "name": "kind 4 is not a kind",
+    "input": {
+      "kind": 4,
+      "index": 2,
+      "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d",
+      "blocks": 3674,
+      "amount": "9185000000"
+    },
+    "expected": {
+      "refused": "unknown-kind"
+    }
+  },
+  {
+    "name": "a credential tag that is neither key nor script has no encoding",
+    "input": {
+      "kind": 2,
+      "index": 5,
+      "credential": "03482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616",
+      "amount": "1"
+    },
+    "expected": {
+      "refused": "no-encoding"
+    }
+  },
+  {
+    "name": "a credential without its tag has no encoding",
+    "input": {
+      "kind": 2,
+      "index": 5,
+      "credential": "482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616",
+      "amount": "1"
+    },
+    "expected": {
+      "refused": "no-encoding"
+    }
+  },
+  {
+    "name": "a delegator amount above MAX_AMOUNT has no encoding",
+    "input": {
+      "kind": 2,
+      "index": 5,
+      "credential": "01482f22372706e676159834df1cb35d2572f37562a4ffee72ffeaf616",
+      "amount": "9223372036854775808"
+    },
+    "expected": {
+      "refused": "no-encoding"
     }
   },
   {

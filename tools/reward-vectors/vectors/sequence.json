@@ -10,12 +10,14 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": null,
       "registry": null,
       "period": 38
     },
     "expected": {
-      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "carry_in": []
     }
   },
   {
@@ -29,6 +31,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -40,13 +43,15 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": []
       },
       "registry": null,
       "period": 39
     },
     "expected": {
-      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+      "carry_in": []
     }
   },
   {
@@ -60,6 +65,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -71,7 +77,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": []
       },
       "registry": {
         "next_period": 39,
@@ -80,7 +87,8 @@
       "period": 39
     },
     "expected": {
-      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+      "carry_in": []
     }
   },
   {
@@ -94,6 +102,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": null,
       "registry": {
         "next_period": 38,
@@ -102,7 +111,8 @@
       "period": 38
     },
     "expected": {
-      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "carry_in": []
     }
   },
   {
@@ -116,6 +126,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": null,
       "registry": null,
       "period": 37
@@ -135,6 +146,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": null,
       "registry": null,
       "period": 39
@@ -154,6 +166,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -165,7 +178,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": []
       },
       "registry": null,
       "period": 40
@@ -185,6 +199,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -196,7 +211,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "50ecd1c43b6b0ee5e94d23e85c68fe96bc3306cb9ae2a8588e902adfd42ae0b6"
+        "digest": "50ecd1c43b6b0ee5e94d23e85c68fe96bc3306cb9ae2a8588e902adfd42ae0b6",
+        "carry": []
       },
       "registry": null,
       "period": 39
@@ -216,6 +232,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
@@ -227,7 +244,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "1e5a57455a08bffbec75c66b7d7a5821a9154bcc1b71a5b4c8f95764d5daedbe"
+        "digest": "1e5a57455a08bffbec75c66b7d7a5821a9154bcc1b71a5b4c8f95764d5daedbe",
+        "carry": []
       },
       "registry": null,
       "period": 39
@@ -247,6 +265,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -258,7 +277,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "1",
         "leaf_count": 2,
-        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": []
       },
       "registry": null,
       "period": 39
@@ -278,6 +298,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -289,7 +310,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": []
       },
       "registry": {
         "next_period": 40,
@@ -312,6 +334,7 @@
         "hold_blocks": 14400
       },
       "first_period": 38,
+      "carry_start": 38,
       "previous": {
         "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
         "registry_policy": "00000000000000000000000000000000000000000000000000000000",
@@ -323,7 +346,8 @@
         "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
         "total": "9092500000",
         "leaf_count": 2,
-        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990"
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": []
       },
       "registry": {
         "next_period": 39,
@@ -333,6 +357,281 @@
     },
     "expected": {
       "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "the carry of the previous file is the carry in",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "carry_start": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": [
+          {
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "77"
+          },
+          {
+            "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+            "amount": "5"
+          }
+        ]
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "prev_digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+      "carry_in": [
+        {
+          "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+          "amount": "77"
+        },
+        {
+          "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+          "amount": "5"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a registry's first period carries in the interim's last file",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 39,
+      "carry_start": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": [
+          {
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "77"
+          },
+          {
+            "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+            "amount": "5"
+          }
+        ]
+      },
+      "registry": {
+        "next_period": 39,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "period": 39
+    },
+    "expected": {
+      "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "carry_in": [
+        {
+          "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+          "amount": "77"
+        },
+        {
+          "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+          "amount": "5"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a registry's first period with no interim file to carry from",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 39,
+      "carry_start": 38,
+      "previous": null,
+      "registry": {
+        "next_period": 39,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-period"
+    }
+  },
+  {
+    "name": "a registry's first period whose interim file does not hash to its digest",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "96e10b0c03ca1ba1e065c00d8cf06d087b5642c1a3e246460f6911bb",
+        "registry_name": "7265776172642d7265676973747279",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 39,
+      "carry_start": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "1",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": [
+          {
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "77"
+          },
+          {
+            "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+            "amount": "5"
+          }
+        ]
+      },
+      "registry": {
+        "next_period": 39,
+        "last_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "a previous file whose carry is out of order",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "carry_start": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": [
+          {
+            "credential": "028e724fb194cce2086197d4b7b58a54ea05ad62ff35ed31829132a94e",
+            "amount": "5"
+          },
+          {
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "77"
+          }
+        ]
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "a previous file that carries nothing to a credential",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "carry_start": 38,
+      "previous": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400,
+        "period": 38,
+        "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root": "b19f730b5b9be614907c94538bd1368df1967778dd303221160fa5ff75dd9985",
+        "total": "9092500000",
+        "leaf_count": 2,
+        "digest": "74a4bed5d606515bf312ae3b1712727b9ea3811a6082ffcef0217e63932f7990",
+        "carry": [
+          {
+            "credential": "01d9bfc22f81d3ea8c9d445c831d172407b16be30e16c54bf1af07109b",
+            "amount": "0"
+          }
+        ]
+      },
+      "registry": null,
+      "period": 39
+    },
+    "expected": {
+      "refused": "wrong-prev-digest"
+    }
+  },
+  {
+    "name": "a carry that starts after the first period",
+    "input": {
+      "deployment": {
+        "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+        "registry_policy": "00000000000000000000000000000000000000000000000000000000",
+        "registry_name": "",
+        "period_eras": 5,
+        "hold_blocks": 14400
+      },
+      "first_period": 38,
+      "carry_start": 39,
+      "previous": null,
+      "registry": null,
+      "period": 38
+    },
+    "expected": {
+      "refused": "bad-parameters"
     }
   }
 ]

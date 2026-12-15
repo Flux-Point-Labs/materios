@@ -5,8 +5,10 @@
 // concatenates buffers and builds the tree level by level. Ed25519 here is
 // byte-level screening in front of node:crypto, where the generator does its
 // own curve arithmetic. secp256k1, sr25519 and the reading of Cardano
-// transactions live in check-curves.ts and check-cardano.ts, which import
-// nothing from the generator either.
+// transactions live in check-curves.ts and check-cardano.ts, pool terms and
+// delegator shares in check-delegators.ts, and the refusals and fixed-width
+// encodings they share in check-encoding.ts. None of them imports anything
+// from the generator either.
 
 import { createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -25,61 +27,76 @@ import {
   transactionOf,
 } from "./check-cardano.ts";
 import { secp256k1Verdict, sr25519Verdict } from "./check-curves.ts";
+import {
+  type DelegationTx,
+  type EpochClock,
+  type Held,
+  type StakeEpoch,
+  DEFAULT_TERMS,
+  carryDigest,
+  carryListHolds,
+  carrySum,
+  credential,
+  declaration,
+  delegatorLeaves,
+  epochOfSlot,
+  fee,
+  feeOn,
+  inForce,
+  interimAddress,
+  select,
+  split,
+  splitPool,
+  termsAddress,
+  termsMessage,
+  termsRefusal,
+} from "./check-delegators.ts";
+import {
+  MAX_AMOUNT,
+  MAX_BLOCK,
+  Refusal,
+  SLOT_MS,
+  ascii,
+  be,
+  bytes,
+  hash,
+  isDecimal,
+  isHex,
+  isU32,
+  natural,
+  refuse,
+  u8,
+  u32,
+  u64,
+} from "./check-encoding.ts";
 
 const ERA_LENGTH = 14400;
-const MAX_BLOCK = 2 ** 32 - 1;
 const MAX_LEAVES = 1024;
 const MAX_SIGNERS = 16;
 const MAX_GUARDIANS = 16;
 const MAX_POT_LOVELACE = 5_000_000n;
-const MAX_AMOUNT = (1n << 63n) - 1n;
 const MAX_POST_VALIDITY_MS = 3_600_000n;
 const ZERO_28 = "00".repeat(28);
 const ZERO_32 = "00".repeat(32);
 const REGISTRY_NAME = "7265776172642d7265676973747279";
 const DATUM_VERSION = 3;
 const MAX_TREASURY_INPUTS = 8;
-const SLOT_MS = 6000n;
-const STATEMENT_VERSION = 2;
+const STATEMENT_VERSION = 3;
 
-class Refusal extends Error {}
-const refuse = (code: string): never => {
-  throw new Refusal(code);
-};
-
-const ascii = (text: string) => Buffer.from(text, "ascii").toString("hex");
-const hash = (hex: string, length: number) => blake2b(Buffer.from(hex, "hex"), length).toString("hex");
-const isHex = (value: unknown, length?: number): value is string =>
-  typeof value === "string" && /^([0-9a-f]{2})*$/.test(value) && (length === undefined || value.length === length * 2);
-const isDecimal = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value);
-const isU32 = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_BLOCK;
-
-// ENC-1: a value outside its width has no encoding.
-function bytes(value: unknown, length: number): string {
-  return isHex(value, length) ? value : refuse("no-encoding");
-}
-
-function natural(value: unknown, max: bigint): bigint {
-  const ok = typeof value === "number" ? Number.isSafeInteger(value) && value >= 0 : isDecimal(value);
-  if (!ok || BigInt(value as number | string) > max) refuse("no-encoding");
-  return BigInt(value as number | string);
-}
-
-const be = (value: bigint, width: number) => value.toString(16).padStart(width * 2, "0");
 const reversed = (hex: string) => (hex.match(/../g) ?? []).reverse().join("");
 const le = (value: bigint, width: number) => reversed(be(value, width));
 const fromLe = (hex: string) => BigInt(`0x${reversed(hex)}`);
-const u8 = (value: unknown) => be(natural(value, 0xffn), 1);
-const u32 = (value: unknown) => be(natural(value, 0xffffffffn), 4);
-const u64 = (value: unknown) => be(natural(value, MAX_AMOUNT), 8);
 
-type Leaf = { kind: number; index: number; pool_id: string; blocks: number; amount: string };
+type PoolLeaf = { kind: 1; index: number; pool_id: string; blocks: number; amount: string };
+type DelegatorLeaf = { kind: 2; index: number; credential: string; amount: string };
+type Leaf = PoolLeaf | DelegatorLeaf;
+const isPool = (leaf: Leaf): leaf is PoolLeaf => leaf.kind === 1;
 
+// ENC-2: kind 3 is reserved and every other kind is unknown.
 function leafEncoding(leaf: Leaf): string {
-  if (leaf.kind === 2) refuse("reserved-kind");
-  if (leaf.kind !== 1) refuse("unknown-kind");
-  return "01" + u32(leaf.index) + bytes(leaf.pool_id, 28) + u32(leaf.blocks) + u64(leaf.amount);
+  if (leaf.kind === 1) return "01" + u32(leaf.index) + bytes(leaf.pool_id, 28) + u32(leaf.blocks) + u64(leaf.amount);
+  if (leaf.kind === 2) return "02" + u32(leaf.index) + credential(leaf.credential) + u64(leaf.amount);
+  return refuse((leaf as { kind: unknown }).kind === 3 ? "reserved-kind" : "unknown-kind");
 }
 
 const leafHash = (leaf: Leaf) => hash("00" + leafEncoding(leaf), 32);
@@ -336,12 +353,18 @@ function claimMessage(input: {
 
 type Signature = { vkey: string; signature: string };
 
+type PoolSplit = { pool_id: string; amount: string; mode: number; value: string; fee: string; delegated: string };
+
 type Statement = Parameters & {
   period: number;
+  min_share: string;
   leaves: Leaf[];
   leaf_count: number;
   root: string;
   total: string;
+  pools: PoolSplit[];
+  carry: Held[];
+  carry_in: string;
   signatures: Signature[];
 };
 
@@ -354,6 +377,7 @@ type Context = Deployment & Parameters & {
   threshold?: number;
   rate: string;
   period_cap: string;
+  min_share: string;
 };
 
 // ENC-13 over `digest`.
@@ -371,25 +395,55 @@ function statement(input: { context: Context; statement: Statement }) {
   const { context, statement: s } = input;
   if (context.signers !== undefined) signerSet(context.signers, context.threshold as number);
   const { periodBlocks } = parameters(context);
-  if (s.period_eras !== context.period_eras || s.hold_blocks !== context.hold_blocks) refuse("parameter-mismatch");
+  const sameParameters = s.period_eras === context.period_eras && s.hold_blocks === context.hold_blocks && s.min_share === context.min_share;
+  if (!sameParameters) refuse("parameter-mismatch");
   if (s.period !== context.next_period) refuse("wrong-period");
   if (s.leaf_count !== s.leaves.length || s.leaf_count > MAX_LEAVES) refuse("leaf-count");
 
+  // STM-4.
   const hashes = s.leaves.map((leaf, position) => {
     const leafHashed = leafHash(leaf);
     if (leaf.index !== position) refuse("bad-index");
-    if (leaf.blocks === 0) refuse("zero-blocks");
-    if (leaf.blocks > periodBlocks) refuse("blocks-range");
-    if (position > 0 && leaf.pool_id === s.leaves[position - 1].pool_id) refuse("duplicate-pool");
-    if (position > 0 && leaf.pool_id < s.leaves[position - 1].pool_id) refuse("unsorted-leaves");
+    const previous = s.leaves[position - 1];
+    if (isPool(leaf)) {
+      if (previous !== undefined && !isPool(previous)) refuse("unsorted-leaves");
+      if (leaf.blocks === 0) refuse("zero-blocks");
+      if (leaf.blocks > periodBlocks) refuse("blocks-range");
+      if (previous !== undefined && leaf.pool_id === (previous as PoolLeaf).pool_id) refuse("duplicate-pool");
+      if (previous !== undefined && leaf.pool_id < (previous as PoolLeaf).pool_id) refuse("unsorted-leaves");
+    } else if (previous !== undefined && !isPool(previous)) {
+      if (leaf.credential === previous.credential) refuse("duplicate-credential");
+      if (leaf.credential < previous.credential) refuse("unsorted-leaves");
+    }
     return leafHashed;
   });
 
-  const paid = payable(s.leaves.map((leaf) => leaf.blocks), context.rate, context.period_cap, periodBlocks);
-  if (s.leaves.some((leaf, i) => BigInt(leaf.amount) !== paid[i])) refuse("amount-mismatch");
-  const total = paid.reduce((sum, amount) => sum + amount, 0n);
+  // STM-5.
+  const poolLeaves = s.leaves.filter(isPool);
+  const delegatorAmounts = s.leaves.filter((leaf) => !isPool(leaf)).map((leaf) => BigInt(leaf.amount));
+  const paid = payable(poolLeaves.map((leaf) => leaf.blocks), context.rate, context.period_cap, periodBlocks);
+  const poolHolds = (leaf: PoolLeaf, i: number) => {
+    const p = s.pools[i];
+    if (p === undefined || p.pool_id !== leaf.pool_id || natural(p.amount, MAX_AMOUNT) !== paid[i]) return false;
+    const value = natural(p.value, MAX_AMOUNT);
+    if (termsRefusal(p.mode, value) !== null) return false;
+    const poolFee = feeOn({ mode: p.mode, value }, paid[i]);
+    const delegated = natural(p.delegated, MAX_AMOUNT);
+    return natural(p.fee, MAX_AMOUNT) === poolFee && delegated <= paid[i] - poolFee && BigInt(leaf.amount) === paid[i] - delegated;
+  };
+  if (s.pools.length !== poolLeaves.length || !poolLeaves.every(poolHolds)) refuse("amount-mismatch");
+
+  const total = s.leaves.reduce((sum, leaf) => sum + BigInt(leaf.amount), 0n);
   if (natural(s.total, MAX_AMOUNT) !== total) refuse("total-mismatch");
   if (bytes(s.root, 32) !== rootOf(hashes)) refuse("root-mismatch");
+
+  // STM-13.
+  if (delegatorAmounts.some((amount) => amount < natural(s.min_share, MAX_AMOUNT))) refuse("below-min-share");
+  if (total > natural(context.period_cap, MAX_AMOUNT)) refuse("total-over-cap");
+  const carried = carrySum(s.carry);
+  const delegated = s.pools.reduce((sum, p) => sum + BigInt(p.delegated), 0n);
+  const sumOf = (amounts: bigint[]) => amounts.reduce((sum, amount) => sum + amount, 0n);
+  if (sumOf(delegatorAmounts) + carried !== delegated + natural(s.carry_in, MAX_AMOUNT)) refuse("carry-mismatch");
 
   const { digest } = rootDigest({
     ...context,
@@ -405,7 +459,7 @@ function statement(input: { context: Context; statement: Statement }) {
     digest,
     anchor: {
       p: "materios-reward",
-      v: 2,
+      v: 3,
       chain: context.genesis_hash,
       eras: context.period_eras,
       hold: context.hold_blocks,
@@ -415,6 +469,7 @@ function statement(input: { context: Context; statement: Statement }) {
       total: s.total,
       leaves: s.leaf_count,
       digest,
+      carry: carryDigest(s.carry),
     },
     posts: total > 0n ? "pot" : "empty",
   };
@@ -423,6 +478,7 @@ function statement(input: { context: Context; statement: Statement }) {
 function claim(input: {
   pot: { root: string; leaf_count: number; remaining: string; claimed: string };
   claim: Leaf & { proof: string[] };
+  withdrawals?: string[];
 }) {
   const { pot, claim: c } = input;
   const leaf = leafHash(c);
@@ -435,6 +491,7 @@ function claim(input: {
   if (amount === 0n) refuse("zero-amount");
   const remaining = natural(pot.remaining, MAX_AMOUNT);
   if (amount > remaining) refuse("over-remaining");
+  if (!isPool(c) && !(input.withdrawals ?? []).includes(c.credential)) refuse("no-withdrawal");
 
   const after = Buffer.from(claimed, "hex");
   after[after.length - 1 - (c.index >> 3)] |= 1 << (c.index & 7);
@@ -755,7 +812,15 @@ function plutusValue(type: string, v: any): Data {
       }
       if (v.name === "Expire") return constr(1);
       if (v.name === "Cancel") return constr(2);
+      if (v.name === "ClaimDelegator") {
+        return constr(3, int(v.index), credentialData(v.credential), int(v.amount), keyList(v.proof, 32), addressData(v.beneficiary));
+      }
       break;
+    case "terms-datum":
+      return constr(
+        0,
+        raw(v.pool_id, 28), int(v.mode), int(v.value), int(v.period), int(v.sequence), raw(v.cross_chain_key, 33), raw(v.signature, 64),
+      );
   }
   throw new Error(`no Plutus Data shape for ${type} ${JSON.stringify(v?.name)}`);
 }
@@ -805,16 +870,25 @@ function registryMint(input: {
   return { accepted: true };
 }
 
-type Scalar = "u32" | "u64" | "hex" | "hex28" | "hex32" | "hex64" | "one" | "version";
-type Shape = Scalar | { list: Shape } | { object: [string, Shape][] };
+type Scalar = "u32" | "u64" | "hex" | "hex28" | "hex29" | "hex32" | "hex57" | "hex64" | "one" | "two" | "mode" | "version";
+type Shape = Scalar | { list: Shape } | { object: [string, Shape][] } | { byKind: Record<number, Shape> };
 
+const CARRY_SHAPE: Shape = { list: { object: [["credential", "hex29"], ["amount", "u64"]] } };
 const STATEMENT_SHAPE: Shape = {
   object: [
     ["version", "version"], ["genesis_hash", "hex32"], ["registry_policy", "hex28"], ["registry_name", "hex"],
     ["period_eras", "u32"], ["hold_blocks", "u32"], ["period", "u32"], ["prev_digest", "hex32"],
-    ["rate", "u64"], ["period_cap", "u64"],
-    ["leaves", { list: { object: [["kind", "one"], ["index", "u32"], ["pool_id", "hex28"], ["blocks", "u32"], ["amount", "u64"]] } }],
+    ["rate", "u64"], ["period_cap", "u64"], ["min_share", "u64"],
+    ["leaves", {
+      list: {
+        byKind: {
+          1: { object: [["kind", "one"], ["index", "u32"], ["pool_id", "hex28"], ["blocks", "u32"], ["amount", "u64"]] },
+          2: { object: [["kind", "two"], ["index", "u32"], ["credential", "hex29"], ["amount", "u64"]] },
+        },
+      },
+    }],
     ["leaf_count", "u32"], ["root", "hex32"], ["total", "u64"], ["digest", "hex32"],
+    ["carry", CARRY_SHAPE],
     ["evidence", {
       object: [
         ["first_block", "u32"], ["last_block", "u32"], ["last_block_hash", "hex32"],
@@ -822,6 +896,12 @@ const STATEMENT_SHAPE: Shape = {
         ["snapshot_time_ms", "u64"],
         ["cardano_snapshot", { object: [["slot", "u32"], ["block_hash", "hex32"]] }],
         ["blocks_paid", "u32"], ["blocks_unpaid", "u32"],
+        ["pools", {
+          list: { object: [["pool_id", "hex28"], ["amount", "u64"], ["mode", "mode"], ["value", "u64"], ["fee", "u64"], ["delegated", "u64"]] },
+        }],
+        ["stake", { list: { object: [["pool_id", "hex28"], ["epoch", "u32"], ["blocks", "u32"], ["active_stake", "u64"]] } }],
+        ["carry_in", "u64"],
+        ["payouts", { list: { object: [["index", "u32"], ["address", "hex57"]] } }],
       ],
     }],
     ["signatures", { list: { object: [["vkey", "hex32"], ["signature", "hex64"]] } }],
@@ -836,11 +916,17 @@ function canonical(value: any, shape: Shape, indent: string): string {
     switch (shape) {
       case "u32": return scalar(isU32(value), () => String(value));
       case "one": return scalar(value === 1, () => "1");
+      case "two": return scalar(value === 2, () => "2");
+      case "mode": return scalar(value === 0 || value === 1, () => String(value));
       case "version": return scalar(value === STATEMENT_VERSION, () => String(STATEMENT_VERSION));
       case "u64": return scalar(isDecimal(value) && BigInt(value) <= MAX_AMOUNT, () => `"${value}"`);
       case "hex": return scalar(isHex(value) && value.length <= 64, () => `"${value}"`);
       default: return scalar(isHex(value, Number(shape.slice(3))), () => `"${value}"`);
     }
+  }
+  if ("byKind" in shape) {
+    const option = shape.byKind[value?.kind];
+    return option === undefined ? refuse("not-canonical") : canonical(value, option, indent);
   }
   const inner = `${indent}  `;
   if ("list" in shape) {
@@ -869,13 +955,28 @@ function statementFile(input: { statement?: any; text?: string }) {
   if (input.text !== undefined && input.text !== text) refuse("not-canonical");
   const bounds = periodBounds(s, s.period);
   const { evidence } = s;
-  const leafBlocks = s.leaves.reduce((sum: number, leaf: Leaf) => sum + leaf.blocks, 0);
+  const poolLeaves: PoolLeaf[] = s.leaves.filter(isPool);
+  const delegatorLeafList: DelegatorLeaf[] = s.leaves.filter((leaf: Leaf) => !isPool(leaf));
+  const leafBlocks = poolLeaves.reduce((sum, leaf) => sum + leaf.blocks, 0);
+  const stake: { pool_id: string; epoch: number; blocks: number }[] = evidence.stake;
+  const stakeOrdered = stake.every((entry, i) =>
+    entry.blocks >= 1 &&
+    (i === 0 || stake[i - 1].pool_id < entry.pool_id || (stake[i - 1].pool_id === entry.pool_id && stake[i - 1].epoch < entry.epoch)));
+  const stakeAddsUp = poolLeaves.every((leaf) =>
+    stake.filter((entry) => entry.pool_id === leaf.pool_id).reduce((sum, entry) => sum + entry.blocks, 0) === leaf.blocks) &&
+    stake.every((entry) => poolLeaves.some((leaf) => leaf.pool_id === entry.pool_id));
+  const payoutsFollow = s.registry_policy === ZERO_28
+    ? evidence.payouts.length === delegatorLeafList.length && delegatorLeafList.every((leaf, i) => evidence.payouts[i].index === leaf.index)
+    : evidence.payouts.length === 0;
   const consistent =
     evidence.first_block === bounds.first_block &&
     evidence.last_block === bounds.last_block &&
     evidence.finalized_head.number === bounds.hold_block &&
     evidence.blocks_paid === leafBlocks &&
-    evidence.blocks_paid + evidence.blocks_unpaid === bounds.last_block - bounds.first_block + 1;
+    evidence.blocks_paid + evidence.blocks_unpaid === bounds.last_block - bounds.first_block + 1 &&
+    evidence.pools.length === poolLeaves.length &&
+    poolLeaves.every((leaf, i) => evidence.pools[i].pool_id === leaf.pool_id) &&
+    stakeOrdered && stakeAddsUp && payoutsFollow;
   if (!consistent) refuse("evidence-mismatch");
   return { text };
 }
@@ -884,27 +985,33 @@ function statementFile(input: { statement?: any; text?: string }) {
 function sequence(input: {
   deployment: Deployment & Parameters;
   first_period: number;
+  carry_start: number;
   period: number;
-  previous: null | (RootStatement & { digest: string });
+  previous: null | (RootStatement & { digest: string; carry: Held[] });
   registry: null | { next_period: number; last_digest: string };
 }) {
   const { deployment, previous } = input;
-  let prev = ZERO_32;
+  if (input.carry_start > input.first_period) refuse("bad-parameters");
   if (input.period < input.first_period) refuse("wrong-period");
-  if (input.period > input.first_period) {
-    if (previous === null) return refuse("wrong-period");
-    const sameDeployment = (["genesis_hash", "registry_policy", "registry_name", "period_eras", "hold_blocks"] as const)
-      .every((field) => previous[field] === deployment[field]);
-    if (!sameDeployment || previous.period !== input.period - 1 || rootDigest(previous).digest !== previous.digest) {
+  const chained = input.period > input.first_period;
+  const carries = input.period > input.carry_start;
+  if ((chained || carries) && previous === null) refuse("wrong-period");
+  if (previous !== null && (chained || carries)) {
+    const sameAs = (fields: readonly (keyof Deployment | keyof Parameters)[]) => fields.every((field) => previous[field] === deployment[field]);
+    const sameChain = sameAs(["genesis_hash", "period_eras", "hold_blocks"]);
+    const sameRegistry = sameAs(["registry_policy", "registry_name"]);
+    if (!sameChain || (chained && !sameRegistry) || previous.period !== input.period - 1 || rootDigest(previous).digest !== previous.digest) {
       refuse("wrong-prev-digest");
     }
-    prev = previous.digest;
   }
+  const prev = chained ? (previous as { digest: string }).digest : ZERO_32;
+  const carryIn = carries ? (previous as { carry: Held[] }).carry : [];
+  if (!carryListHolds(carryIn)) refuse("wrong-prev-digest");
   if (input.registry !== null) {
     if (input.registry.next_period !== input.period) refuse("wrong-period");
     if (input.registry.last_digest !== prev) refuse("wrong-prev-digest");
   }
-  return { prev_digest: prev };
+  return { prev_digest: prev, carry_in: carryIn };
 }
 
 type Seat = { cross_chain: string; aura: string; grandpa: string };
@@ -1217,13 +1324,24 @@ function registration(input: any) {
 }
 
 type FixtureInput = {
-  config: Deployment & Parameters & { rate: string; period_cap: string; first_period: number; period: number };
+  config: Deployment & Parameters & EpochClock & {
+    rate: string;
+    period_cap: string;
+    min_share: string;
+    first_period: number;
+    carry_start: number;
+    period: number;
+    network_id: number;
+  };
   node: { genesis_hash: string; finalized_number: number; parent_of_first: string };
   records: { path: string; blake2b: string }[];
   cardano: {
     tip_height: number;
     blocks: { height: number; hash: string; slot: number; time: number }[];
     transactions: { block_height: number; tx_hash: string; tx_cbor: string }[];
+    stake: { pool_id: string; epoch: number; entries: Held[] }[];
+    certified: { epoch: number; pools: { pool_id: string; stake: string }[] }[];
+    delegations: DelegationTx[];
   };
 };
 
@@ -1249,7 +1367,7 @@ function buildFixture(input: FixtureInput, lines: string[]) {
   const { config: c, node } = input;
   const { periodBlocks } = parameters(c);
   const bounds = periodBounds(c, c.period);
-  if (c.period !== c.first_period) throw new Error("the fixture is the first period of its deployment");
+  if (c.period !== c.first_period || c.period !== c.carry_start) throw new Error("the fixture is the first period of its deployment and of its carry");
   type Recorded = { r: RecordFields; set: AuthoritySet; mainChain: MainChain };
   const recorded = new Map<number, Recorded>();
   let before: RecordFields | undefined;
@@ -1302,7 +1420,8 @@ function buildFixture(input: FixtureInput, lines: string[]) {
     return pools.size === 1 ? [...pools][0] : null;
   };
 
-  const blocksOf = new Map<string, number>();
+  // DLG-4: each pool's blocks, by the Cardano epoch of their slots.
+  const blocksOf = new Map<string, Map<number, number>>();
   let unpaid = 0;
   for (let n = bounds.first_block; n <= bounds.last_block; n += 1) {
     const { r, set: inForce } = recorded.get(n) as Recorded;
@@ -1310,14 +1429,64 @@ function buildFixture(input: FixtureInput, lines: string[]) {
     const i = Number(BigInt(r.slot) % BigInt(inForce.authorities.length));
     const sits = inForce.committee.length === inForce.authorities.length && inForce.committee[i].aura === inForce.authorities[i];
     const pool = sits ? poolOf(inForce.committee[i]) : null;
-    if (pool === null) unpaid += 1;
-    else blocksOf.set(pool, (blocksOf.get(pool) ?? 0) + 1);
+    if (pool === null) {
+      unpaid += 1;
+      continue;
+    }
+    const epoch = epochOfSlot(BigInt(r.slot), c);
+    const byEpoch = blocksOf.get(pool) ?? new Map<number, number>();
+    byEpoch.set(epoch, (byEpoch.get(epoch) ?? 0) + 1);
+    blocksOf.set(pool, byEpoch);
   }
 
-  const pools = [...blocksOf].sort(([a], [b]) => (a < b ? -1 : 1));
-  const paid = payable(pools.map(([, blocks]) => blocks), c.rate, c.period_cap, periodBlocks);
-  const leaves: Leaf[] = pools.map(([pool_id, blocks], index) => ({ kind: 1, index, pool_id, blocks, amount: paid[index].toString() }));
-  const total = paid.reduce((sum, amount) => sum + amount, 0n).toString();
+  const pools = [...blocksOf]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([pool_id, byEpoch]) => ({ pool_id, epochs: [...byEpoch].sort(([a], [b]) => a - b), blocks: [...byEpoch.values()].reduce((a, b) => a + b, 0) }));
+  const paid = payable(pools.map((p) => p.blocks), c.rate, c.period_cap, periodBlocks);
+
+  // DLG-2 and DLG-3: each pool's stake in each epoch, against the certified totals.
+  const stakeEpochs = pools.map((p): StakeEpoch[] =>
+    p.epochs.map(([epoch, blocks]) => {
+      const source = input.cardano.stake.find((x) => x.pool_id === p.pool_id && x.epoch === epoch) ?? refuse("stake-unavailable");
+      const distribution = input.cardano.certified.find((x) => x.epoch === epoch) ?? refuse("stake-unavailable");
+      return { epoch, blocks, stake: source.entries, certified: distribution.pools.find((x) => x.pool_id === p.pool_id)?.stake ?? "0" };
+    }));
+  // TRM-8: no declaration lands two periods before the first, so every pool has the default terms.
+  const splits = pools.map((_, i) => splitPool(paid[i], DEFAULT_TERMS, stakeEpochs[i]));
+
+  // DLG-8, DLG-9 and INT-2. The carry in is empty: this is carry_start.
+  const fresh = new Map<string, bigint>();
+  const paying = new Map<string, string[]>();
+  splits.forEach((s, i) => {
+    for (const share of s.shares) {
+      fresh.set(share.credential, (fresh.get(share.credential) ?? 0n) + BigInt(share.amount));
+      paying.set(share.credential, [...(paying.get(share.credential) ?? []), pools[i].pool_id]);
+    }
+  });
+  const interim = c.registry_policy === ZERO_28;
+  const addresses = new Map([...fresh.keys()].map((holder) => [holder, interim
+    ? interimAddress({
+      credential: holder, network_id: c.network_id, snapshot_time_ms: snapshotMs.toString(),
+      paying_pools: paying.get(holder) as string[], transactions: input.cardano.delegations,
+    }).address
+    : null]));
+  const chosen = delegatorLeaves({
+    max_leaves: MAX_LEAVES,
+    pool_leaves: pools.length,
+    period_cap: natural(c.period_cap, MAX_AMOUNT),
+    pools_total: paid.reduce((sum, amount) => sum + amount, 0n),
+    min_share: natural(c.min_share, MAX_AMOUNT),
+    fresh,
+    carry_in: new Map(),
+    addressed: interim ? new Set([...addresses].filter(([, address]) => address !== null).map(([holder]) => holder)) : null,
+  });
+
+  const delegatorPart: DelegatorLeaf[] = chosen.leaves.map((leaf, j) => ({ kind: 2, index: pools.length + j, credential: leaf.credential, amount: leaf.amount }));
+  const leaves: Leaf[] = [
+    ...pools.map((p, index): PoolLeaf => ({ kind: 1, index, pool_id: p.pool_id, blocks: p.blocks, amount: splits[index].pool_leaf })),
+    ...delegatorPart,
+  ];
+  const total = leaves.reduce((sum, leaf) => sum + BigInt(leaf.amount), 0n).toString();
   const root = rootOf(leaves.map(leafHash));
   const { digest } = rootDigest({ ...c, period: c.period, prev_digest: ZERO_32, root, total, leaf_count: leaves.length });
   const statementValue = {
@@ -1331,11 +1500,13 @@ function buildFixture(input: FixtureInput, lines: string[]) {
     prev_digest: ZERO_32,
     rate: c.rate,
     period_cap: c.period_cap,
+    min_share: c.min_share,
     leaves,
     leaf_count: leaves.length,
     root,
     total,
     digest,
+    carry: chosen.carry,
     evidence: {
       first_block: bounds.first_block,
       last_block: bounds.last_block,
@@ -1345,6 +1516,13 @@ function buildFixture(input: FixtureInput, lines: string[]) {
       cardano_snapshot: { slot: snapshot.slot, block_hash: snapshot.hash },
       blocks_paid: periodBlocks - unpaid,
       blocks_unpaid: unpaid,
+      pools: pools.map((p, i) => ({
+        pool_id: p.pool_id, amount: paid[i].toString(), mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(),
+        fee: splits[i].fee, delegated: splits[i].delegated,
+      })),
+      stake: pools.flatMap((p, i) => stakeEpochs[i].map((e) => ({ pool_id: p.pool_id, epoch: e.epoch, blocks: e.blocks, active_stake: e.certified }))),
+      carry_in: "0",
+      payouts: interim ? delegatorPart.map((leaf) => ({ index: leaf.index, address: addresses.get(leaf.credential) as string })) : [],
     },
     signatures: [],
   };
@@ -1372,16 +1550,46 @@ const REQUIRED_REFUSALS = [
   "header-hash-mismatch",
   "bad-record",
   "author-not-in-authority-set",
+  "duplicate-credential",
+  "below-min-share",
+  "total-over-cap",
+  "carry-mismatch",
+  "no-withdrawal",
 ];
 const REQUIRED_PERIOD_ERAS = [1, 5];
 const REQUIRED_ED25519_STEPS = ["s-range", "key-encoding", "key-order", "r-encoding", "r-order", "equation"];
 const REQUIRED_SECP256K1_STEPS = ["key-length", "signature-length", "r-range", "s-range", "no-point", "other-key"];
 const REQUIRED_SEAL_STEPS = ["not-marked", "s-range", "key-encoding", "equation"];
 const REQUIRED_DATUM_KINDS = ["inline", "hash", "unpublished", "none"];
+const REQUIRED_TERMS_STEPS = ["datum", "mode", "value-range", "period", "signature", "not-registered"];
+const REQUIRED_DELEGATOR_REFUSALS = ["epoch-range", "stake-mismatch", "carry-mismatch", "no-encoding"];
 const REQUIRED_DEPLOYMENT_REFUSALS = [
   "wrong-slot-ms", "wrong-chain-start", "claim-delay-short", "claim-window", "rotation-delay-short",
   "too-many-top-up-outputs", "top-up-output-small", "tranche-exceeded",
 ];
+
+type Recompute = (input: any) => unknown;
+const byOp = (what: string, ops: Record<string, Recompute>) => (input: { op: string }) => {
+  const recompute = ops[input.op];
+  if (!recompute) throw new Error(`unknown ${what} op ${input.op}`);
+  return recompute(input);
+};
+
+const TERMS: Record<string, Recompute> = {
+  fee,
+  address: termsAddress,
+  message: (input) => ({ message: termsMessage(input.genesis_hash, input) }),
+  declaration,
+  "in-force": inForce,
+};
+
+const DELEGATORS: Record<string, Recompute> = {
+  epoch: (input) => ({ epoch: epochOfSlot(natural(input.slot, MAX_AMOUNT), input) }),
+  split,
+  select,
+  "carry-digest": (input) => ({ digest: carryDigest(input.carry) }),
+  "interim-address": interimAddress,
+};
 
 const NEGATIVE: Record<string, (input: any) => unknown> = {
   statement,
@@ -1417,6 +1625,8 @@ const RECOMPUTE: Record<string, (input: any, dir: string) => unknown> = {
   "seal.json": seal,
   "registration.json": registration,
   "period-fixture.json": periodFixture,
+  "terms.json": byOp("terms", TERMS),
+  "delegators.json": byOp("delegator", DELEGATORS),
   "negative.json": (input) => {
     const recompute = NEGATIVE[input.type];
     if (!recompute) throw new Error(`unknown negative vector type ${input.type}`);
@@ -1496,6 +1706,12 @@ export function checkFile(name: string, vectors: unknown, dir = DEFAULT_DIR): st
   }
   if (name === "deployment.json") {
     need(new Set(vectors.map((vector) => vector.expected?.refused)), REQUIRED_DEPLOYMENT_REFUSALS, "deployment refused as");
+  }
+  if (name === "terms.json") {
+    need(new Set(vectors.map((vector) => vector.expected?.refused_by)), REQUIRED_TERMS_STEPS, "declaration refused by");
+  }
+  if (name === "delegators.json") {
+    need(new Set(vectors.map((vector) => vector.expected?.refused)), REQUIRED_DELEGATOR_REFUSALS, "delegator vector refused as");
   }
   if (name === "negative.json") {
     need(new Set(vectors.map((vector) => vector.expected?.refused)), REQUIRED_REFUSALS, "vector refused as");

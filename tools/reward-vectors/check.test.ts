@@ -415,3 +415,140 @@ test("FND-3 and DEP-10: a top-up never takes the treasury past tranche_periods t
   const mainnet = named("deployment.json", "top-up: the mainnet tranche of 18 periods at six decimals");
   assert.equal(mainnet.expected.held_after, (6_480_000n * 10n ** 6n).toString());
 });
+
+test("ENC-2 and ENC-15: kind 0x02 is the delegator leaf of a stake credential, and 0x03 is reserved", () => {
+  const key = named("leaf.json", "a delegator leaf with a stake key");
+  assert.equal(key.expected.encoding.length, 42 * 2);
+  assert.equal(key.expected.encoding.slice(0, 12), "020000000501");
+  assert.equal(key.expected.encoding.slice(12, 68), key.input.credential.slice(2));
+  assert.equal(named("leaf.json", "a delegator leaf with a stake script").expected.encoding.slice(10, 12), "02");
+  assert.deepEqual(named("leaf.json", "the reserved attestor kind 3 has no encoding").expected, { refused: "reserved-kind" });
+  assert.deepEqual(named("leaf.json", "a credential tag that is neither key nor script has no encoding").expected, { refused: "no-encoding" });
+  const mixed = named("tree.json", "two pool leaves and three delegator leaves");
+  assert.deepEqual(mixed.input.leaves.map((leaf: { kind: number }) => leaf.kind), [1, 1, 2, 2, 2]);
+});
+
+test("TRM-1 and TRM-2: one fee mode per pool, a flat fee never below 2.5% nor above the amount, margin 250 by default", () => {
+  const fee = (name: string) => named("terms.json", name);
+  const floor = fee("fee: flat below the 2.5% floor pays the floor");
+  assert.equal(BigInt(floor.expected.fee), (BigInt(floor.input.amount) * 250n) / 10000n);
+  assert.ok(BigInt(floor.input.value) < BigInt(floor.expected.fee));
+  const capped = fee("fee: flat above the amount takes the whole amount");
+  assert.equal(capped.expected.fee, capped.input.amount);
+  const wide = fee("fee: margin 9999 on MAX_AMOUNT, past 64 bits");
+  assert.equal(BigInt(wide.expected.fee), (((1n << 63n) - 1n) * 9999n) / 10000n);
+  assert.deepEqual(fee("fee: margin 249 is below MIN_MARGIN_BPS").expected, { refused: "value-range" });
+  assert.deepEqual(fee("fee: margin 10001 is above MAX_MARGIN_BPS").expected, { refused: "value-range" });
+  assert.deepEqual(fee("in force: a pool that never declared has margin 250").expected, { mode: 0, value: "250", declaration: null });
+});
+
+test("ENC-19: the terms address is the enterprise address of a native script no transaction can satisfy", () => {
+  for (const [name, header] of [["address: the vectors' chain on the test networks", "70"], ["address: the vectors' chain on mainnet", "71"]]) {
+    const { input, expected } = named("terms.json", name);
+    const tag = blake2b(Buffer.concat([Buffer.from("MATERIOS-REWARD-TERMS-v1"), Buffer.from(input.genesis_hash, "hex")]), 28).toString("hex");
+    assert.equal(expected.script, `8201828200581c${tag}820280`);
+    assert.equal(expected.script_hash, blake2b(Buffer.from(`00${expected.script}`, "hex"), 28).toString("hex"));
+    assert.equal(expected.address, `${header}${expected.script_hash}`);
+  }
+});
+
+test("TRM-4, TRM-6 and TRM-8: a declaration lands in the first period whose snapshot holds it, and governs two periods later", () => {
+  const atBoundary = named("terms.json", "declaration: one that lands exactly at the snapshot time of its period");
+  assert.equal(atBoundary.input.declaration.time_ms, atBoundary.input.snapshot_times[atBoundary.expected.landing]);
+  assert.equal(atBoundary.expected.effective, atBoundary.expected.landing + 2);
+  assert.equal(named("terms.json", "declaration: one millisecond late, it lands in the next period and names the wrong one").expected.refused_by, "period");
+  const steps = new Set(load("terms.json").map((vector: any) => vector.expected.refused_by));
+  for (const step of ["datum", "mode", "value-range", "period", "signature", "not-registered"]) assert.ok(steps.has(step), step);
+  assert.equal(named("terms.json", "declaration: a high-s signature is valid").expected.valid, true);
+  assert.equal(named("terms.json", "in force: a declaration that landed one period ago does not apply yet").expected.declaration, null);
+  assert.equal(named("terms.json", "in force: a declaration that landed two periods ago applies").expected.declaration, 0);
+  assert.equal(named("terms.json", "in force: in one period the greater sequence wins over the later position").expected.declaration, 0);
+});
+
+test("DLG-1: a block's Cardano epoch is partner-chains' timestamp_to_mainchain_epoch of its slot time", () => {
+  assert.deepEqual(named("delegators.json", "epoch: mainnet, the first slot of Shelley is epoch 208").expected, { epoch: 208 });
+  const first = named("delegators.json", "epoch: mainnet, the first slot of epoch 600");
+  const last = named("delegators.json", "epoch: mainnet, the last slot of epoch 599");
+  assert.equal(Number(first.input.slot) - Number(last.input.slot), 1);
+  assert.deepEqual([last.expected.epoch, first.expected.epoch], [599, 600]);
+  assert.deepEqual(named("delegators.json", "epoch: a slot before the first epoch").expected, { refused: "epoch-range" });
+});
+
+test("DLG-5 to DLG-7: one exact floor per credential, stakeless epochs and dust stay in the pool leaf", () => {
+  const split = named("delegators.json", "split: flooring once per credential pays more than flooring each block");
+  const { input, expected } = split;
+  const amount = BigInt(input.amount);
+  const shares = expected.shares.reduce((sum: bigint, share: { amount: string }) => sum + BigInt(share.amount), 0n);
+  assert.equal(BigInt(expected.pool_leaf) + shares, amount);
+  const blocks = input.epochs.reduce((sum: number, epoch: { blocks: number }) => sum + epoch.blocks, 0);
+  const delegated = amount - BigInt(expected.fee);
+  let perBlock = 0n;
+  for (const epoch of input.epochs) {
+    const total = epoch.stake.reduce((sum: bigint, entry: { amount: string }) => sum + BigInt(entry.amount), 0n);
+    for (const entry of epoch.stake) perBlock += BigInt(epoch.blocks) * ((delegated * BigInt(entry.amount)) / (total * BigInt(blocks)));
+  }
+  assert.ok(perBlock < shares, "flooring each block pays less");
+  const stakeless = named("delegators.json", "split: blocks in an epoch with no active stake stay in the pool leaf");
+  assert.ok(stakeless.input.epochs.some((epoch: { stake: unknown[] }) => epoch.stake.length === 0));
+  assert.ok(BigInt(stakeless.expected.pool_leaf) > BigInt(stakeless.expected.fee));
+  assert.deepEqual(named("delegators.json", "split: stake Mithril does not certify").expected, { refused: "stake-mismatch" });
+});
+
+test("DLG-9 to DLG-11: delegator leaves fit MAX_LEAVES and the cap, and what does not fit is carried and conserved", () => {
+  for (const vector of load("delegators.json").filter((entry: any) => entry.input.op === "select" && entry.expected.leaves !== undefined)) {
+    const { input, expected } = vector;
+    const sum = (list: { amount: string }[]) => list.reduce((total, entry) => total + BigInt(entry.amount), 0n);
+    assert.ok(expected.leaves.length <= input.max_leaves - input.pool_leaves, vector.name);
+    assert.ok(BigInt(input.pools_total) - sum(input.fresh) + sum(expected.leaves) <= BigInt(input.period_cap), vector.name);
+    assert.equal(sum(expected.leaves) + sum(expected.carry), sum(input.fresh) + sum(input.carry_in), vector.name);
+    for (const leaf of expected.leaves) assert.ok(BigInt(leaf.amount) >= BigInt(input.min_share), vector.name);
+  }
+  const slots = named("delegators.json", "select: with one slot left the largest debt is paid and the rest carried");
+  assert.equal(slots.expected.leaves.length, 1);
+  assert.equal(named("delegators.json", "select: interim, a credential with no address is carried whatever it is owed").expected.leaves.length, 0);
+});
+
+test("DCL-2 and DCL-3: a delegator claim needs a withdrawal from its credential, and no claim pays a leaf of the other kind", () => {
+  const paid = named("claim.json", "a delegator leaf claimed with a withdrawal from its stake key");
+  assert.ok(paid.input.withdrawals.includes(paid.input.claim.credential));
+  assert.equal(named("negative.json", "a delegator claim with no withdrawal").expected.refused, "no-withdrawal");
+  assert.equal(named("negative.json", "a delegator claim that withdraws from another credential").expected.refused, "no-withdrawal");
+  assert.equal(named("negative.json", "a pool leaf's proof presented as a delegator claim").expected.refused, "proof-mismatch");
+  const types = load("plutus-data.json").filter((vector: any) => vector.input.value?.name === "ClaimDelegator");
+  assert.ok(types.length >= 2);
+  for (const vector of types) assert.equal(vector.expected.data.constructor, 3);
+  assert.ok(load("plutus-data.json").some((vector: any) => vector.input.type === "terms-datum"));
+});
+
+test("INT-2: the interim address is the richest base-address input of the latest delegation to a paying pool", () => {
+  const address = (name: string) => named("delegators.json", `interim address: ${name}`).expected.address;
+  assert.equal(address("a script credential has none"), null);
+  assert.equal(address("a delegation funded from an exchange has none"), null);
+  assert.equal(address("a delegation after the snapshot is not read"), address("the latest delegation to a pool with a share"));
+  const tie = named("delegators.json", "interim address: between equal inputs the first wins");
+  assert.equal(tie.expected.address, tie.input.transactions.at(-1).inputs[0].address);
+});
+
+test("STM-5, STM-13 and ANC-1: statements carry the pool split and the carry, and the anchor is version 3", () => {
+  const mixed = named("statement.json", "period 7, five pools and their delegators");
+  assert.ok(mixed.input.statement.leaves.some((leaf: { kind: number }) => leaf.kind === 2));
+  assert.equal(mixed.expected.anchor.v, 3);
+  assert.equal(typeof mixed.expected.anchor.carry, "string");
+  for (const code of ["below-min-share", "carry-mismatch", "total-over-cap", "duplicate-credential"]) {
+    assert.ok(load("negative.json").some((vector: any) => vector.expected.refused === code), code);
+  }
+  for (const vector of load("statement-file.json").filter((entry: any) => entry.expected.text !== undefined)) {
+    assert.equal(JSON.parse(vector.expected.text).version, 3, vector.name);
+  }
+  assert.equal(named("statement-file.json", "a revision 3.1 statement file has no version 3 reading").expected.refused, "not-canonical");
+});
+
+test("DIF-1 and section 18: the synthetic period pays delegators across two Cardano epochs, carries the rest, and lists interim payouts", () => {
+  const [fixture] = load("period-fixture.json");
+  const statement = JSON.parse(fixture.expected.text);
+  assert.ok(statement.leaves.some((leaf: { kind: number }) => leaf.kind === 2));
+  assert.ok(statement.carry.length > 0);
+  assert.equal(statement.evidence.payouts.length, statement.leaves.filter((leaf: { kind: number }) => leaf.kind === 2).length);
+  assert.ok(new Set(statement.evidence.stake.map((entry: { epoch: number }) => entry.epoch)).size >= 2);
+  assert.ok(statement.evidence.stake.some((entry: { active_stake: string }) => entry.active_stake === "0"));
+});
