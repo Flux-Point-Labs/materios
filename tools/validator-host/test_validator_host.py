@@ -3,11 +3,13 @@ import os
 import stat
 import subprocess
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
 
 import validator_host
+import validator_watch
 
 lp = validator_host.lp
 
@@ -523,3 +525,405 @@ def test_a_bad_command_line_exits_2():
     for args in (["keygen"], []):
         done = run(*args)
         assert done.returncode == 2 and "usage: validator_host.py" in done.stderr
+
+
+# validator_watch.py
+PING = "http://127.0.0.1:18231/ping/0b4c6f1e-8f3a-4c49-9a57-3d1e2f6a7b80"
+CHAIN = "materios_mainnet"
+
+
+def metrics(best=100, finalized=98, round_=7, peers=4, constructed=25, roles=4, chain=CHAIN, extra=""):
+    lines = [
+        "# HELP substrate_block_height Block height info of the chain",
+        "# TYPE substrate_block_height gauge",
+        f'substrate_block_height{{status="best",chain="{chain}"}} {best}',
+        f'substrate_block_height{{status="finalized",chain="{chain}"}} {finalized}',
+        f'substrate_block_height{{status="sync_target",chain="{chain}"}} 999999',
+        f'substrate_finality_grandpa_round{{chain="{chain}"}} {round_}',
+        f'substrate_sub_libp2p_peers_count{{chain="{chain}"}} {peers}',
+    ]
+    if roles is not None:
+        lines.append(f'substrate_node_roles{{chain="{chain}"}} {roles}')
+    if constructed is not None:
+        lines.append(f'substrate_proposer_block_constructed_count{{chain="{chain}"}} {constructed}')
+    return "\n".join(lines) + "\n" + extra
+
+
+@pytest.fixture
+def host(tmp_path, monkeypatch):
+    """One validator host: its metrics page, follower, dead-man and clock, all under the test's control."""
+    h = type("Host", (), {})()
+    h.page = metrics()
+    h.follower_up = True
+    h.sent = []
+    h.now = 1_000_000.0
+    h.ping_file = tmp_path / "deadman-ping"
+    h.ping_file.write_text(PING + "\n")
+    h.state = tmp_path / "state.json"
+    h.metrics_url = None
+
+    def read_metrics(url):
+        h.metrics_url = url
+        if isinstance(h.page, Exception):
+            raise h.page
+        return h.page
+
+    monkeypatch.setattr(validator_watch, "read_metrics", read_metrics)
+    monkeypatch.setattr(validator_watch, "reachable", lambda host_, port: h.follower_up)
+    monkeypatch.setattr(validator_watch, "deliver", lambda url, body: h.sent.append((url, body)))
+    monkeypatch.setattr(validator_watch.time, "time", lambda: h.now)
+
+    def run(*extra):
+        return validator_watch.main(["--metrics", "http://127.0.0.1:9715/metrics", "--chain", CHAIN,
+                                     "--state", str(h.state), "--ping-file", str(h.ping_file),
+                                     "--follower", "192.168.0.132:5432", *extra])
+    h.run = run
+    return h
+
+
+def advance(host, seconds, **page):
+    host.now += seconds
+    host.page = metrics(**page)
+    return host.run()
+
+
+def failing(host):
+    url, body = host.sent[-1]
+    assert url == PING + "/log"
+    return body
+
+
+def test_a_healthy_node_pings_the_check_with_its_heights(host):
+    assert host.run() == 0
+    assert host.sent == [(PING, "best 100 finalized 98 round 7 peers 4 authored 25")]
+    assert host.metrics_url == "http://127.0.0.1:9715/metrics"
+
+
+def test_a_best_block_still_for_exactly_the_limit_passes_and_one_second_more_fails(host):
+    host.run()
+    advance(host, 60, best=110, finalized=108, constructed=27)
+    advance(host, 120, best=110, finalized=108, constructed=27)
+    assert host.sent[-1][0] == PING
+    advance(host, 1, best=110, finalized=108, constructed=27)
+    assert failing(host).startswith("FAILING: best block 110 unchanged for 121 s (limit 120 s)")
+
+
+def test_finality_that_stops_while_blocks_go_on_is_a_failure(host):
+    host.run()
+    for i in range(1, 4):
+        advance(host, 60, best=100 + 10 * i, finalized=98, constructed=25 + i)
+    body = failing(host)
+    assert "finalized block 98 unchanged for 180 s" not in body
+    advance(host, 1, best=131, finalized=98, constructed=29)
+    body = failing(host)
+    assert "finalized block 98 unchanged for 181 s (limit 180 s)" in body
+    assert "finality lag 33 blocks (limit 30)" in body
+
+
+def test_a_lag_of_exactly_the_limit_passes(host):
+    host.page = metrics(best=130, finalized=100)
+    host.run()
+    assert host.sent[-1][0] == PING
+
+
+def test_too_few_peers_is_a_failure(host):
+    host.page = metrics(peers=1)
+    host.run()
+    assert failing(host) == "FAILING: 1 peers (minimum 2) | best 100 finalized 98 round 7 peers 1 authored 25"
+
+
+def test_a_page_without_a_peer_count_is_a_failure(host):
+    host.page = metrics().replace('substrate_sub_libp2p_peers_count{chain="materios_mainnet"} 4\n', "")
+    host.run()
+    assert failing(host).startswith("FAILING: no peer count")
+
+
+def test_a_validator_that_authors_nothing_for_ten_minutes_fails(host):
+    host.run()
+    for i in range(1, 11):
+        advance(host, 60, best=100 + 10 * i, finalized=98 + 10 * i, constructed=25)
+    assert host.sent[-1][0] == PING
+    advance(host, 1, best=201, finalized=199, constructed=25)
+    assert failing(host).startswith("FAILING: authored no block for 601 s (limit 600 s)")
+
+
+def test_a_node_restart_resets_its_counters_without_a_false_alarm(host):
+    host.run()
+    advance(host, 60, best=110, finalized=108, constructed=40)
+    assert advance(host, 60, best=112, finalized=110, constructed=0) == 0
+    assert host.sent[-1][0] == PING
+    for i in range(1, 9):
+        advance(host, 60, best=112 + 10 * i, finalized=110 + 10 * i, constructed=0)
+    assert host.sent[-1][0] == PING
+    advance(host, 121, best=300, finalized=298, constructed=0)
+    assert "authored no block for 601 s" in failing(host)
+
+
+def test_a_node_that_is_no_longer_an_authority_fails(host):
+    host.page = metrics(roles=1, constructed=None)
+    host.run()
+    body = failing(host)
+    assert "node role 1, not an authority (4)" in body
+    assert "no authored-block counter" in body
+
+
+def test_a_page_without_the_node_role_fails(host):
+    host.page = metrics(roles=None)
+    host.run()
+    assert "node role -, not an authority (4)" in failing(host)
+
+
+def test_another_chains_page_is_unreadable(host):
+    host.page = metrics(chain="materios_preprod_v6")
+    host.run()
+    assert failing(host) == ("FAILING: metrics unreadable (chain materios_preprod_v6 on the page, "
+                             "expected materios_mainnet)")
+
+
+def test_a_page_with_two_chains_is_unreadable(host):
+    host.page = metrics(extra=metrics(chain="materios_preprod_v6"))
+    host.run()
+    assert failing(host).startswith("FAILING: metrics unreadable (chain materios_mainnet, materios_preprod_v6 on the page")
+
+
+@pytest.mark.parametrize("value", ["NaN", "+Inf", "1e400"])
+def test_a_non_finite_height_is_unreadable(host, value):
+    host.page = metrics().replace(" 100\n", f" {value}\n", 1)
+    host.run()
+    assert failing(host) == "FAILING: metrics unreadable (substrate_block_height is not a finite number)"
+
+
+def test_unreachable_metrics_log_a_failure_and_keep_the_last_heights(host):
+    host.run()
+    host.now += 60
+    host.page = urllib.error.URLError("refused")
+    assert host.run() == 0
+    assert failing(host) == "FAILING: metrics unreadable (URLError)"
+    assert json.loads(host.state.read_text())["best"] == [100, 1_000_000.0]
+
+
+def test_a_metrics_page_without_heights_is_unreadable(host):
+    host.page = "# nothing here\n"
+    host.run()
+    assert failing(host) == "FAILING: metrics unreadable (no substrate_block_height best/finalized)"
+
+
+def test_an_unreachable_follower_is_a_failure(host):
+    host.follower_up = False
+    host.run()
+    assert failing(host).startswith("FAILING: follower 192.168.0.132:5432 does not answer as Postgres")
+
+
+def test_a_clock_that_steps_back_restarts_the_stall_clock_instead_of_hiding_a_stall(host):
+    host.run()
+    host.now -= 3600
+    advance(host, 0, best=100, finalized=98)
+    assert host.sent[-1][0] == PING
+    advance(host, 121, best=100, finalized=98)
+    assert failing(host).startswith("FAILING: best block 100 unchanged for 121 s")
+
+
+@pytest.mark.parametrize("content", ["{not json", "[]", '{"best": "x"}', '{"best": [1, "x"]}', '{"best": [true, 5]}'])
+def test_a_state_file_of_the_wrong_shape_starts_over_instead_of_crashing(host, content):
+    host.state.write_text(content)
+    assert host.run() == 0
+    assert host.sent[-1][0] == PING
+
+
+def test_a_state_that_cannot_be_saved_still_reports(host, tmp_path):
+    host.state = tmp_path / "missing-dir" / "state.json"
+    assert host.run() == 0
+    assert failing(host).startswith("FAILING: state not saved (FileNotFoundError)")
+
+
+def test_a_failed_ping_exits_1_and_never_prints_the_url(host, monkeypatch, capsys):
+    def refuse(url, body):
+        raise urllib.error.URLError(f"connection refused to {url}")
+    monkeypatch.setattr(validator_watch, "deliver", refuse)
+    assert host.run() == 1
+    out = capsys.readouterr()
+    assert "0b4c6f1e" not in out.out + out.err
+    assert "dead-man ping not delivered (URLError)" in out.err
+
+
+@pytest.mark.parametrize("content", [
+    "", "ftp://127.0.0.1/ping/x", "http://127.0.0.1:18231/ping/x y",
+    PING + "?create=1", PING + "#x", "http://user@127.0.0.1:18231/ping/0b4c6f1e",
+    "http://hc.example.org/ping/0b4c6f1e", "http://8.8.8.8/ping/0b4c6f1e", "https:///ping/0b4c6f1e",
+    "https://hc.example.org/notping/0b4c6f1e",
+])
+def test_a_ping_url_that_could_turn_a_failure_into_a_ping_or_leak_is_refused_unprinted(host, capsys, content):
+    host.ping_file.write_text(content)
+    assert host.run() == 1
+    out = capsys.readouterr()
+    assert host.sent == []
+    assert "0b4c6f1e" not in out.out + out.err
+    assert "is no usable ping URL" in out.err
+
+
+@pytest.mark.parametrize("url", ["https://hc.example.org/ping/0b4c6f1e", "https://hc.example.org:8443/ping/0b4c6f1e",
+                                 "http://192.168.0.131:18231/ping/0b4c6f1e", "http://[::1]:18231/ping/0b4c6f1e"])
+def test_https_anywhere_and_http_on_loopback_or_a_private_lan_are_taken(host, url):
+    host.ping_file.write_text(url)
+    host.page = metrics(peers=1)
+    host.run()
+    assert host.sent[-1][0] == url + "/log"
+
+
+@pytest.mark.parametrize("follower", ["192.168.0.132", "192.168.0.132:x", "192.168.0.132:0", ":5432"])
+def test_a_follower_without_a_host_and_port_is_a_usage_error(host, follower):
+    with pytest.raises(SystemExit) as e:
+        validator_watch.main(["--metrics", "http://127.0.0.1:9715/metrics", "--chain", CHAIN, "--state",
+                              str(host.state), "--ping-file", str(host.ping_file), "--follower", follower])
+    assert e.value.code == 2
+
+
+def test_metrics_and_chain_must_be_named(host):
+    for missing in ("--metrics", "--chain"):
+        argv = ["--metrics", "http://127.0.0.1:9715/metrics", "--chain", CHAIN, "--state", str(host.state),
+                "--ping-file", str(host.ping_file)]
+        i = argv.index(missing)
+        with pytest.raises(SystemExit) as e:
+            validator_watch.main(argv[:i] + argv[i + 2:])
+        assert e.value.code == 2
+
+
+def postgres_like(answer):
+    """A listener that reads the 8-byte SSLRequest and answers ``answer`` (b"" closes at once)."""
+    import socket
+    import threading
+    server = socket.create_server(("127.0.0.1", 0))
+
+    def serve():
+        conn, _ = server.accept()
+        with conn:
+            if answer:
+                conn.recv(8)
+                conn.sendall(answer)
+        server.close()
+    threading.Thread(target=serve, daemon=True).start()
+    return server.getsockname()[1]
+
+
+@pytest.mark.parametrize("answer, up", [(b"N", True), (b"S", True), (b"", False), (b"E", False)])
+def test_the_follower_counts_only_when_it_answers_as_postgres(answer, up):
+    assert validator_watch.reachable("127.0.0.1", postgres_like(answer)) is up
+
+
+def test_a_closed_follower_port_is_unreachable():
+    import socket
+    s = socket.create_server(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    assert validator_watch.reachable("127.0.0.1", port) is False
+
+
+def test_read_metrics_refuses_a_page_past_its_cap(monkeypatch):
+    class Response:
+        def read(self, n):
+            return b"x" * n
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    opener = type("Opener", (), {"open": staticmethod(lambda url, timeout: Response())})()
+    monkeypatch.setattr(validator_watch.urllib.request, "build_opener", lambda *handlers: opener)
+    with pytest.raises(ValueError, match="larger than"):
+        validator_watch.read_metrics("http://127.0.0.1:9715/metrics")
+
+
+def test_deliver_posts_the_body_through_an_opener_that_refuses_redirects(monkeypatch):
+    seen = {}
+
+    class Response:
+        def read(self):
+            return b"OK"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def build_opener(*handlers):
+        seen["handlers"] = handlers
+        return type("Opener", (), {"open": staticmethod(lambda request, timeout: seen.update(
+            url=request.full_url, data=request.data, method=request.get_method(), timeout=timeout) or Response())})()
+
+    monkeypatch.setattr(validator_watch.urllib.request, "build_opener", build_opener)
+    validator_watch.deliver(PING, "best 1")
+    assert seen["handlers"] == (validator_watch.NoRedirect,)
+    assert (seen["url"], seen["data"], seen["method"], seen["timeout"]) == (PING, b"best 1", "POST", 10)
+    with pytest.raises(urllib.error.HTTPError):
+        validator_watch.NoRedirect().redirect_request(None, None, 302, "Found", {}, "http://elsewhere/")
+
+
+def test_a_broken_http_answer_from_the_node_is_unreadable(host):
+    import http.client
+    host.page = http.client.IncompleteRead(b"substrate_block")
+    assert host.run() == 0
+    assert failing(host) == "FAILING: metrics unreadable (IncompleteRead)"
+
+
+def test_a_broken_http_answer_from_the_check_exits_1(host, monkeypatch, capsys):
+    import http.client
+
+    def garbled(url, body):
+        raise http.client.BadStatusLine("garbage")
+    monkeypatch.setattr(validator_watch, "deliver", garbled)
+    assert host.run() == 1
+    assert "dead-man ping not delivered (BadStatusLine)" in capsys.readouterr().err
+
+
+def test_a_sample_the_checks_read_without_the_chain_label_is_unreadable(host):
+    page = metrics().replace(',chain="materios_mainnet"', "").replace('{chain="materios_mainnet"}', "")
+    host.page = page + 'process_start_time_seconds{chain="materios_mainnet"} 1\n'
+    host.run()
+    assert failing(host) == "FAILING: metrics unreadable (substrate_block_height without chain materios_mainnet)"
+
+
+@pytest.mark.parametrize("stamp", ["1" + "0" * 400, "999970"])
+def test_a_stamp_that_is_not_a_float_is_dropped(host, stamp):
+    host.state.write_text('{"best": [100, %s]}' % stamp)
+    assert host.run() == 0
+    best = json.loads(host.state.read_text())["best"]
+    assert best == [100, 1_000_000.0] and type(best[1]) is float
+
+
+@pytest.mark.parametrize("content", ["http://[10.0.0.1]/ping/0b4c6f1e", "http://[::1/ping/0b4c6f1e",
+                                     "http://[]/ping/0b4c6f1e", "https://a..b/ping/0b4c6f1e",
+                                     "http://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/ping/0b4c6f1e",
+                                     "http://[2002:c000:204::1]/ping/0b4c6f1e", "http://[64:ff9b:1::1]/ping/0b4c6f1e",
+                                     "http://169.254.169.254/ping/0b4c6f1e", "http://0.0.0.0/ping/0b4c6f1e"])
+def test_more_ping_urls_are_refused_without_a_traceback(host, capsys, content):
+    host.ping_file.write_text(content)
+    assert host.run() == 1
+    out = capsys.readouterr()
+    assert host.sent == [] and "0b4c6f1e" not in out.out + out.err
+    assert "is no usable ping URL" in out.err
+
+
+def test_a_ping_file_that_is_not_text_is_refused(host, capsys):
+    host.ping_file.write_bytes(b"\xff\xfe" + PING.encode())
+    assert host.run() == 1
+    assert "is no usable ping URL" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("url", ["http://10.1.2.3/ping/0b4c6f1e", "http://172.20.0.1/ping/0b4c6f1e",
+                                 "http://[fd00::1]/ping/0b4c6f1e", "http://127.0.0.2/ping/0b4c6f1e"])
+def test_http_to_rfc1918_unique_local_and_loopback_is_taken(host, url):
+    host.ping_file.write_text(url)
+    host.page = metrics(peers=1)
+    host.run()
+    assert host.sent[-1][0] == url + "/log"
+
+
+@pytest.mark.parametrize("follower", ["2001:db8::5", "a..b:5432"])
+def test_an_unbracketed_ipv6_or_malformed_follower_is_a_usage_error(host, follower):
+    with pytest.raises(SystemExit) as e:
+        validator_watch.main(["--metrics", "http://127.0.0.1:9715/metrics", "--chain", CHAIN, "--state",
+                              str(host.state), "--ping-file", str(host.ping_file), "--follower", follower])
+    assert e.value.code == 2

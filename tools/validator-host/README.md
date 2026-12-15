@@ -247,7 +247,8 @@ systemctl daemon-reload
   is no substitute for them.
 - `RestartSec=120` is the wait before a crashed GRANDPA voter votes again.
   `systemctl restart` skips it: to restart a validator by hand,
-  `systemctl stop`, wait 120 seconds, `systemctl start`.
+  `systemctl stop`, wait 120 seconds, `systemctl start`. The watch's
+  five-minute grace (§9) covers that restart.
 - Without `--user` the unit names no user and is wanted by `default.target`:
   a user manager's unit, as the rehearsal ran it.
 
@@ -276,12 +277,80 @@ curl -s -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method"
 
 ### 9. Watching it
 
-Prometheus, on loopback: `substrate_block_height{status="finalized"}` must
-rise, `substrate_finality_grandpa_round` must rise (a stalled round with a
-rising best block is a finality stall), `substrate_sub_libp2p_peers_count`
-must not be 0. The chain-wide custody watch is the operator kit's
-(`materios-operator-kit`, `docs/CUSTODY_WATCH.md`), run once for the chain,
-not on each validator.
+`validator_watch.py` checks the host once a minute and reports to a dead-man
+check (Healthchecks, or anything that takes a POST on a URL): the URL pages
+when the pings stop. It reads the node's Prometheus page on loopback, at the
+manifest's `--prometheus-port`, and fails the host when:
+
+- the page is of another chain than `--chain`, or of a node that is not an
+  authority (`substrate_node_roles` 4), or has no authored-block counter;
+- the best block has not moved for 120 s, or the finalized block for 180 s;
+- finality lags the best block by more than 30 blocks;
+- the node has fewer than 2 peers, or the page has no peer count;
+- the node has authored no block for 600 s. A validator the committee draw
+  leaves out of an epoch authors nothing and fails here; while the
+  candidates fit the seats, every one is seated;
+- the follower's database (`--follower host:port`) does not answer a
+  Postgres SSLRequest (a tunnel that accepts with the database down fails);
+- the page cannot be read, or the state file cannot be saved.
+
+A healthy run pings the URL with `best … finalized … round … peers …
+authored …`; a failing run posts `FAILING: <reasons> | <the same line>` to
+the URL's `/log`, which records it without pinging, so the check pages when
+its grace runs out. Give the check a period of 60 s and a grace of 300 s: a
+failure or a hand restart (§7) that lasts under about five minutes pages
+nothing, and a stopped host, node or watcher pages like a failure. A check
+that has never had a ping is new and never pages, so a host is watched only
+from its first success. Each limit has an option (`--stall-seconds`,
+`--finality-seconds`, `--lag-blocks`, `--min-peers`, `--author-seconds`).
+
+The ping file holds one URL: https, or http to a loopback, RFC 1918 or
+unique-local (`fc00::/7`) address, with a `/ping/` path and no query,
+fragment or user part. The script refuses any other, so that the `/log`
+it posts failures to cannot turn into a ping. It uses the standard library
+only and never prints the URL, which is a credential.
+
+```
+(umask 077; cat > /etc/materios/validator-watch.ping)   # as root: paste the ping URL, then Ctrl-D
+
+# /etc/systemd/system/materios-validator-watch.service
+[Unit]
+Description=Materios validator health check, reported to its dead-man check
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=materios-validator-watch
+LoadCredential=ping:/etc/materios/validator-watch.ping
+ExecStart=/usr/bin/python3 -I -B /opt/materios/src/tools/validator-host/validator_watch.py --metrics http://127.0.0.1:<the manifest's --prometheus-port>/metrics --chain materios_mainnet --state %S/materios-validator-watch/state.json --ping-file %d/ping --follower <follower host:port>
+TimeoutStartSec=50
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+# /etc/systemd/system/materios-validator-watch.timer
+[Unit]
+Description=Run materios-validator-watch every minute
+
+[Timer]
+OnActiveSec=60
+OnUnitActiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target
+```
+
+`systemctl enable --now materios-validator-watch.timer` once the node has
+started, then confirm within two minutes that the check is up: a check
+that has never had a success stays new, and a new check never pages. A
+failing run is in `journalctl -u materios-validator-watch` and in the
+check's log. `substrate_finality_grandpa_round` is in every line: during
+a finality stall every node shows the same frozen finalized head, and the
+round is what tells their GRANDPA states apart. The chain-wide custody watch
+is the operator kit's (`materios-operator-kit`, `docs/CUSTODY_WATCH.md`), run
+once for the chain, not on each validator.
 
 ## What was rehearsed
 
