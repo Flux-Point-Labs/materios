@@ -514,22 +514,56 @@ test("TRM-8: terms apply from the first period whose first block is three Cardan
   assert.equal(firstBlockEpoch(applies), applies.expected.verdicts[0].epoch + 3);
 });
 
-test("TRM-6 and TRM-7: a declaration is bound to the registrations it verified against and stops counting once they are spent", () => {
-  const restore = named("terms.json", "resolve: a stolen key's margin 10000 at the greatest sequence stops counting once the operator rotates and restores");
+test("TRM-6 and TRM-7: a declaration is bound to the registrations it verified against and gives the default once they are spent", () => {
+  const restore = named("terms.json", "resolve: a stolen key's margin 10000 at the greatest sequence gives the default once the operator rotates, and a restore in the same period does not outrank it");
   const [thief, operator] = restore.expected.verdicts;
   assert.equal(thief.sequence, 2 ** 32 - 1);
   assert.equal(operator.sequence, 2 ** 32 - 1);
   assert.equal(thief.valid && operator.valid, true);
   assert.ok(BigInt(thief.ends_ms) <= BigInt(restore.input.snapshot_times[restore.input.period]));
   assert.equal(operator.ends_ms, null);
-  assert.deepEqual([restore.expected.value, restore.expected.declaration], ["250", 1]);
+  assert.deepEqual([restore.expected.value, restore.expected.declaration], ["250", null]);
+  const later = named("terms.json", "resolve: a stolen key's margin 10000 at the greatest sequence: the operator's declaration in a later period takes over three epochs after it lands");
+  assert.equal(later.input.outputs[0].datum.cbor, restore.input.outputs[0].datum.cbor);
+  assert.equal(later.expected.verdicts[2].landing, later.expected.verdicts[0].landing + 1);
+  assert.equal(later.expected.verdicts[2].epoch + 3, firstBlockEpoch(later));
+  assert.deepEqual([later.expected.value, later.expected.declaration], [later.expected.verdicts[2].value, 2]);
   const spentBy = named("terms.json", "in force: a declaration whose registration was spent at or before the period's snapshot no longer counts");
-  assert.equal(spentBy.expected.declaration, 0);
+  assert.deepEqual(spentBy.expected, { mode: 0, value: "250", declaration: null });
   assert.equal(named("terms.json", "in force: a registration spent after the period's snapshot still counts").expected.declaration, 1);
   const sameSpent = named("terms.json", "declaration: a registration spent in the declaration's own transaction still binds it");
   assert.equal(sameSpent.expected.valid, true);
   assert.equal(sameSpent.expected.ends_ms, sameSpent.input.declaration.time_ms);
   assert.equal(named("terms.json", "declaration: a registration created in the declaration's own transaction does not bind it").expected.refused_by, "not-registered");
+});
+
+test("TRM-8: a spend of the registrations that bind the selected declaration gives the default and never restores an older declaration", () => {
+  const restored = named("terms.json", "in force: a spend never restores an older declaration: with the newest one's registrations spent, the pool has the default");
+  const [older, newest] = restored.input.declarations;
+  assert.deepEqual([older.value, older.ends_ms, newest.ends_ms], ["10000", null, restored.input.snapshot_ms]);
+  assert.ok(older.landing < newest.landing && newest.epoch + 3 <= restored.input.epoch);
+  assert.deepEqual(restored.expected, { mode: 0, value: "250", declaration: null });
+
+  const resolved = (name: string) => named("terms.json", `resolve: two registrations of one cold key: ${name}`);
+  const before = resolved("spending the newer declaration's a second before T_p gives the default, not the older margin of 10000");
+  const snapshot = (vector: any) => BigInt(vector.input.snapshot_times[vector.input.period]);
+  const [high, low] = before.expected.verdicts;
+  assert.deepEqual([high.value, high.ends_ms, low.value], ["10000", null, "300"]);
+  assert.ok(high.landing < low.landing);
+  for (const verdict of [high, low]) assert.ok(verdict.epoch + 3 <= firstBlockEpoch(before), "both declarations have had their notice");
+  assert.equal(BigInt(low.ends_ms), snapshot(before) - 1000n);
+  const spent = before.input.registrations.find((r: any) => r.spent !== null && BigInt(r.spent.time_ms) === snapshot(before) - 1000n);
+  const remade = before.input.registrations.find((r: any) => r.cross_chain_key === spent.cross_chain_key && r.spent === null);
+  assert.deepEqual([remade.cold_vkey, remade.created.slice(0, 2)], [spent.cold_vkey, spent.spent.position], "the spending transaction registers the key again");
+  assert.deepEqual([before.expected.value, before.expected.declaration], ["250", null]);
+
+  const held = resolved("spent a second after T_p, the newer declaration holds for p");
+  assert.equal(BigInt(held.expected.verdicts[1].ends_ms), snapshot(held) + 1000n);
+  assert.deepEqual([held.expected.value, held.expected.declaration], ["300", 1]);
+  const next = resolved("spent a second after T_p, the pool has the default from p + 1");
+  assert.deepEqual(next.input.outputs, held.input.outputs);
+  assert.equal(next.input.period, held.input.period + 1);
+  assert.deepEqual([next.expected.value, next.expected.declaration], ["250", null]);
 });
 
 test("BLD-17: the declaration window opens after T_{q-1} and closes by a bound from the finalized head that holds after missed slots", () => {

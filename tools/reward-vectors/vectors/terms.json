@@ -447,6 +447,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -589,6 +661,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -739,6 +883,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -885,6 +1101,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -1021,6 +1309,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -1171,6 +1531,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -1317,6 +1749,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -1456,6 +1960,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -1591,6 +2167,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -1735,6 +2383,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -1871,6 +2591,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -2015,6 +2807,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -2151,6 +3015,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -2295,6 +3231,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -2431,6 +3439,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -2575,6 +3655,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -2715,6 +3867,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -2851,6 +4075,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -3001,6 +4297,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -3137,6 +4505,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -3281,6 +4721,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -3417,6 +4929,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -3567,6 +5151,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -3713,6 +5369,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -3849,6 +5577,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -3999,6 +5799,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -4139,6 +6011,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "declaration": {
@@ -4275,6 +6219,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -4716,8 +6732,8 @@
     },
     "expected": {
       "mode": 0,
-      "value": "300",
-      "declaration": 0
+      "value": "250",
+      "declaration": null
     }
   },
   {
@@ -4764,6 +6780,52 @@
       "mode": 0,
       "value": "900",
       "declaration": 1
+    }
+  },
+  {
+    "name": "in force: a spend never restores an older declaration: with the newest one's registrations spent, the pool has the default",
+    "input": {
+      "op": "in-force",
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "epoch": 685,
+      "snapshot_ms": "1802160000000",
+      "declarations": [
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "valid": true,
+          "landing": 1,
+          "epoch": 680,
+          "sequence": 1,
+          "position": [
+            300,
+            0,
+            0
+          ],
+          "mode": 0,
+          "value": "10000",
+          "ends_ms": null
+        },
+        {
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "valid": true,
+          "landing": 3,
+          "epoch": 682,
+          "sequence": 1,
+          "position": [
+            300,
+            0,
+            0
+          ],
+          "mode": 0,
+          "value": "300",
+          "ends_ms": "1802160000000"
+        }
+      ]
+    },
+    "expected": {
+      "mode": 0,
+      "value": "250",
+      "declaration": null
     }
   },
   {
@@ -4963,6 +7025,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -5155,6 +7289,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -5361,6 +7567,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -5537,6 +7815,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -5743,6 +8093,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -5945,6 +8367,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -6119,6 +8613,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -6289,6 +8855,78 @@
           "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
           "created": [
             210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
             0,
             0
           ],
@@ -6489,6 +9127,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -6647,6 +9357,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
@@ -6686,7 +9468,7 @@
     }
   },
   {
-    "name": "resolve: a stolen key's margin 10000 at the greatest sequence stops counting once the operator rotates and restores",
+    "name": "resolve: a stolen key's margin 10000 at the greatest sequence gives the default once the operator rotates, and a restore in the same period does not outrank it",
     "input": {
       "op": "resolve",
       "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
@@ -6805,6 +9587,78 @@
             0
           ],
           "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
         }
       ],
       "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
@@ -6862,7 +9716,1037 @@
       ],
       "mode": 0,
       "value": "250",
+      "declaration": null
+    }
+  },
+  {
+    "name": "resolve: a stolen key's margin 10000 at the greatest sequence: the operator's declaration in a later period takes over three epochs after it lands",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "clock": {
+        "cardano_first_epoch": 208,
+        "cardano_first_epoch_ms": "1596095988000",
+        "cardano_epoch_ms": "432000000"
+      },
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000",
+        "1802592000000",
+        "1803024000000",
+        "1803456000000",
+        "1803888000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": {
+            "position": [
+              150,
+              0
+            ],
+            "time_ms": "1800217000000"
+          }
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": {
+            "position": [
+              250,
+              0
+            ],
+            "time_ms": "1800649000000"
+          }
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "028b9f022ccb25c4e0d34e4422ebe2e3389fa4e1ad5fc253e7f2fd94c5cabf78a6",
+          "created": [
+            100,
+            4,
+            0
+          ],
+          "spent": {
+            "position": [
+              210,
+              0
+            ],
+            "time_ms": "1800476200000"
+          }
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
+          "created": [
+            210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+      "period": 6,
+      "first_block_slot": "300360001",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581cfb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa400192710021affffffff5821028b9f022ccb25c4e0d34e4422ebe2e3389fa4e1ad5fc253e7f2fd94c5cabf78a65840fae7b769223af1879427efa2b6a381a9e922ecf9496926c5410186a962e55c135ddc5382a367372ea2e45d0774b7124722b65edf5c59f7920d2ed75521697634ff"
+          },
+          "position": [
+            200,
+            1,
+            0
+          ],
+          "time_ms": "1800433000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581cfb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa40018fa021affffffff582102d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da584002b3423ae40acdc758af7b2d4877a8b7e0e96784b58d7500f3a573b616161df522dc509a3c73bd94f0bdffeebaf87861bb23e642120bdbb351c21ec44186a0caff"
+          },
+          "position": [
+            220,
+            1,
+            0
+          ],
+          "time_ms": "1800519400000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581cfb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4001901f40300582102d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da5840b5390d11b152b852f036f23ed10239ae9356d128cb0cc3eb9c5f68334de46261079447283631541f479f5e72b86193c11b6888b896ffd185a172449e836fedadff"
+          },
+          "position": [
+            320,
+            1,
+            0
+          ],
+          "time_ms": "1800951400000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+          "landing": 2,
+          "epoch": 681,
+          "mode": 0,
+          "value": "10000",
+          "sequence": 4294967295,
+          "ends_ms": "1800476200000"
+        },
+        {
+          "valid": true,
+          "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+          "landing": 2,
+          "epoch": 681,
+          "mode": 0,
+          "value": "250",
+          "sequence": 4294967295,
+          "ends_ms": null
+        },
+        {
+          "valid": true,
+          "pool_id": "fb963de6bada7c30a58cb47dd18cc2e995108da720d2532b6e00cfa4",
+          "landing": 3,
+          "epoch": 682,
+          "mode": 0,
+          "value": "500",
+          "sequence": 0,
+          "ends_ms": null
+        }
+      ],
+      "mode": 0,
+      "value": "500",
+      "declaration": 2
+    }
+  },
+  {
+    "name": "resolve: two registrations of one cold key: spending the newer declaration's a second before T_p gives the default, not the older margin of 10000",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "clock": {
+        "cardano_first_epoch": 208,
+        "cardano_first_epoch_ms": "1596095988000",
+        "cardano_epoch_ms": "432000000"
+      },
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000",
+        "1802592000000",
+        "1803024000000",
+        "1803456000000",
+        "1803888000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": {
+            "position": [
+              150,
+              0
+            ],
+            "time_ms": "1800217000000"
+          }
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": {
+            "position": [
+              250,
+              0
+            ],
+            "time_ms": "1800649000000"
+          }
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "028b9f022ccb25c4e0d34e4422ebe2e3389fa4e1ad5fc253e7f2fd94c5cabf78a6",
+          "created": [
+            100,
+            4,
+            0
+          ],
+          "spent": {
+            "position": [
+              210,
+              0
+            ],
+            "time_ms": "1800476200000"
+          }
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
+          "created": [
+            210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "2c14c5f3318b5a7bb43422b80cc9ba19a3f56edad4ec00e6cd7095d8",
+      "period": 5,
+      "first_block_slot": "300288001",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c2c14c5f3318b5a7bb43422b80cc9ba19a3f56edad4ec00e6cd7095d800192710010158210304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b018858401417e54be9366e1f564ffff73fee5c036daff8e5e4cce052bfd287c2b236d6f97c452bf9a47e6972cf83e9f3a0850064f227dd76df5bf4d82dd3afa16367e9a9ff"
+          },
+          "position": [
+            160,
+            0,
+            0
+          ],
+          "time_ms": "1800260200000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c2c14c5f3318b5a7bb43422b80cc9ba19a3f56edad4ec00e6cd7095d80019012c02015821035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b25840bf923053158d3481d124838602b8ed67bd86fe100168dac9e7b116b4bf53d7cd2855bc6c22bff4901a0b2711a42fe28f51def028f4c36bea2d9d14068426438fff"
+          },
+          "position": [
+            260,
+            0,
+            0
+          ],
+          "time_ms": "1800692200000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "2c14c5f3318b5a7bb43422b80cc9ba19a3f56edad4ec00e6cd7095d8",
+          "landing": 1,
+          "epoch": 680,
+          "mode": 0,
+          "value": "10000",
+          "sequence": 1,
+          "ends_ms": null
+        },
+        {
+          "valid": true,
+          "pool_id": "2c14c5f3318b5a7bb43422b80cc9ba19a3f56edad4ec00e6cd7095d8",
+          "landing": 2,
+          "epoch": 681,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1,
+          "ends_ms": "1802159999000"
+        }
+      ],
+      "mode": 0,
+      "value": "250",
+      "declaration": null
+    }
+  },
+  {
+    "name": "resolve: two registrations of one cold key: spent a second after T_p, the newer declaration holds for p",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "clock": {
+        "cardano_first_epoch": 208,
+        "cardano_first_epoch_ms": "1596095988000",
+        "cardano_epoch_ms": "432000000"
+      },
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000",
+        "1802592000000",
+        "1803024000000",
+        "1803456000000",
+        "1803888000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": {
+            "position": [
+              150,
+              0
+            ],
+            "time_ms": "1800217000000"
+          }
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": {
+            "position": [
+              250,
+              0
+            ],
+            "time_ms": "1800649000000"
+          }
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "028b9f022ccb25c4e0d34e4422ebe2e3389fa4e1ad5fc253e7f2fd94c5cabf78a6",
+          "created": [
+            100,
+            4,
+            0
+          ],
+          "spent": {
+            "position": [
+              210,
+              0
+            ],
+            "time_ms": "1800476200000"
+          }
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
+          "created": [
+            210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "ed6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf",
+      "period": 5,
+      "first_block_slot": "300288001",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581ced6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf001927100101582102b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0584030d00ac2e1194e8cfec8f13dbc6b1c61a580cce5271b7e0fa12bd0e39e699d7405f56b76d42d43dc18a325dd78e1a79c018c48874442d23d28016ac61c570152ff"
+          },
+          "position": [
+            160,
+            0,
+            0
+          ],
+          "time_ms": "1800260200000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581ced6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf0019012c020158210393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b5840a3c359c1a4bc9fee54ac45c728ab7929a66b83b49e0f98193fa07853ad3f4e1b440395c2cd73f2fc5e00c4e3a12275700e9db699ac7ec6f5733c2ab04b92ad41ff"
+          },
+          "position": [
+            260,
+            0,
+            0
+          ],
+          "time_ms": "1800692200000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "ed6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf",
+          "landing": 1,
+          "epoch": 680,
+          "mode": 0,
+          "value": "10000",
+          "sequence": 1,
+          "ends_ms": null
+        },
+        {
+          "valid": true,
+          "pool_id": "ed6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf",
+          "landing": 2,
+          "epoch": 681,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1,
+          "ends_ms": "1802160001000"
+        }
+      ],
+      "mode": 0,
+      "value": "300",
       "declaration": 1
+    }
+  },
+  {
+    "name": "resolve: two registrations of one cold key: spent a second after T_p, the pool has the default from p + 1",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "clock": {
+        "cardano_first_epoch": 208,
+        "cardano_first_epoch_ms": "1596095988000",
+        "cardano_epoch_ms": "432000000"
+      },
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000",
+        "1802592000000",
+        "1803024000000",
+        "1803456000000",
+        "1803888000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": {
+            "position": [
+              150,
+              0
+            ],
+            "time_ms": "1800217000000"
+          }
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": {
+            "position": [
+              250,
+              0
+            ],
+            "time_ms": "1800649000000"
+          }
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "028b9f022ccb25c4e0d34e4422ebe2e3389fa4e1ad5fc253e7f2fd94c5cabf78a6",
+          "created": [
+            100,
+            4,
+            0
+          ],
+          "spent": {
+            "position": [
+              210,
+              0
+            ],
+            "time_ms": "1800476200000"
+          }
+        },
+        {
+          "cold_vkey": "d0f0d9a96b2cdb3311a460672f2d4a98884bdbaa06cdf4b264cb9d33d829b84d",
+          "cross_chain_key": "02d3268852b07d1f97ad6d2facea584f4c9f18f54fce4e82463925137822a4d6da",
+          "created": [
+            210,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "0304f616ec84d8303e655b4994a63753fd321f0af47ff2796df911c6fbc84b0188",
+          "created": [
+            100,
+            5,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            100,
+            6,
+            0
+          ],
+          "spent": {
+            "position": [
+              599,
+              0
+            ],
+            "time_ms": "1802159999000"
+          }
+        },
+        {
+          "cold_vkey": "33cdfc048c18c1203c7bb53a51354c3aa1a60185e75254b9c5104f095d91afa4",
+          "cross_chain_key": "035651b499f48c741ea5f91523793fe3c9afbad3e3a0e72467bf5a19fe21dcc6b2",
+          "created": [
+            599,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "02b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0",
+          "created": [
+            100,
+            7,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            100,
+            8,
+            0
+          ],
+          "spent": {
+            "position": [
+              600,
+              0
+            ],
+            "time_ms": "1802160001000"
+          }
+        },
+        {
+          "cold_vkey": "8743453056d24147091abe6bb09c7ba2d41b3d27b9894a998ad1af82d8af3ad4",
+          "cross_chain_key": "0393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b",
+          "created": [
+            600,
+            0,
+            0
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "ed6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf",
+      "period": 6,
+      "first_block_slot": "300360001",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581ced6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf001927100101582102b5eba171697908fdb1b558ff7bfe407f85b2033cb7892403c623c711ef273fc0584030d00ac2e1194e8cfec8f13dbc6b1c61a580cce5271b7e0fa12bd0e39e699d7405f56b76d42d43dc18a325dd78e1a79c018c48874442d23d28016ac61c570152ff"
+          },
+          "position": [
+            160,
+            0,
+            0
+          ],
+          "time_ms": "1800260200000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581ced6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf0019012c020158210393884353a93a26bf6dbc4266755e0035ad7ad7ec26c49c1226dc84c38666326b5840a3c359c1a4bc9fee54ac45c728ab7929a66b83b49e0f98193fa07853ad3f4e1b440395c2cd73f2fc5e00c4e3a12275700e9db699ac7ec6f5733c2ab04b92ad41ff"
+          },
+          "position": [
+            260,
+            0,
+            0
+          ],
+          "time_ms": "1800692200000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "ed6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf",
+          "landing": 1,
+          "epoch": 680,
+          "mode": 0,
+          "value": "10000",
+          "sequence": 1,
+          "ends_ms": null
+        },
+        {
+          "valid": true,
+          "pool_id": "ed6ca05dc50fd1d58bdfb38c97b06ec7e4314633562a7388017b1faf",
+          "landing": 2,
+          "epoch": 681,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1,
+          "ends_ms": "1802160001000"
+        }
+      ],
+      "mode": 0,
+      "value": "250",
+      "declaration": null
     }
   }
 ]

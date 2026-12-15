@@ -131,16 +131,19 @@ export type Landed = {
 };
 
 // TRM-8: the index of the declaration in force for the period whose first block is in Cardano epoch `at.epoch` and whose snapshot time is `at.snapshot_ms`, or null for the default.
+// The spends are read only after the selection: a declaration whose registrations are all spent gives the default and never hands the period to an older one.
 export function termsInForce(poolId: string, at: { epoch: number; snapshot_ms: bigint }, declarations: Landed[]): number | null {
   let best: number | null = null;
   declarations.forEach((d, i) => {
-    if (d.pool_id !== poolId || !d.valid || d.epoch + 3 > at.epoch || (d.ends_ms !== null && d.ends_ms <= at.snapshot_ms)) return;
+    if (d.pool_id !== poolId || !d.valid || d.epoch + 3 > at.epoch) return;
     if (best === null) return void (best = i);
     const b = declarations[best];
     const wins = d.landing !== b.landing ? d.landing > b.landing : d.sequence !== b.sequence ? d.sequence > b.sequence : before(d.position, b.position);
     if (wins) best = i;
   });
-  return best;
+  if (best === null) return null;
+  const ends = declarations[best].ends_ms;
+  return ends !== null && ends <= at.snapshot_ms ? null : best;
 }
 
 export type Stake = { credential: string; amount: bigint };

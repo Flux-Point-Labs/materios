@@ -226,15 +226,17 @@ export function declaration(input: {
 type Landed = { pool_id: string; valid: boolean; landing: number; epoch: number; sequence: number; position: Position; mode: number; value: string; ends_ms: string | null };
 
 // TRM-8: for the period whose first block is in Cardano epoch `epoch` and whose snapshot time is `snapshot_ms`.
+// The declaration is chosen by notice alone; a spend of every registration that binds it then gives the default.
 export function inForce(input: { pool_id: string; epoch: number; snapshot_ms: string; declarations: Landed[] }) {
   const wins = (a: Landed, b: Landed) => a.landing - b.landing || a.sequence - b.sequence || compare(b.position, a.position);
-  const counts = (d: Landed) => d.epoch + 3 <= input.epoch && (d.ends_ms === null || BigInt(input.snapshot_ms) < BigInt(d.ends_ms));
+  const noticed = (d: Landed) => d.epoch + 3 <= input.epoch;
+  const ended = (d: Landed) => d.ends_ms !== null && BigInt(d.ends_ms) <= BigInt(input.snapshot_ms);
   let chosen: number | null = null;
   input.declarations.forEach((d, i) => {
-    if (!d.valid || d.pool_id !== input.pool_id || !counts(d)) return;
+    if (!d.valid || d.pool_id !== input.pool_id || !noticed(d)) return;
     if (chosen === null || wins(d, input.declarations[chosen]) > 0) chosen = i;
   });
-  if (chosen === null) return { mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(), declaration: null };
+  if (chosen === null || ended(input.declarations[chosen])) return { mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(), declaration: null };
   const { mode, value } = input.declarations[chosen];
   return { mode, value, declaration: chosen };
 }

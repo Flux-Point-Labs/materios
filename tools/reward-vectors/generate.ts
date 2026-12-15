@@ -2434,8 +2434,15 @@ export function buildVectors(): Record<string, Vector[]> {
 }
 
 // TRM-1 to TRM-8 and ENC-17 to ENC-19.
-function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string }[]): Vector[] {
+function termsVectors(genesisHash: string, shared: { vkey: string; pool_id: string }[]): Vector[] {
   const genesis = hex(genesisHash);
+  const cold = [
+    ...shared,
+    ...["two keys, a spend before T_5", "two keys, a spend after T_5"].map((name) => {
+      const { vkey } = testKey(`terms: cold key of a pool with ${name}`);
+      return { vkey, pool_id: blake2b(hex(vkey), 28).toString("hex") };
+    }),
+  ];
   const feeCase = (name: string, mode: number, value: bigint, amount: bigint): Vector => {
     const refusal = termsRefusal(mode, value);
     return {
@@ -2460,10 +2467,10 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
   // An epoch boundary 12 seconds before every snapshot time, so that T_q lies in epoch 680 + q.
   const clock: EpochConfig = { cardano_first_epoch: 208, cardano_first_epoch_ms: snapshotTimes[0] - 12_000n - 472n * PERIOD_MS, cardano_epoch_ms: PERIOD_MS };
   const clockShown = { cardano_first_epoch: clock.cardano_first_epoch, cardano_first_epoch_ms: clock.cardano_first_epoch_ms.toString(), cardano_epoch_ms: clock.cardano_epoch_ms.toString() };
-  // Cardano block heights 100 to a period, block 100 q + 100 a second into period q + 1.
+  // Cardano block heights 100 to a period, block 100 q + 100 a thousand seconds into period q + 1.
   const timeAt = (height: number) => snapshotTimes[0] + 1_000_000n + BigInt(height - 100) * (PERIOD_MS / 100n);
   const inPeriod = (q: number) => timeAt(100 * q);
-  const secrets = Array.from({ length: 9 }, (_, i) => secpSecret(`terms: cross-chain key of pool ${i}`));
+  const secrets = Array.from({ length: 13 }, (_, i) => secpSecret(`terms: cross-chain key of pool ${i}`));
   const keyOf = (i: number) => secpPublic(secrets[i]).toString("hex");
   const spentAt = (height: number, tx: number) => ({ position: [height, tx], time_ms: timeAt(height) });
   const registrations: Registered[] = [
@@ -2475,6 +2482,13 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     { cold_vkey: cold[5].vkey, cross_chain_key: keyOf(5), created: [200, 0, 1], spent: null },
     { cold_vkey: cold[7].vkey, cross_chain_key: keyOf(7), created: [100, 4, 0], spent: spentAt(210, 0) },
     { cold_vkey: cold[7].vkey, cross_chain_key: keyOf(8), created: [210, 0, 0], spent: null },
+    // Pools 8 and 9: a registration of each of two keys; the second is spent a second before or after T_5 and made again in the same transaction.
+    { cold_vkey: cold[8].vkey, cross_chain_key: keyOf(9), created: [100, 5, 0], spent: null },
+    { cold_vkey: cold[8].vkey, cross_chain_key: keyOf(10), created: [100, 6, 0], spent: { position: [599, 0], time_ms: snapshotTimes[5] - 1_000n } },
+    { cold_vkey: cold[8].vkey, cross_chain_key: keyOf(10), created: [599, 0, 0], spent: null },
+    { cold_vkey: cold[9].vkey, cross_chain_key: keyOf(11), created: [100, 7, 0], spent: null },
+    { cold_vkey: cold[9].vkey, cross_chain_key: keyOf(12), created: [100, 8, 0], spent: { position: [600, 0], time_ms: snapshotTimes[5] + 1_000n } },
+    { cold_vkey: cold[9].vkey, cross_chain_key: keyOf(12), created: [600, 0, 0], spent: null },
   ];
   const shownRegistrations = registrations.map((r) => ({ ...r, spent: r.spent === null ? null : { position: r.spent.position, time_ms: r.spent.time_ms.toString() } }));
   type Shape = { data?: PlutusData; kind?: "hash" | "none" };
@@ -2547,6 +2561,16 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
   const trap = declared("trap: margin 10000 one second before T_2", { fields: { value: 10000n }, time_ms: snapshotTimes[2] - 1_000n, position: [299, 0, 0] });
   const U32_MAX = 2 ** 32 - 1;
   const lateAgain = declared("late: signed again for period 3", { fields: { value: 900n, period: 3 }, time_ms: snapshotTimes[2] + 1n, position: [300, 2, 0] });
+  // Margin 10000 under the pool's first key in period 1, then margin 300 under its second key in period 2.
+  const twoKeys = (pool: number, key: number) => [
+    declared(`pool ${pool}: margin 10000 under the first key`, { pool, signer: key, fields: { value: 10000n, period: 1 }, time_ms: timeAt(160), position: [160, 0, 0] }),
+    declared(`pool ${pool}: margin 300 under the second key`, { pool, signer: key + 1, fields: { value: 300n }, time_ms: timeAt(260), position: [260, 0, 0] }),
+  ];
+  const spentAfter = twoKeys(9, 11);
+  // Pool 7's first key is stolen and declares; the operator rotates to its second key.
+  const thief = declared("restore: the thief", { pool: 7, fields: { value: 10000n, sequence: U32_MAX } });
+  const restored = declared("restore: the operator", { pool: 7, signer: 8, fields: { value: 250n, sequence: U32_MAX }, time_ms: timeAt(220), position: [220, 1, 0] });
+  const restoredLater = declared("restore: the operator in a later period", { pool: 7, signer: 8, fields: { value: 500n, period: 3, sequence: 0 }, time_ms: timeAt(320), position: [320, 1, 0] });
   const feesCase = (name: string, mode: number, value: bigint, amounts: bigint[]): Vector => ({
     name: `fees: ${name}`,
     input: { op: "fees", mode, value: value.toString(), amounts: amounts.map(String) },
@@ -2671,6 +2695,9 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
       landed({ landing: 1, epoch: 680, value: 300n }), landed({ value: 900n, ends_ms: AT.snapshot_ms }),
     ]),
     inForceCase("a registration spent after the period's snapshot still counts", [landed({ landing: 1, epoch: 680, value: 300n }), landed({ value: 900n, ends_ms: AT.snapshot_ms + 1n })]),
+    inForceCase("a spend never restores an older declaration: with the newest one's registrations spent, the pool has the default", [
+      landed({ landing: 1, epoch: 680, value: 10000n }), landed({ value: 300n, ends_ms: AT.snapshot_ms }),
+    ]),
     windowCase("no missed slots: the window closes at the slot of the period's last block", steady(100_000)),
     windowCase("155 329 missed slots, as preprod had on 2026-12-15: the window still opens", preprod),
     windowCase("a finalized head past the period's last block, with a clock a minute behind it: the period has ended", steady(144_001, -60_000n)),
@@ -2708,10 +2735,15 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     resolveCase("signed again for q + 1, the new terms apply three epochs after they land", 6, [lateEarlier, lateOne, lateAgain]),
     resolveCase("margin 10000 one second before T_p, just after an epoch boundary: p + 2 keeps the old terms", 4, [trap]),
     resolveCase("margin 10000 one second before T_p, just after an epoch boundary: in force from p + 4", 6, [trap]),
-    resolveCase("a stolen key's margin 10000 at the greatest sequence stops counting once the operator rotates and restores", 5, [
-      declared("restore: the thief", { pool: 7, fields: { value: 10000n, sequence: U32_MAX } }),
-      declared("restore: the operator", { pool: 7, signer: 8, fields: { value: 250n, sequence: U32_MAX }, time_ms: timeAt(220), position: [220, 1, 0] }),
+    resolveCase("a stolen key's margin 10000 at the greatest sequence gives the default once the operator rotates, and a restore in the same period does not outrank it", 5, [
+      thief, restored,
     ], 7),
+    resolveCase("a stolen key's margin 10000 at the greatest sequence: the operator's declaration in a later period takes over three epochs after it lands", 6, [
+      thief, restored, restoredLater,
+    ], 7),
+    resolveCase("two registrations of one cold key: spending the newer declaration's a second before T_p gives the default, not the older margin of 10000", 5, twoKeys(8, 9), 8),
+    resolveCase("two registrations of one cold key: spent a second after T_p, the newer declaration holds for p", 5, spentAfter, 9),
+    resolveCase("two registrations of one cold key: spent a second after T_p, the pool has the default from p + 1", 6, spentAfter, 9),
   ];
 }
 
