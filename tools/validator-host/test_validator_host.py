@@ -3,11 +3,13 @@ import os
 import stat
 import subprocess
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
 
 import validator_host
+import validator_watch
 
 lp = validator_host.lp
 
@@ -523,3 +525,192 @@ def test_a_bad_command_line_exits_2():
     for args in (["keygen"], []):
         done = run(*args)
         assert done.returncode == 2 and "usage: validator_host.py" in done.stderr
+
+
+# validator_watch.py
+PING = "http://127.0.0.1:18231/ping/0b4c6f1e-8f3a-4c49-9a57-3d1e2f6a7b80"
+
+
+def metrics(best=100, finalized=98, round_=7, peers=4, constructed=25):
+    lines = [
+        "# HELP substrate_block_height Block height info of the chain",
+        "# TYPE substrate_block_height gauge",
+        f'substrate_block_height{{status="best",chain="materios_mainnet"}} {best}',
+        f'substrate_block_height{{status="finalized",chain="materios_mainnet"}} {finalized}',
+        f'substrate_block_height{{status="sync_target",chain="materios_mainnet"}} {best}',
+        f'substrate_finality_grandpa_round{{chain="materios_mainnet"}} {round_}',
+        f'substrate_sub_libp2p_peers_count{{chain="materios_mainnet"}} {peers}',
+    ]
+    if constructed is not None:
+        lines.append(f'substrate_proposer_block_constructed_count{{chain="materios_mainnet"}} {constructed}')
+    return "\n".join(lines) + "\n"
+
+
+@pytest.fixture
+def host(tmp_path, monkeypatch):
+    """One validator host: its metrics page, follower, dead-man and clock, all under the test's control."""
+    h = type("Host", (), {})()
+    h.page = metrics()
+    h.follower_up = True
+    h.sent = []
+    h.now = 1_000_000.0
+    h.ping_file = tmp_path / "deadman-ping"
+    h.ping_file.write_text(PING + "\n")
+    h.state = tmp_path / "state.json"
+
+    def read_metrics(url):
+        if isinstance(h.page, Exception):
+            raise h.page
+        return h.page
+
+    monkeypatch.setattr(validator_watch, "read_metrics", read_metrics)
+    monkeypatch.setattr(validator_watch, "reachable", lambda address: h.follower_up)
+    monkeypatch.setattr(validator_watch, "deliver", lambda url, body: h.sent.append((url, body)))
+    monkeypatch.setattr(validator_watch.time, "time", lambda: h.now)
+
+    def run(*extra):
+        return validator_watch.main(["--state", str(h.state), "--ping-file", str(h.ping_file),
+                                     "--follower", "192.168.0.132:5432", *extra])
+    h.run = run
+    return h
+
+
+def advance(host, seconds, **page):
+    host.now += seconds
+    host.page = metrics(**page)
+    return host.run()
+
+
+def test_a_healthy_node_pings_the_check_with_its_heights(host):
+    assert host.run() == 0
+    assert host.sent == [(PING, "best 100 finalized 98 round 7 peers 4 authored 25")]
+
+
+def test_a_best_block_that_stops_moving_logs_instead_of_pinging(host):
+    host.run()
+    advance(host, 60, best=110, finalized=108, constructed=27)
+    assert advance(host, 121, best=110, finalized=108, constructed=27) == 0
+    url, body = host.sent[-1]
+    assert url == PING + "/log"
+    assert body.startswith("FAILING: best block 110 unchanged for 121 s (limit 120 s)")
+
+
+def test_finality_that_stops_while_blocks_go_on_is_a_failure(host):
+    host.run()
+    for i in range(1, 4):
+        advance(host, 61, best=100 + 10 * i, finalized=98, constructed=25 + i)
+    url, body = host.sent[-1]
+    assert url == PING + "/log"
+    assert "finalized block 98 unchanged for 183 s (limit 180 s)" in body
+    assert "finality lag 32 blocks (limit 30)" in body
+
+
+def test_too_few_peers_is_a_failure(host):
+    host.page = metrics(peers=1)
+    host.run()
+    assert host.sent[-1] == (PING + "/log", "FAILING: 1 peers (minimum 2) | best 100 finalized 98 round 7 peers 1 authored 25")
+
+
+def test_a_validator_that_authors_nothing_for_ten_minutes_fails(host):
+    host.run()
+    for i in range(1, 11):
+        advance(host, 60, best=100 + 10 * i, finalized=98 + 10 * i, constructed=25)
+    assert host.sent[-1][0] == PING
+    advance(host, 1, best=201, finalized=199, constructed=25)
+    url, body = host.sent[-1]
+    assert url == PING + "/log"
+    assert body.startswith("FAILING: authored no block for 601 s (limit 600 s)")
+
+
+def test_a_node_restart_resets_its_counters_without_a_false_alarm(host):
+    host.run()
+    advance(host, 60, best=110, finalized=108, constructed=40)
+    assert advance(host, 60, best=112, finalized=110, constructed=0) == 0
+    assert host.sent[-1][0] == PING
+    for i in range(1, 9):
+        advance(host, 60, best=112 + 10 * i, finalized=110 + 10 * i, constructed=0)
+    assert host.sent[-1][0] == PING
+    advance(host, 121, best=300, finalized=298, constructed=0)
+    assert "authored no block for 601 s" in host.sent[-1][1]
+
+
+def test_no_constructed_counter_skips_the_authoring_check(host):
+    host.page = metrics(constructed=None)
+    host.run()
+    for i in range(1, 12):
+        advance(host, 60, best=100 + 10 * i, finalized=98 + 10 * i, constructed=None)
+    assert host.sent[-1] == (PING, f"best 210 finalized 208 round 7 peers 4 authored -")
+
+
+def test_unreachable_metrics_log_a_failure_and_keep_the_last_heights(host):
+    host.run()
+    host.now += 60
+    host.page = urllib.error.URLError("refused")
+    assert host.run() == 0
+    assert host.sent[-1] == (PING + "/log", "FAILING: metrics unreadable (URLError)")
+    assert json.loads(host.state.read_text())["best"] == [100, 1_000_000.0]
+
+
+def test_an_unreachable_follower_is_a_failure(host):
+    host.follower_up = False
+    host.run()
+    assert host.sent[-1][1].startswith("FAILING: follower 192.168.0.132:5432 unreachable")
+
+
+def test_a_metrics_page_without_heights_is_unreadable(host):
+    host.page = "# nothing here\n"
+    host.run()
+    assert host.sent[-1] == (PING + "/log", "FAILING: metrics unreadable (no substrate_block_height best/finalized)")
+
+
+def test_a_failed_ping_exits_1_and_never_prints_the_url(host, monkeypatch, capsys):
+    def refuse(url, body):
+        raise urllib.error.URLError(f"connection refused to {url}")
+    monkeypatch.setattr(validator_watch, "deliver", refuse)
+    assert host.run() == 1
+    out = capsys.readouterr()
+    assert "0b4c6f1e" not in out.out + out.err
+    assert "dead-man ping not delivered (URLError)" in out.err
+
+
+@pytest.mark.parametrize("content", ["", "ftp://127.0.0.1/ping/x", "http://127.0.0.1:18231/ping/x y"])
+def test_a_ping_file_without_one_http_url_is_refused_unprinted(host, capsys, content):
+    host.ping_file.write_text(content)
+    assert host.run() == 1
+    out = capsys.readouterr()
+    assert host.sent == []
+    assert "/ping/" not in out.out + out.err
+    assert "holds no http(s) URL" in out.err
+
+
+def test_a_corrupt_state_file_starts_over_instead_of_crashing(host):
+    host.state.write_text("{not json")
+    assert host.run() == 0
+    assert host.sent[-1][0] == PING
+
+
+def test_deliver_posts_the_body_and_refuses_redirects(monkeypatch):
+    seen = {}
+
+    class Response:
+        status = 200
+
+        def read(self):
+            return b"OK"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def urlopen(request, timeout):
+        seen.update(url=request.full_url, data=request.data, method=request.get_method(), timeout=timeout)
+        return Response()
+
+    opener = type("Opener", (), {"open": staticmethod(urlopen)})()
+    monkeypatch.setattr(validator_watch.urllib.request, "build_opener", lambda *handlers: opener)
+    validator_watch.deliver(PING, "best 1")
+    assert seen == {"url": PING, "data": b"best 1", "method": "POST", "timeout": 10}
+    with pytest.raises(urllib.error.HTTPError):
+        validator_watch.NoRedirect().redirect_request(None, None, 302, "Found", {}, "http://elsewhere/")

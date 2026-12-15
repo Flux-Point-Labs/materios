@@ -276,12 +276,68 @@ curl -s -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method"
 
 ### 9. Watching it
 
-Prometheus, on loopback: `substrate_block_height{status="finalized"}` must
-rise, `substrate_finality_grandpa_round` must rise (a stalled round with a
-rising best block is a finality stall), `substrate_sub_libp2p_peers_count`
-must not be 0. The chain-wide custody watch is the operator kit's
-(`materios-operator-kit`, `docs/CUSTODY_WATCH.md`), run once for the chain,
-not on each validator.
+`validator_watch.py` checks the host once a minute and reports to a dead-man
+check (Healthchecks, or anything that takes a POST on a URL): the URL pages
+when the pings stop. It reads the node's Prometheus page on loopback and
+fails the host when:
+
+- the best block has not moved for 120 s, or the finalized block for 180 s;
+- finality lags the best block by more than 30 blocks;
+- the node has fewer than 2 peers;
+- the node has authored no block for 600 s (skipped where the page has no
+  `substrate_proposer_block_constructed_count`);
+- the follower's database (`--follower host:port`) does not take a TCP
+  connection;
+- the page cannot be read.
+
+A healthy run pings the URL with `best … finalized … round … peers …
+authored …`; a failing run posts `FAILING: <reasons> | <the same line>` to
+the URL's `/log`, which records it without pinging, so the check pages when
+its grace runs out. Give the check a period of 60 s and a grace of 180 s: a
+failure that lasts under about three minutes pages nothing, and a stopped
+host, node or watcher pages like a failure. Each limit has an option
+(`--stall-seconds`, `--finality-seconds`, `--lag-blocks`, `--min-peers`,
+`--author-seconds`). The script uses the standard library only and never
+prints the URL, which is a credential.
+
+```
+(umask 077; cat > /etc/materios/validator-watch.ping)   # as root: paste the ping URL, then Ctrl-D
+
+# /etc/systemd/system/materios-validator-watch.service
+[Unit]
+Description=Materios validator health check, reported to its dead-man check
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=materios-validator-watch
+LoadCredential=ping:/etc/materios/validator-watch.ping
+ExecStart=/usr/bin/python3 -I -B /opt/materios/src/tools/validator-host/validator_watch.py --state %S/materios-validator-watch/state.json --ping-file %d/ping --follower <follower host:port>
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+# /etc/systemd/system/materios-validator-watch.timer
+[Unit]
+Description=Run materios-validator-watch every minute
+
+[Timer]
+OnActiveSec=60
+OnUnitActiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target
+```
+
+`systemctl enable --now materios-validator-watch.timer` once the node has
+started. A failing run is in `journalctl -u materios-validator-watch` and in
+the check's log. `substrate_finality_grandpa_round` is in every line: during
+a finality stall every node shows the same frozen finalized head, and the
+round is what tells their GRANDPA states apart. The chain-wide custody watch
+is the operator kit's (`materios-operator-kit`, `docs/CUSTODY_WATCH.md`), run
+once for the chain, not on each validator.
 
 ## What was rehearsed
 
