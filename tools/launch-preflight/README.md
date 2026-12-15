@@ -309,7 +309,9 @@ Each step is forced by what the next one hashes.
 9. **Captures** on each validator, collected where `check` runs.
 10. **`check`**, the launch gate.
 11. **Announce** the network only after PASS. The genesis hash may be
-    published once the genesis lock is on Cardano.
+    published once the genesis lock is on Cardano; the "announce the genesis
+    hash only after it passes" line the genesis stage prints means this
+    announcement of the network.
 
 The signature must verify under a key `launch_keys.json` pins.
 
