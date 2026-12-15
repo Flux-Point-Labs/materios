@@ -442,6 +442,45 @@ test("TRM-1 and TRM-2: one fee mode per pool, a flat fee never below 2.5% nor ab
   assert.deepEqual(fee("in force: a pool that never declared has margin 250").expected, { mode: 0, value: "250", declaration: null });
 });
 
+test("TRM-1: a flat fee above one period's amount takes all of it, and the next period starts clean", () => {
+  const { input, expected } = named("terms.json", "fees: a flat fee above one period's amount takes all of it, and the next period starts clean");
+  const flat = BigInt(input.value);
+  const [first, second] = expected.periods;
+  assert.ok(flat > BigInt(input.amounts[0]));
+  assert.deepEqual(first, { amount: input.amounts[0], fee: input.amounts[0], after_fee: "0" });
+  assert.ok(BigInt(input.amounts[1]) > flat && flat > (BigInt(input.amounts[1]) * 250n) / 10000n);
+  assert.deepEqual(second, { amount: input.amounts[1], fee: input.value, after_fee: (BigInt(input.amounts[1]) - flat).toString() });
+});
+
+test("TRM-10: a replayed declaration never changes the terms in force", () => {
+  const resolved = (name: string) => named("terms.json", `resolve: ${name}`);
+  const later = resolved("an older period's declaration copied after a newer one fails check 4, and the newer terms stand");
+  assert.deepEqual(later.expected.verdicts.at(-1), { valid: false, refused_by: "period" });
+  assert.equal(later.input.outputs.at(-1).datum.cbor, later.input.outputs[0].datum.cbor);
+  assert.equal(later.expected.declaration, 1);
+  assert.equal(later.expected.value, later.expected.verdicts[1].value);
+
+  const lower = resolved("a lower sequence copied later in its own period loses to the newer declaration");
+  assert.equal(lower.input.outputs.at(-1).datum.cbor, lower.input.outputs[0].datum.cbor);
+  assert.equal(lower.expected.verdicts.at(-1).valid, true);
+  assert.equal(lower.expected.declaration, 1);
+
+  const identical = resolved("an identical copy in the same period changes nothing");
+  assert.equal(identical.input.outputs[1].datum.cbor, identical.input.outputs[0].datum.cbor);
+  assert.deepEqual([identical.expected.mode, identical.expected.value], [identical.expected.verdicts[0].mode, identical.expected.verdicts[0].value]);
+
+  const reused = resolved("two declarations of one sequence in one period: a copy of the first posted last wins");
+  assert.equal(reused.expected.declaration, 2);
+  assert.equal(reused.expected.value, reused.expected.verdicts[0].value);
+
+  const late = resolved("signed for q and landed in q + 1, it is refused and the earlier terms stand");
+  assert.deepEqual(late.expected.verdicts[1], { valid: false, refused_by: "period" });
+  assert.equal(late.expected.declaration, 0);
+  const again = resolved("signed again for q + 1, the new terms apply two periods after they land");
+  assert.equal(again.expected.declaration, 2);
+  assert.equal(again.expected.verdicts[2].landing + 2, again.input.period);
+});
+
 test("ENC-19: the terms address is the enterprise address of a native script no transaction can satisfy", () => {
   for (const [name, header] of [["address: the vectors' chain on the test networks", "70"], ["address: the vectors' chain on mainnet", "71"]]) {
     const { input, expected } = named("terms.json", name);

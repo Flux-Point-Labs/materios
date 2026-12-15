@@ -204,6 +204,32 @@
     }
   },
   {
+    "name": "fees: a flat fee above one period's amount takes all of it, and the next period starts clean",
+    "input": {
+      "op": "fees",
+      "mode": 1,
+      "value": "50000000000",
+      "amounts": [
+        "20000000000",
+        "360000000000"
+      ]
+    },
+    "expected": {
+      "periods": [
+        {
+          "amount": "20000000000",
+          "fee": "20000000000",
+          "after_fee": "0"
+        },
+        {
+          "amount": "360000000000",
+          "fee": "50000000000",
+          "after_fee": "310000000000"
+        }
+      ]
+    }
+  },
+  {
     "name": "address: the vectors' chain on the test networks",
     "input": {
       "op": "address",
@@ -3044,6 +3070,891 @@
       "mode": 0,
       "value": "250",
       "declaration": null
+    }
+  },
+  {
+    "name": "resolve: an older period's declaration copied after a newer one fails check 4, and the newer terms stand",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": [
+            150,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": [
+            250,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "period": 6,
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584088b3f766dbed3cfd9ff1db12a6e1e20e5d4a2c20e9c86538f73a14b331e7d6e961b1e874622cbe386bb481eb2c92f70a27d90210b51bcd7eb6fbbf797fa9fdadff"
+          },
+          "position": [
+            200,
+            1,
+            0
+          ],
+          "time_ms": "1800433000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001903840301582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d858405b81e20afa3891136a1775769b371b82d0ddf7dec5c9bbdf599d1f5a039e0c4451c67d9bf259bdb8243ae565dc103551d0895d43658814855802c470b234d09bff"
+          },
+          "position": [
+            300,
+            1,
+            0
+          ],
+          "time_ms": "1800865000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584088b3f766dbed3cfd9ff1db12a6e1e20e5d4a2c20e9c86538f73a14b331e7d6e961b1e874622cbe386bb481eb2c92f70a27d90210b51bcd7eb6fbbf797fa9fdadff"
+          },
+          "position": [
+            400,
+            1,
+            0
+          ],
+          "time_ms": "1801297000000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 3,
+          "effective": 5,
+          "mode": 0,
+          "value": "900",
+          "sequence": 1
+        },
+        {
+          "valid": false,
+          "refused_by": "period"
+        }
+      ],
+      "mode": 0,
+      "value": "900",
+      "declaration": 1
+    }
+  },
+  {
+    "name": "resolve: a lower sequence copied later in its own period loses to the newer declaration",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": [
+            150,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": [
+            250,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "period": 4,
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d858407c61fa6c313b18b75b32af3b06cc5fed084d8e0bc53d0720c6bf607754d0a71668fee2f0cf6a540398d8ef940484b47970906f4679d38311fbb163d870329bc9ff"
+          },
+          "position": [
+            200,
+            1,
+            0
+          ],
+          "time_ms": "1800433000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001903840202582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584086c2719100767209f293dd044a63ce5c643d01294a1f696290185118cc13569f5a92e56bac164404f51da5f99556632b8031b4e4c7505705ef1faeb7c3583288ff"
+          },
+          "position": [
+            210,
+            1,
+            0
+          ],
+          "time_ms": "1800433200000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d858407c61fa6c313b18b75b32af3b06cc5fed084d8e0bc53d0720c6bf607754d0a71668fee2f0cf6a540398d8ef940484b47970906f4679d38311fbb163d870329bc9ff"
+          },
+          "position": [
+            220,
+            1,
+            0
+          ],
+          "time_ms": "1800433400000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "900",
+          "sequence": 2
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        }
+      ],
+      "mode": 0,
+      "value": "900",
+      "declaration": 1
+    }
+  },
+  {
+    "name": "resolve: an identical copy in the same period changes nothing",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": [
+            150,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": [
+            250,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "period": 4,
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584048bd8800231b85904fb4752e061850939345c3008fe016386e870b69f110328f61f462355d42faf8f3276bbe2bf42532c66b5bf8c522c178d37f8cf12b39f23aff"
+          },
+          "position": [
+            200,
+            1,
+            0
+          ],
+          "time_ms": "1800433000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584048bd8800231b85904fb4752e061850939345c3008fe016386e870b69f110328f61f462355d42faf8f3276bbe2bf42532c66b5bf8c522c178d37f8cf12b39f23aff"
+          },
+          "position": [
+            220,
+            0,
+            0
+          ],
+          "time_ms": "1800433400000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        }
+      ],
+      "mode": 0,
+      "value": "300",
+      "declaration": 1
+    }
+  },
+  {
+    "name": "resolve: two declarations of one sequence in one period: a copy of the first posted last wins",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": [
+            150,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": [
+            250,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "period": 4,
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584049fff3f8c1e26fa2c0f6d20a0f395c03b66fb4636369de187f036c8db88ec4ae18c38d11286d65af4f6db3357dfb5831d1c8881f19311ab8865ba18ca2cac2ddff"
+          },
+          "position": [
+            200,
+            1,
+            0
+          ],
+          "time_ms": "1800433000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001903840201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584013999cf1c0ad471fec154fbe1a6d3103e609afc5e18a81616f6b407e2bfcb85851f13fed5db6225377538073a5e4904b7baea8ac57dca3b4b35827d53cd0bdf6ff"
+          },
+          "position": [
+            210,
+            1,
+            0
+          ],
+          "time_ms": "1800433200000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8584049fff3f8c1e26fa2c0f6d20a0f395c03b66fb4636369de187f036c8db88ec4ae18c38d11286d65af4f6db3357dfb5831d1c8881f19311ab8865ba18ca2cac2ddff"
+          },
+          "position": [
+            220,
+            1,
+            0
+          ],
+          "time_ms": "1800433400000"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "900",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 2,
+          "effective": 4,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        }
+      ],
+      "mode": 0,
+      "value": "300",
+      "declaration": 2
+    }
+  },
+  {
+    "name": "resolve: signed for q and landed in q + 1, it is refused and the earlier terms stand",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": [
+            150,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": [
+            250,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "period": 5,
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0101582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d858409e4d9d0a7d7251e807e73777ae1775162a81e43ff73a6294898d04e11d8a3c072ecda02a1c34f067d2aa820bdce677660216370a92b42e5eeca1c622932053c1ff"
+          },
+          "position": [
+            100,
+            1,
+            0
+          ],
+          "time_ms": "1800001000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001903840201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d85840f0b225bb730d5921087541e0d4ae6d22d66d8dd0de2d38027028b403eb44f5f018539a8635cacb61c4dd4ef206ea7019b5287c6226d3572a56f19e40cc509e8bff"
+          },
+          "position": [
+            300,
+            1,
+            0
+          ],
+          "time_ms": "1800864000001"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 1,
+          "effective": 3,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        },
+        {
+          "valid": false,
+          "refused_by": "period"
+        }
+      ],
+      "mode": 0,
+      "value": "300",
+      "declaration": 0
+    }
+  },
+  {
+    "name": "resolve: signed again for q + 1, the new terms apply two periods after they land",
+    "input": {
+      "op": "resolve",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "snapshot_times": [
+        "1800000000000",
+        "1800432000000",
+        "1800864000000",
+        "1801296000000",
+        "1801728000000",
+        "1802160000000"
+      ],
+      "registrations": [
+        {
+          "cold_vkey": "36f8df10208c99903032b77d1d2faa42ac6e6c70cfbbfe6e088be6ad1c6059b9",
+          "cross_chain_key": "02abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d8",
+          "created": [
+            100,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "dc337ee2bcdb7535e999541c71185984e9bcab8863c94fb09c0afebfb3917ccf",
+          "cross_chain_key": "02ed61be2365e0fae65b6aa25b7a4db3d0f86d9da1fa21bad03a5fb59c33de84c5",
+          "created": [
+            100,
+            1,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "79f58cf27a8f74f77fa54f2784e496e753b640a54d8bfbf7e454ddaca3b00d90",
+          "cross_chain_key": "03657bcdca1f4d4d314bda7bcb4f7fc19fb1759f0a91d18a595a34a80fe5f2ad8f",
+          "created": [
+            300,
+            0,
+            0
+          ],
+          "spent": null
+        },
+        {
+          "cold_vkey": "2f3cbf9f07b61682837f8d4774acd8776891081f6d00880d61ec6167557062b3",
+          "cross_chain_key": "02480417b73f32957f1a6b497ceb3e1e241c38f7aecf04d4d925cdf954d2522f51",
+          "created": [
+            100,
+            2,
+            0
+          ],
+          "spent": [
+            150,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "223f6c8df9aa94610c2dbff2103c3e7954a556d1e3188289556b666d463f58ee",
+          "cross_chain_key": "0392789bf4c9e69e1ea394bceed679ecc7f909efe94ac182e0ec05092c104dcbea",
+          "created": [
+            100,
+            3,
+            0
+          ],
+          "spent": [
+            250,
+            0
+          ]
+        },
+        {
+          "cold_vkey": "e03cb45dbbad0233a6ccf3875c509d4a1c1a5aef2731fcbdcde14a2047dfb795",
+          "cross_chain_key": "022b716af799831c02d998e4328f81881d2ced204150acd7e161da1cd2ebff6e19",
+          "created": [
+            200,
+            0,
+            1
+          ],
+          "spent": null
+        }
+      ],
+      "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+      "period": 5,
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce0019012c0101582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d858409e4d9d0a7d7251e807e73777ae1775162a81e43ff73a6294898d04e11d8a3c072ecda02a1c34f067d2aa820bdce677660216370a92b42e5eeca1c622932053c1ff"
+          },
+          "position": [
+            100,
+            1,
+            0
+          ],
+          "time_ms": "1800001000000"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001903840201582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d85840f0b225bb730d5921087541e0d4ae6d22d66d8dd0de2d38027028b403eb44f5f018539a8635cacb61c4dd4ef206ea7019b5287c6226d3572a56f19e40cc509e8bff"
+          },
+          "position": [
+            300,
+            1,
+            0
+          ],
+          "time_ms": "1800864000001"
+        },
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581c069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce001903840301582102abc183c39de7339bf0a5fea2b8ac51053182dc94636cc73374aeaa2d0554b8d858409f6788e3c5af4fefde5265e5cab9188e458ab5512c885c99d1c86e0e99e7634c1af7e3b336c4747de0e46f08a7554db8a27f2d9d58a62bd96aa73d2d346bed5cff"
+          },
+          "position": [
+            300,
+            2,
+            0
+          ],
+          "time_ms": "1800864000001"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 1,
+          "effective": 3,
+          "mode": 0,
+          "value": "300",
+          "sequence": 1
+        },
+        {
+          "valid": false,
+          "refused_by": "period"
+        },
+        {
+          "valid": true,
+          "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
+          "landing": 3,
+          "effective": 5,
+          "mode": 0,
+          "value": "900",
+          "sequence": 1
+        }
+      ],
+      "mode": 0,
+      "value": "900",
+      "declaration": 2
     }
   }
 ]

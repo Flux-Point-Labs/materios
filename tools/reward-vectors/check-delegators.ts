@@ -54,6 +54,16 @@ export function fee(input: { mode: number; value: string; amount: string }) {
   return { fee: feeOn({ mode: input.mode, value }, natural(input.amount, MAX_AMOUNT)).toString() };
 }
 
+// TRM-1 over consecutive periods: each period's fee is computed from that period's amount alone.
+export function fees(input: { mode: number; value: string; amounts: string[] }) {
+  return {
+    periods: input.amounts.map((amount) => {
+      const charged = fee({ mode: input.mode, value: input.value, amount }).fee;
+      return { amount, fee: charged, after_fee: (BigInt(amount) - BigInt(charged)).toString() };
+    }),
+  };
+}
+
 // ENC-15.
 export const credential = (value: unknown): string =>
   isHex(value, 29) && (value.startsWith("01") || value.startsWith("02")) ? value : refuse("no-encoding");
@@ -149,6 +159,15 @@ export function inForce(input: { pool_id: string; period: number; declarations: 
   if (chosen === null) return { mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(), declaration: null };
   const { mode, value } = input.declarations[chosen];
   return { mode, value, declaration: chosen };
+}
+
+type Output = { datum: { kind: string; cbor?: string }; position: Position; time_ms: string };
+
+// TRM-6, TRM-8 and TRM-10: every output at the terms address, checked, and the terms they leave in force.
+export function resolve(input: { genesis_hash: string; snapshot_times: string[]; registrations: Registered[]; pool_id: string; period: number; outputs: Output[] }) {
+  const verdicts = input.outputs.map((output) => declaration({ ...input, declaration: output }));
+  const declarations = verdicts.map((verdict, i) => ({ ...verdict, position: input.outputs[i].position }) as Landed);
+  return { verdicts, ...inForce({ pool_id: input.pool_id, period: input.period, declarations }) };
 }
 
 export type EpochClock = { cardano_first_epoch: number; cardano_first_epoch_ms: string; cardano_epoch_ms: string };

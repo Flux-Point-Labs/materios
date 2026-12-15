@@ -42,8 +42,10 @@ import {
   epochOfSlot,
   fee,
   feeOn,
+  fees,
   inForce,
   interimAddress,
+  resolve,
   select,
   split,
   splitPool,
@@ -1577,10 +1579,12 @@ const byOp = (what: string, ops: Record<string, Recompute>) => (input: { op: str
 
 const TERMS: Record<string, Recompute> = {
   fee,
+  fees,
   address: termsAddress,
   message: (input) => ({ message: termsMessage(input.genesis_hash, input) }),
   declaration,
   "in-force": inForce,
+  resolve,
 };
 
 const DELEGATORS: Record<string, Recompute> = {

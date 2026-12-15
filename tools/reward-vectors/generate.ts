@@ -2461,12 +2461,14 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     { cold_vkey: cold[4].vkey, cross_chain_key: keyOf(4), created: [100, 3, 0], spent: [250, 0] },
     { cold_vkey: cold[5].vkey, cross_chain_key: keyOf(5), created: [200, 0, 1], spent: null },
   ];
-  const IN_PERIOD_2 = snapshotTimes[1] + 1_000_000n;
+  const inPeriod = (q: number) => snapshotTimes[q - 1] + 1_000_000n;
   type Shape = { data?: PlutusData; kind?: "hash" | "none" };
-  const declarationCase = (
+  type Posted = { declaration: Declaration; datum: object };
+  // The signature's nonce comes from `name`: a copy reuses its original's Posted, never a second call.
+  const declared = (
     name: string,
     o: { pool?: number; signer?: number; fields?: Partial<Declared>; signed?: Partial<Declared>; signedFor?: Buffer; time_ms?: bigint; position?: number[]; highS?: boolean; shape?: Shape; key?: Buffer },
-  ): Vector => {
+  ): Posted => {
     const pool = o.pool ?? 0;
     const signer = o.signer ?? pool;
     const t: Declared = { pool_id: cold[pool].pool_id, mode: 0, value: 400n, period: 2, sequence: 1, ...o.fields };
@@ -2480,21 +2482,48 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     const declaration: Declaration = {
       datum: { kind, terms: t, cross_chain_key: key.toString("hex"), signature: signature.toString("hex"), data_ok: wellFormed },
       position: o.position ?? [200, 1, 0],
-      time_ms: o.time_ms ?? IN_PERIOD_2,
+      time_ms: o.time_ms ?? inPeriod(2),
     };
-    const shown = kind === "inline" ? { kind, cbor: cborData(data).toString("hex") } : { kind };
+    return { declaration, datum: kind === "inline" ? { kind, cbor: cborData(data).toString("hex") } : { kind } };
+  };
+  const copied = (d: Posted, position: number[], time_ms: bigint): Posted => ({ declaration: { ...d.declaration, position, time_ms }, datum: d.datum });
+  const shownOf = (d: Posted) => ({ datum: d.datum, position: d.declaration.position, time_ms: d.declaration.time_ms.toString() });
+  const chainView = { genesis_hash: genesisHash, snapshot_times: snapshotTimes.map(String), registrations };
+  const verdictOf = (d: Posted) => declarationVerdict(genesis, snapshotTimes, registrations, d.declaration);
+  const declarationCase = (name: string, o: Parameters<typeof declared>[1]): Vector => {
+    const d = declared(name, o);
+    return { name: `declaration: ${name}`, input: { op: "declaration", ...chainView, declaration: shownOf(d) }, expected: verdictOf(d) };
+  };
+  // TRM-6 and TRM-8 over every output at the terms address, for pool 0 in `period`.
+  const resolveCase = (name: string, period: number, outputs: Posted[]): Vector => {
+    const verdicts = outputs.map(verdictOf);
+    const valid = verdicts.flatMap((v, i) => ("landing" in v
+      ? [{ i, landed: { pool_id: v.pool_id, valid: true, landing: v.landing, sequence: v.sequence, position: outputs[i].declaration.position, mode: v.mode, value: BigInt(v.value) } }]
+      : []));
+    const chosen = termsInForce(cold[0].pool_id, period, valid.map((entry) => entry.landed));
+    const t: Terms = chosen === null ? DEFAULT_TERMS : valid[chosen].landed;
     return {
-      name: `declaration: ${name}`,
-      input: {
-        op: "declaration",
-        genesis_hash: genesisHash,
-        snapshot_times: snapshotTimes.map(String),
-        registrations,
-        declaration: { datum: shown, position: declaration.position, time_ms: declaration.time_ms.toString() },
-      },
-      expected: declarationVerdict(genesis, snapshotTimes, registrations, declaration),
+      name: `resolve: ${name}`,
+      input: { op: "resolve", ...chainView, pool_id: cold[0].pool_id, period, outputs: outputs.map(shownOf) },
+      expected: { verdicts, mode: t.mode, value: t.value.toString(), declaration: chosen === null ? null : valid[chosen].i },
     };
   };
+  const replayed = (older: Posted, newer: Posted, copyAt: number[], copyTime: bigint) => [older, newer, copied(older, copyAt, copyTime)];
+  // Cardano blocks 20 seconds apart from block 200, all in period 2.
+  const blockTime = (block: number) => inPeriod(2) + BigInt(block - 200) * 20_000n;
+  const lateEarlier = declared("late: the earlier terms", { fields: { value: 300n, period: 1 }, time_ms: inPeriod(1), position: [100, 1, 0] });
+  const lateOne = declared("late: signed for period 2", { fields: { value: 900n }, time_ms: snapshotTimes[2] + 1n, position: [300, 1, 0] });
+  const lateAgain = declared("late: signed again for period 3", { fields: { value: 900n, period: 3 }, time_ms: snapshotTimes[2] + 1n, position: [300, 2, 0] });
+  const feesCase = (name: string, mode: number, value: bigint, amounts: bigint[]): Vector => ({
+    name: `fees: ${name}`,
+    input: { op: "fees", mode, value: value.toString(), amounts: amounts.map(String) },
+    expected: {
+      periods: amounts.map((amount) => {
+        const fee = feeOf({ mode, value }, amount);
+        return { amount: amount.toString(), fee: fee.toString(), after_fee: (amount - fee).toString() };
+      }),
+    },
+  });
 
   const landed = (o: Partial<Landed> = {}): Landed => ({
     pool_id: cold[0].pool_id, valid: true, landing: 3, sequence: 1, position: [300, 0, 0], mode: 0, value: 400n, ...o,
@@ -2528,6 +2557,7 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     feeCase("flat on an amount of zero", 1, 5n, 0n),
     feeCase("flat above MAX_AMOUNT", 1, MAX_AMOUNT + 1n, MAINNET_PERIOD),
     feeCase("mode 2 is not a mode", 2, 250n, MAINNET_PERIOD),
+    feesCase("a flat fee above one period's amount takes all of it, and the next period starts clean", 1, 50_000_000_000n, [20_000_000_000n, MAINNET_PERIOD]),
     addressCase("the vectors' chain on the test networks", genesis, 0),
     addressCase("the vectors' chain on mainnet", genesis, 1),
     addressCase("another chain has another address", label("another genesis", 32), 0),
@@ -2573,6 +2603,27 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     inForceCase("another pool's declaration does not apply", [landed({ pool_id: cold[1].pool_id })]),
     inForceCase("a newer declaration not yet in force leaves the older one", [landed({ landing: 1, value: 300n }), landed({ landing: 4, value: 900n })]),
     inForceCase("periods 0 and 1 have the default whatever landed", [landed({ landing: 0 })], 1),
+    resolveCase("an older period's declaration copied after a newer one fails check 4, and the newer terms stand", 6, replayed(
+      declared("replay: the older period", { fields: { value: 300n } }),
+      declared("replay: the newer period", { fields: { value: 900n, period: 3 }, time_ms: inPeriod(3), position: [300, 1, 0] }),
+      [400, 1, 0], inPeriod(4),
+    )),
+    resolveCase("a lower sequence copied later in its own period loses to the newer declaration", 4, replayed(
+      declared("replay: the lower sequence", { fields: { value: 300n } }),
+      declared("replay: the higher sequence", { fields: { value: 900n, sequence: 2 }, time_ms: blockTime(210), position: [210, 1, 0] }),
+      [220, 1, 0], blockTime(220),
+    )),
+    resolveCase("an identical copy in the same period changes nothing", 4, (() => {
+      const original = declared("replay: the original", { fields: { value: 300n } });
+      return [original, copied(original, [220, 0, 0], blockTime(220))];
+    })()),
+    resolveCase("two declarations of one sequence in one period: a copy of the first posted last wins", 4, replayed(
+      declared("reused sequence: the first", { fields: { value: 300n } }),
+      declared("reused sequence: the second", { fields: { value: 900n }, time_ms: blockTime(210), position: [210, 1, 0] }),
+      [220, 1, 0], blockTime(220),
+    )),
+    resolveCase("signed for q and landed in q + 1, it is refused and the earlier terms stand", 5, [lateEarlier, lateOne]),
+    resolveCase("signed again for q + 1, the new terms apply two periods after they land", 5, [lateEarlier, lateOne, lateAgain]),
   ];
 }
 
