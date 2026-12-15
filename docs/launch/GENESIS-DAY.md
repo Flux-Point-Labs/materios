@@ -554,7 +554,8 @@ the Cardano governance authority moves to a multisig.
 Of the list that follows, the launch itself ran these on Cardano mainnet:
 governance init, the D-parameter and permissioned candidates transactions,
 the genesis lock, and `check --stage genesis` against a real Kupo on a
-release build, which refuses only under rule 9 until epoch 675 begins.
+release build, which refuses only under rule 9 until 2026-12-20T22:00:00Z,
+the first session that starts in epoch 675.
 
 ## What the rehearsal's mock could not show
 
