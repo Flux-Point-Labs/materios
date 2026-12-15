@@ -1,32 +1,46 @@
 #!/usr/bin/env python3
 """One health check of a validator host, reported to its dead-man check.
 
-    validator_watch.py --state <file> --ping-file <file> [--metrics <url>] [--follower <host:port>]
+    validator_watch.py --metrics <url> --chain <name> --state <file> --ping-file <file> [--follower <host:port>]
                        [--stall-seconds 120] [--finality-seconds 180] [--lag-blocks 30] [--min-peers 2]
                        [--author-seconds 600]
 
-A systemd timer runs it once a minute, beside the node. It reads the node's Prometheus page, remembers in --state
-when each height and the authored-block counter last moved, and checks that the follower's database answers. A
-healthy host pings the URL in --ping-file with a one-line summary; a failing one posts the reasons to that URL's
-/log, which records them without pinging, so the check pages once its grace runs out. A blip shorter than the grace
-pages nothing, and a host, node or watcher that stops pages the same way a failure does.
+A systemd timer runs it once a minute, beside the node. It reads the node's Prometheus page, refuses a page of
+another chain or of a node that is not an authority, remembers in --state when each height and the authored-block
+counter last moved, and checks that the follower's database answers as Postgres. A healthy host pings the URL in
+--ping-file with a one-line summary; a failing one posts the reasons to that URL's /log, which records them without
+pinging, so the check pages once its grace runs out. A host, node or watcher that stops pages the same way. A check
+that never had a ping never pages: the host is watched from the first success.
 
-The ping URL is a credential: no output and no error names it. Standard library only, so the system python3 runs
-it. Exit 0 when the ping or the log entry was delivered, 1 when it was not or the ping file is unusable."""
+The ping URL is a credential: no output and no error names it. It must be https, or http to a loopback or private
+address, with a /ping/ path and no query, fragment or user part, so that its /log cannot turn into a ping. Standard
+library only, so the system python3 runs it. Exit 0 when the ping or the log entry was delivered, 1 when it was not
+or the ping file is unusable."""
 from __future__ import annotations
 
 import argparse
+import http.client
+import ipaddress
 import json
+import math
+import os
 import re
 import socket
+import struct
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 SAMPLE = re.compile(r'^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{([^}]*)\})? (\S+)$', re.M)
-PING_URL = re.compile(r"https?://[!-~]+")
+LABEL = re.compile(r'([a-zA-Z_][a-zA-Z0-9_]*)="((?:[^"\\]|\\.)*)"')
+PING_URL = re.compile(r"(https?)://([A-Za-z0-9.:\[\]-]+)/ping/[A-Za-z0-9._~-]+(?:/[A-Za-z0-9._~-]+)?")
+PAGE_LIMIT = 4 * 1024 * 1024
+AUTHORITY = 4
+SSL_REQUEST = struct.pack("!ii", 8, 80877103)
+CLOCKS = ("best", "finalized", "authored")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -38,16 +52,20 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def read_metrics(url: str) -> str:
     with urllib.request.build_opener(NoRedirect).open(url, timeout=10) as response:
-        return response.read().decode()
+        page = response.read(PAGE_LIMIT + 1)
+    if len(page) > PAGE_LIMIT:
+        raise ValueError(f"page larger than {PAGE_LIMIT} bytes")
+    return page.decode()
 
 
-def reachable(address: str) -> bool:
-    host, _, port = address.rpartition(":")
+def reachable(host: str, port: int) -> bool:
+    """The follower answers a Postgres SSLRequest with S or N: a bare TCP accept, as an SSH tunnel gives, is not it."""
     try:
-        socket.create_connection((host, int(port)), timeout=5).close()
+        with socket.create_connection((host, port), timeout=5) as conn:
+            conn.sendall(SSL_REQUEST)
+            return conn.recv(1) in (b"S", b"N")
     except OSError:
         return False
-    return True
 
 
 def deliver(url: str, body: str) -> None:
@@ -57,30 +75,74 @@ def deliver(url: str, body: str) -> None:
         response.read()
 
 
-def parse(page: str) -> dict[str, int | None]:
-    """The samples the checks read, by name; a missing counter is None."""
-    values: dict[str, int | None] = {"best": None, "finalized": None, "round": None, "peers": None, "authored": None}
-    for name, labels, value in SAMPLE.findall(page):
-        labels = labels or ""
-        if name == "substrate_block_height" and 'status="best"' in labels:
-            values["best"] = int(float(value))
-        elif name == "substrate_block_height" and 'status="finalized"' in labels:
-            values["finalized"] = int(float(value))
+def usable_ping_url(url: str) -> bool:
+    match = PING_URL.fullmatch(url)
+    if not match:
+        return False
+    parts = urllib.parse.urlsplit(url)
+    try:
+        host, _ = parts.hostname, parts.port
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if match.group(1) == "https":
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private
+
+
+def follower_address(value: str) -> tuple[str, int]:
+    host, _, port = value.rpartition(":")
+    host = host.removeprefix("[").removesuffix("]")
+    if not host or not port.isdigit() or not 0 < int(port) < 65536:
+        raise argparse.ArgumentTypeError("must be host:port")
+    return host, int(port)
+
+
+def number(name: str, value: str) -> float:
+    try:
+        parsed = float(value)
+    except ValueError:
+        parsed = math.nan
+    if not math.isfinite(parsed):
+        raise ValueError(f"{name} is not a finite number")
+    return parsed
+
+
+def parse(page: str, chain: str) -> dict[str, int | None]:
+    """The samples the checks read, by name, from a page of ``chain`` alone; a missing sample is None."""
+    values: dict[str, int | None] = dict.fromkeys(("best", "finalized", "round", "peers", "roles", "authored"))
+    chains = set()
+    for name, raw_labels, value in SAMPLE.findall(page):
+        labels = dict(LABEL.findall(raw_labels))
+        if "chain" in labels:
+            chains.add(labels["chain"])
+        if name == "substrate_block_height" and labels.get("status") in ("best", "finalized"):
+            values[labels["status"]] = int(number(name, value))
         elif name == "substrate_finality_grandpa_round":
-            values["round"] = int(float(value))
+            values["round"] = int(number(name, value))
         elif name == "substrate_sub_libp2p_peers_count":
-            values["peers"] = int(float(value))
+            values["peers"] = int(number(name, value))
+        elif name == "substrate_node_roles":
+            values["roles"] = int(number(name, value))
         elif name == "substrate_proposer_block_constructed_count":
-            values["authored"] = int(float(value))
+            values["authored"] = int(number(name, value))
     if values["best"] is None or values["finalized"] is None:
         raise ValueError("no substrate_block_height best/finalized")
+    if chains != {chain}:
+        raise ValueError(f"chain {', '.join(sorted(chains)) or '-'} on the page, expected {chain}")
     return values
 
 
-def moved(state: dict, key: str, value: int, now: float) -> float:
-    """Seconds since ``value`` last changed; any change, a counter reset included, restarts the clock."""
+def still(state: dict, key: str, value: int, now: float) -> float:
+    """Seconds since ``value`` last changed. Any change, a counter reset included, restarts the clock, and so does
+    a stamp in the future, which a clock stepped back leaves behind."""
     last = state.get(key)
-    if not last or last[0] != value:
+    if not last or last[0] != value or last[1] > now:
         state[key] = [value, now]
         return 0.0
     return now - last[1]
@@ -88,20 +150,27 @@ def moved(state: dict, key: str, value: int, now: float) -> float:
 
 def assess(values: dict[str, int | None], state: dict, now: float, args) -> list[str]:
     reasons = []
-    best_still = moved(state, "best", values["best"], now)
+    best_still = still(state, "best", values["best"], now)
     if best_still > args.stall_seconds:
         reasons.append(f"best block {values['best']} unchanged for {best_still:.0f} s (limit {args.stall_seconds} s)")
-    final_still = moved(state, "finalized", values["finalized"], now)
+    final_still = still(state, "finalized", values["finalized"], now)
     if final_still > args.finality_seconds:
         reasons.append(f"finalized block {values['finalized']} unchanged for {final_still:.0f} s "
                        f"(limit {args.finality_seconds} s)")
     lag = values["best"] - values["finalized"]
     if lag > args.lag_blocks:
         reasons.append(f"finality lag {lag} blocks (limit {args.lag_blocks})")
-    if values["peers"] is not None and values["peers"] < args.min_peers:
+    if values["peers"] is None:
+        reasons.append("no peer count")
+    elif values["peers"] < args.min_peers:
         reasons.append(f"{values['peers']} peers (minimum {args.min_peers})")
-    if values["authored"] is not None:
-        idle = moved(state, "authored", values["authored"], now)
+    if values["roles"] != AUTHORITY:
+        reasons.append(f"node role {'-' if values['roles'] is None else values['roles']}, "
+                       f"not an authority ({AUTHORITY})")
+    if values["authored"] is None:
+        reasons.append("no authored-block counter")
+    else:
+        idle = still(state, "authored", values["authored"], now)
         if idle > args.author_seconds:
             reasons.append(f"authored no block for {idle:.0f} s (limit {args.author_seconds} s)")
     return reasons
@@ -113,25 +182,34 @@ def summary(values: dict[str, int | None]) -> str:
 
 
 def load_state(path: Path) -> dict:
+    """The clocks of the last run; an entry of any other shape is dropped, so its clock starts again."""
     try:
         state = json.loads(path.read_text())
     except (OSError, ValueError, RecursionError):
         return {}
-    return state if isinstance(state, dict) else {}
+    if not isinstance(state, dict):
+        return {}
+    return {key: entry for key, entry in state.items()
+            if key in CLOCKS and isinstance(entry, list) and len(entry) == 2 and type(entry[0]) is int
+            and type(entry[1]) in (int, float) and math.isfinite(entry[1])}
 
 
 def save_state(path: Path, state: dict) -> None:
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(state))
-    tmp.replace(path)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(state))
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="validator_watch.py")
+    parser.add_argument("--metrics", required=True)
+    parser.add_argument("--chain", required=True)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--ping-file", type=Path, required=True)
-    parser.add_argument("--metrics", default="http://127.0.0.1:9715/metrics")
-    parser.add_argument("--follower")
+    parser.add_argument("--follower", type=follower_address)
     parser.add_argument("--stall-seconds", type=int, default=120)
     parser.add_argument("--finality-seconds", type=int, default=180)
     parser.add_argument("--lag-blocks", type=int, default=30)
@@ -143,29 +221,32 @@ def main(argv: list[str]) -> int:
     except OSError as e:
         print(f"validator-watch: {args.ping_file}: {e.strerror}", file=sys.stderr)
         return 1
-    if not PING_URL.fullmatch(url):
-        print(f"validator-watch: {args.ping_file} holds no http(s) URL", file=sys.stderr)
+    if not usable_ping_url(url):
+        print(f"validator-watch: {args.ping_file} is no usable ping URL", file=sys.stderr)
         return 1
 
     now = time.time()
     state = load_state(args.state)
     try:
-        values = parse(read_metrics(args.metrics))
-    except (OSError, ValueError, UnicodeDecodeError) as e:
-        detail = str(e) if isinstance(e, ValueError) and not isinstance(e, UnicodeDecodeError) else type(e).__name__
-        target, body = url + "/log", f"FAILING: metrics unreadable ({detail})"
+        values = parse(read_metrics(args.metrics), args.chain)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        plain = isinstance(e, ValueError) and not isinstance(e, UnicodeDecodeError)
+        target, body = url + "/log", f"FAILING: metrics unreadable ({e if plain else type(e).__name__})"
     else:
         reasons = assess(values, state, now, args)
-        if args.follower and not reachable(args.follower):
-            reasons.append(f"follower {args.follower} unreachable")
-        save_state(args.state, state)
+        if args.follower and not reachable(*args.follower):
+            reasons.append(f"follower {args.follower[0]}:{args.follower[1]} does not answer as Postgres")
+        try:
+            save_state(args.state, state)
+        except OSError as e:
+            reasons.append(f"state not saved ({type(e).__name__})")
         if reasons:
             target, body = url + "/log", f"FAILING: {'; '.join(reasons)} | {summary(values)}"
         else:
             target, body = url, summary(values)
     try:
         deliver(target, body)
-    except (OSError, urllib.error.HTTPError) as e:
+    except (OSError, http.client.HTTPException) as e:
         print(f"validator-watch: dead-man ping not delivered ({type(e).__name__}); {body}", file=sys.stderr)
         return 1
     print(body)
