@@ -452,7 +452,7 @@ test("TRM-1: a flat fee above one period's amount takes all of it, and the next 
   assert.deepEqual(second, { amount: input.amounts[1], fee: input.value, after_fee: (BigInt(input.amounts[1]) - flat).toString() });
 });
 
-test("TRM-10: a replayed declaration never changes the terms in force", () => {
+test("TRM-8 and TRM-10: at one period and sequence the earliest position wins, so a replayed declaration never changes the terms in force", () => {
   const resolved = (name: string) => named("terms.json", `resolve: ${name}`);
   const later = resolved("an older period's declaration copied after a newer one fails check 4, and the newer terms stand");
   assert.deepEqual(later.expected.verdicts.at(-1), { valid: false, refused_by: "period" });
@@ -467,11 +467,25 @@ test("TRM-10: a replayed declaration never changes the terms in force", () => {
 
   const identical = resolved("an identical copy in the same period changes nothing");
   assert.equal(identical.input.outputs[1].datum.cbor, identical.input.outputs[0].datum.cbor);
-  assert.deepEqual([identical.expected.mode, identical.expected.value], [identical.expected.verdicts[0].mode, identical.expected.verdicts[0].value]);
+  assert.equal(identical.expected.declaration, 0);
 
-  const reused = resolved("two declarations of one sequence in one period: a copy of the first posted last wins");
-  assert.equal(reused.expected.declaration, 2);
-  assert.equal(reused.expected.value, reused.expected.verdicts[0].value);
+  for (const [name, copiedIndex] of [
+    ["two declarations of one sequence in one period: the first posted wins, and a copy of it changes nothing", 0],
+    ["two declarations of one sequence in one period: a copy of the second changes nothing, and the first stands", 1],
+  ] as const) {
+    const reused = resolved(name);
+    const [first, second, copy] = reused.input.outputs;
+    assert.equal(copy.datum.cbor, reused.input.outputs[copiedIndex].datum.cbor);
+    assert.notEqual(first.datum.cbor, second.datum.cbor);
+    assert.equal(reused.expected.verdicts[0].sequence, reused.expected.verdicts[1].sequence);
+    assert.equal(reused.expected.declaration, 0);
+    assert.notEqual(reused.expected.value, reused.expected.verdicts[1].value);
+  }
+
+  const early = resolved("posted before the period it names it is refused, and a copy posted in that period counts");
+  assert.equal(early.input.outputs[1].datum.cbor, early.input.outputs[0].datum.cbor);
+  assert.deepEqual(early.expected.verdicts[0], { valid: false, refused_by: "period" });
+  assert.equal(early.expected.declaration, 1);
 
   const late = resolved("signed for q and landed in q + 1, it is refused and the earlier terms stand");
   assert.deepEqual(late.expected.verdicts[1], { valid: false, refused_by: "period" });
@@ -502,6 +516,7 @@ test("TRM-4, TRM-6 and TRM-8: a declaration lands in the first period whose snap
   assert.equal(named("terms.json", "in force: a declaration that landed one period ago does not apply yet").expected.declaration, null);
   assert.equal(named("terms.json", "in force: a declaration that landed two periods ago applies").expected.declaration, 0);
   assert.equal(named("terms.json", "in force: in one period the greater sequence wins over the later position").expected.declaration, 0);
+  assert.equal(named("terms.json", "in force: equal sequences, the earliest position wins").expected.declaration, 0);
 });
 
 test("DLG-1: a block's Cardano epoch is partner-chains' timestamp_to_mainchain_epoch of its slot time", () => {

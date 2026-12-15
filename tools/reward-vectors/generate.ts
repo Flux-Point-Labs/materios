@@ -2598,7 +2598,7 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
     inForceCase("a declaration that landed two periods ago applies", [landed({ landing: 3, mode: 1, value: 7_000_000n })]),
     inForceCase("the latest landing wins", [landed({ landing: 1, sequence: 9 }), landed({ landing: 3, value: 900n })]),
     inForceCase("in one period the greater sequence wins over the later position", [landed({ sequence: 5, position: [300, 0, 0] }), landed({ sequence: 4, value: 900n, position: [320, 0, 0] })]),
-    inForceCase("equal sequences, the later position wins", [landed({ position: [300, 1, 0] }), landed({ value: 900n, position: [300, 1, 1] })]),
+    inForceCase("equal sequences, the earliest position wins", [landed({ position: [300, 1, 0] }), landed({ value: 900n, position: [300, 1, 1] })]),
     inForceCase("an invalid declaration is ignored and the earlier terms stand", [landed({ landing: 2, value: 300n }), landed({ valid: false, value: 10000n })]),
     inForceCase("another pool's declaration does not apply", [landed({ pool_id: cold[1].pool_id })]),
     inForceCase("a newer declaration not yet in force leaves the older one", [landed({ landing: 1, value: 300n }), landed({ landing: 4, value: 900n })]),
@@ -2617,11 +2617,20 @@ function termsVectors(genesisHash: string, cold: { vkey: string; pool_id: string
       const original = declared("replay: the original", { fields: { value: 300n } });
       return [original, copied(original, [220, 0, 0], blockTime(220))];
     })()),
-    resolveCase("two declarations of one sequence in one period: a copy of the first posted last wins", 4, replayed(
+    resolveCase("two declarations of one sequence in one period: the first posted wins, and a copy of it changes nothing", 4, replayed(
       declared("reused sequence: the first", { fields: { value: 300n } }),
       declared("reused sequence: the second", { fields: { value: 900n }, time_ms: blockTime(210), position: [210, 1, 0] }),
       [220, 1, 0], blockTime(220),
     )),
+    resolveCase("two declarations of one sequence in one period: a copy of the second changes nothing, and the first stands", 4, (() => {
+      const first = declared("sequence 5: the first", { fields: { value: 300n, sequence: 5 } });
+      const second = declared("sequence 5: the second", { fields: { value: 900n, sequence: 5 }, time_ms: blockTime(210), position: [210, 1, 0] });
+      return [first, second, copied(second, [220, 1, 0], blockTime(220))];
+    })()),
+    resolveCase("posted before the period it names it is refused, and a copy posted in that period counts", 5, (() => {
+      const early = declared("early: signed for period 3", { fields: { value: 900n, period: 3 } });
+      return [early, copied(early, [300, 1, 0], inPeriod(3))];
+    })()),
     resolveCase("signed for q and landed in q + 1, it is refused and the earlier terms stand", 5, [lateEarlier, lateOne]),
     resolveCase("signed again for q + 1, the new terms apply two periods after they land", 5, [lateEarlier, lateOne, lateAgain]),
   ];

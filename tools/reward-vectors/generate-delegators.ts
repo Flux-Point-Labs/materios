@@ -99,8 +99,8 @@ export function termsInForce(poolId: string, period: number, declarations: Lande
     if (d.pool_id !== poolId || !d.valid || d.landing > period - 2) return;
     if (best === null) return void (best = i);
     const b = declarations[best];
-    const later = d.landing !== b.landing ? d.landing > b.landing : d.sequence !== b.sequence ? d.sequence > b.sequence : before(b.position, d.position);
-    if (later) best = i;
+    const wins = d.landing !== b.landing ? d.landing > b.landing : d.sequence !== b.sequence ? d.sequence > b.sequence : before(d.position, b.position);
+    if (wins) best = i;
   });
   return best;
 }

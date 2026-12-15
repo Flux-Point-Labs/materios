@@ -150,11 +150,11 @@ type Landed = { pool_id: string; valid: boolean; landing: number; sequence: numb
 
 // TRM-8.
 export function inForce(input: { pool_id: string; period: number; declarations: Landed[] }) {
-  const later = (a: Landed, b: Landed) => a.landing - b.landing || a.sequence - b.sequence || compare(a.position, b.position);
+  const wins = (a: Landed, b: Landed) => a.landing - b.landing || a.sequence - b.sequence || compare(b.position, a.position);
   let chosen: number | null = null;
   input.declarations.forEach((d, i) => {
     if (!d.valid || d.pool_id !== input.pool_id || d.landing + 2 > input.period) return;
-    if (chosen === null || later(d, input.declarations[chosen]) > 0) chosen = i;
+    if (chosen === null || wins(d, input.declarations[chosen]) > 0) chosen = i;
   });
   if (chosen === null) return { mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(), declaration: null };
   const { mode, value } = input.declarations[chosen];
