@@ -10,7 +10,6 @@
 // encodings they share in check-encoding.ts. None of them imports anything
 // from the generator either.
 
-import { createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -26,9 +25,8 @@ import {
   registrationOf,
   transactionOf,
 } from "./check-cardano.ts";
-import { secp256k1Verdict, sr25519Verdict } from "./check-curves.ts";
+import { secp256k1Verdict, sr25519Verdict, strictEd25519 } from "./check-curves.ts";
 import {
-  type DelegationTx,
   type EpochClock,
   type Held,
   type StakeEpoch,
@@ -44,9 +42,13 @@ import {
   feeOn,
   fees,
   inForce,
-  interimAddress,
+  payout,
+  payoutAddress,
+  payoutMessage,
+  periods,
   resolve,
   select,
+  window,
   split,
   splitPool,
   termsAddress,
@@ -201,53 +203,6 @@ function rotationDigest(r: Deployment & { rotation_nonce: number; threshold: num
     ascii("MATERIOS-REWARD-ROTATE-v1") + deploymentBytes(r) + u32(r.rotation_nonce) +
     signerSet(r.signers, r.threshold);
   return { preimage, digest: hash(preimage, 32) };
-}
-
-// HSH-4. The field prime, the group order, and the eight encodings of the
-// points whose order divides 8.
-const FIELD_PRIME = (1n << 255n) - 19n;
-const GROUP_ORDER = (1n << 252n) + 27742317777372353535851937790883648493n;
-const SMALL_ORDER_POINTS = [
-  "0100000000000000000000000000000000000000000000000000000000000000",
-  `ec${"ff".repeat(30)}7f`,
-  "0000000000000000000000000000000000000000000000000000000000000000",
-  "0000000000000000000000000000000000000000000000000000000000000080",
-  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
-  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
-  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
-  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
-];
-
-function pointDefect(point: string): "encoding" | "order" | null {
-  const value = fromLe(point);
-  const y = value & ((1n << 255n) - 1n);
-  if (y >= FIELD_PRIME) return "encoding";
-  if (value >> 255n === 1n && (y === 1n || y === FIELD_PRIME - 1n)) return "encoding";
-  return SMALL_ORDER_POINTS.includes(point) ? "order" : null;
-}
-
-// node:crypto throws on a key it cannot import; such a key verifies nothing.
-function opensslVerifies(vkey: string, message: string, signature: string): boolean {
-  try {
-    const key = createPublicKey({ key: Buffer.from("302a300506032b6570032100" + vkey, "hex"), format: "der", type: "spki" });
-    return verify(null, Buffer.from(message, "hex"), key, Buffer.from(signature, "hex"));
-  } catch (error) {
-    if (error instanceof Error) return false;
-    throw error;
-  }
-}
-
-function strictEd25519(input: { vkey: string; message: string; signature: string }) {
-  const vkey = bytes(input.vkey, 32);
-  const signature = bytes(input.signature, 64);
-  const refusedBy = (step: string) => ({ valid: false, refused_by: step });
-  if (fromLe(signature.slice(64)) >= GROUP_ORDER) return refusedBy("s-range");
-  const key = pointDefect(vkey);
-  if (key !== null) return refusedBy(`key-${key}`);
-  const r = pointDefect(signature.slice(0, 64));
-  if (r !== null) return refusedBy(`r-${r}`);
-  if (!opensslVerifies(vkey, bytes(input.message, input.message.length / 2), signature)) return refusedBy("equation");
-  return { valid: true };
 }
 
 const ed25519Valid = (vkey: string, message: string, signature: string) =>
@@ -872,7 +827,7 @@ function registryMint(input: {
   return { accepted: true };
 }
 
-type Scalar = "u32" | "u64" | "hex" | "hex28" | "hex29" | "hex32" | "hex57" | "hex64" | "one" | "two" | "mode" | "version";
+type Scalar = "u32" | "u64" | "hex" | "hex28" | "hex29" | "hex32" | "hex64" | "address" | "one" | "two" | "mode" | "version";
 type Shape = Scalar | { list: Shape } | { object: [string, Shape][] } | { byKind: Record<number, Shape> };
 
 const CARRY_SHAPE: Shape = { list: { object: [["credential", "hex29"], ["amount", "u64"]] } };
@@ -903,7 +858,7 @@ const STATEMENT_SHAPE: Shape = {
         }],
         ["stake", { list: { object: [["pool_id", "hex28"], ["epoch", "u32"], ["blocks", "u32"], ["active_stake", "u64"]] } }],
         ["carry_in", "u64"],
-        ["payouts", { list: { object: [["index", "u32"], ["address", "hex57"]] } }],
+        ["payouts", { list: { object: [["index", "u32"], ["address", "address"]] } }],
       ],
     }],
     ["signatures", { list: { object: [["vkey", "hex32"], ["signature", "hex64"]] } }],
@@ -923,6 +878,7 @@ function canonical(value: any, shape: Shape, indent: string): string {
       case "version": return scalar(value === STATEMENT_VERSION, () => String(STATEMENT_VERSION));
       case "u64": return scalar(isDecimal(value) && BigInt(value) <= MAX_AMOUNT, () => `"${value}"`);
       case "hex": return scalar(isHex(value) && value.length <= 64, () => `"${value}"`);
+      case "address": return scalar(isHex(value, 29) || isHex(value, 57), () => `"${value}"`);
       default: return scalar(isHex(value, Number(shape.slice(3))), () => `"${value}"`);
     }
   }
@@ -1343,7 +1299,7 @@ type FixtureInput = {
     transactions: { block_height: number; tx_hash: string; tx_cbor: string }[];
     stake: { pool_id: string; epoch: number; entries: Held[] }[];
     certified: { epoch: number; pools: { pool_id: string; stake: string }[] }[];
-    delegations: DelegationTx[];
+    payouts: { datum: { kind: string; cbor?: string }; position: number[]; time_ms: string }[];
   };
 };
 
@@ -1453,24 +1409,15 @@ function buildFixture(input: FixtureInput, lines: string[]) {
       const distribution = input.cardano.certified.find((x) => x.epoch === epoch) ?? refuse("stake-unavailable");
       return { epoch, blocks, stake: source.entries, certified: distribution.pools.find((x) => x.pool_id === p.pool_id)?.stake ?? "0" };
     }));
-  // TRM-8: no declaration lands two periods before the first, so every pool has the default terms.
+  // TRM-8: no output at the terms address is among the fixture's transactions, so every pool has the default terms.
   const splits = pools.map((_, i) => splitPool(paid[i], DEFAULT_TERMS, stakeEpochs[i]));
 
   // DLG-8, DLG-9 and INT-2. The carry in is empty: this is carry_start.
   const fresh = new Map<string, bigint>();
-  const paying = new Map<string, string[]>();
-  splits.forEach((s, i) => {
-    for (const share of s.shares) {
-      fresh.set(share.credential, (fresh.get(share.credential) ?? 0n) + BigInt(share.amount));
-      paying.set(share.credential, [...(paying.get(share.credential) ?? []), pools[i].pool_id]);
-    }
-  });
+  for (const share of splits.flatMap((s) => s.shares)) fresh.set(share.credential, (fresh.get(share.credential) ?? 0n) + BigInt(share.amount));
   const interim = c.registry_policy === ZERO_28;
   const addresses = new Map([...fresh.keys()].map((holder) => [holder, interim
-    ? interimAddress({
-      credential: holder, network_id: c.network_id, snapshot_time_ms: snapshotMs.toString(),
-      paying_pools: paying.get(holder) as string[], transactions: input.cardano.delegations,
-    }).address
+    ? payout({ genesis_hash: c.genesis_hash, network_id: c.network_id, credential: holder, snapshot_ms: snapshotMs.toString(), outputs: input.cardano.payouts }).address
     : null]));
   const chosen = delegatorLeaves({
     max_leaves: MAX_LEAVES,
@@ -1585,6 +1532,7 @@ const TERMS: Record<string, Recompute> = {
   declaration,
   "in-force": inForce,
   resolve,
+  window,
 };
 
 const DELEGATORS: Record<string, Recompute> = {
@@ -1592,7 +1540,10 @@ const DELEGATORS: Record<string, Recompute> = {
   split,
   select,
   "carry-digest": (input) => ({ digest: carryDigest(input.carry) }),
-  "interim-address": interimAddress,
+  payout,
+  "payout-address": payoutAddress,
+  "payout-message": payoutMessage,
+  periods,
 };
 
 const NEGATIVE: Record<string, (input: any) => unknown> = {

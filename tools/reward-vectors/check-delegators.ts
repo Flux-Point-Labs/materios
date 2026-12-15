@@ -5,7 +5,7 @@
 // denominator.
 
 import { type Data, Malformed, datumData } from "./check-cardano.ts";
-import { secp256k1Verdict } from "./check-curves.ts";
+import { secp256k1Verdict, strictEd25519 } from "./check-curves.ts";
 import {
   MAX_AMOUNT,
   MAX_BLOCK,
@@ -26,6 +26,7 @@ import {
 const MIN_MARGIN_BPS = 250n;
 const MAX_MARGIN_BPS = 10000n;
 const TERMS_TAG = ascii("MATERIOS-REWARD-TERMS-v1");
+const PAYOUT_TAG = ascii("MATERIOS-REWARD-PAYOUT-v1");
 const CARRY_TAG = ascii("MATERIOS-REWARD-CARRY-v1");
 
 export type Terms = { mode: number; value: bigint };
@@ -68,14 +69,16 @@ export function fees(input: { mode: number; value: string; amounts: string[] }) 
 export const credential = (value: unknown): string =>
   isHex(value, 29) && (value.startsWith("01") || value.startsWith("02")) ? value : refuse("no-encoding");
 
-// ENC-19.
-export function termsAddress(input: { genesis_hash: string; network_id: number }) {
+// ENC-19 and ENC-22: the enterprise address of a native script no transaction can satisfy, one for each tag and chain.
+function declarationAddress(domain: string, input: { genesis_hash: string; network_id: number }) {
   if (input.network_id !== 0 && input.network_id !== 1) refuse("bad-parameters");
-  const tag = hash(TERMS_TAG + bytes(input.genesis_hash, 32), 28);
+  const tag = hash(domain + bytes(input.genesis_hash, 32), 28);
   const script = `8201828200581c${tag}820280`;
   const scriptHash = hash(`00${script}`, 28);
   return { tag, script, script_hash: scriptHash, address: be(BigInt(0x70 | input.network_id), 1) + scriptHash };
 }
+export const termsAddress = (input: { genesis_hash: string; network_id: number }) => declarationAddress(TERMS_TAG, input);
+export const payoutAddress = (input: { genesis_hash: string; network_id: number }) => declarationAddress(PAYOUT_TAG, input);
 
 type Declared = { pool_id: string; mode: unknown; value: unknown; period: unknown; sequence: unknown };
 
@@ -85,8 +88,8 @@ export const termsMessage = (genesisHash: string, d: Declared) =>
 
 type TermsDatum = { pool_id: string; mode: number; value: bigint; period: number; sequence: number; cross_chain_key: string; signature: string };
 
-// ENC-18: the declaration a datum holds, or null when it is not a TermsDatum.
-function termsDatumOf(cbor: string): TermsDatum | null {
+// The fields of constructor 0 with `count` fields, or null when the datum is not one.
+function fieldsOf(cbor: string, count: number): Data[] | null {
   let data: Data;
   try {
     data = datumData(cbor);
@@ -94,10 +97,16 @@ function termsDatumOf(cbor: string): TermsDatum | null {
     if (error instanceof Malformed) return null;
     throw error;
   }
-  if (!("fields" in data) || data.constructor !== 0 || data.fields.length !== 7) return null;
-  const [pool, mode, value, period, sequence, key, signature] = data.fields;
-  const fixed = (d: Data, length: number) => ("bytes" in d && d.bytes.length === 2 * length ? d.bytes : null);
-  const bounded = (d: Data, max: bigint) => ("int" in d && BigInt(d.int) >= 0n && BigInt(d.int) <= max ? BigInt(d.int) : null);
+  return "fields" in data && data.constructor === 0 && data.fields.length === count ? data.fields : null;
+}
+const fixed = (d: Data, length: number) => ("bytes" in d && d.bytes.length === 2 * length ? d.bytes : null);
+const bounded = (d: Data, max: bigint) => ("int" in d && BigInt(d.int) >= 0n && BigInt(d.int) <= max ? BigInt(d.int) : null);
+
+// ENC-18: the declaration a datum holds, or null when it is not a TermsDatum.
+function termsDatumOf(cbor: string): TermsDatum | null {
+  const fields = fieldsOf(cbor, 7);
+  if (fields === null) return null;
+  const [pool, mode, value, period, sequence, key, signature] = fields;
   const read = {
     pool_id: fixed(pool, 28), mode: bounded(mode, 0xffn), value: bounded(value, MAX_AMOUNT),
     period: bounded(period, BigInt(MAX_BLOCK)), sequence: bounded(sequence, BigInt(MAX_BLOCK)),
@@ -110,6 +119,69 @@ function termsDatumOf(cbor: string): TermsDatum | null {
   };
 }
 
+type PayoutDeclared = { credential: string; address: string; sequence: number };
+
+// ENC-20.
+const payoutMessageOf = (genesisHash: string, d: PayoutDeclared) =>
+  PAYOUT_TAG + bytes(genesisHash, 32) + credential(d.credential) + u8(d.address.length / 2) + d.address + u32(d.sequence);
+
+// ENC-20: the CBOR byte string header and bytes, for at most 255 bytes.
+const bstr = (value: string) => (value.length / 2 < 24 ? u8(0x40 + value.length / 2) : `58${u8(value.length / 2)}`) + value;
+const coseSigned = (protectedHeader: string, payload: string) => `846a${ascii("Signature1")}${bstr(protectedHeader)}40${bstr(payload)}`;
+
+export function payoutMessage(input: { genesis_hash: string; credential: string; address: string; sequence: number; protected: string }) {
+  if (!isHex(input.address) || ![29, 57].includes(input.address.length / 2) || !isHex(input.protected) || input.protected.length > 510) refuse("no-encoding");
+  const message = payoutMessageOf(input.genesis_hash, input);
+  return { message, signed: coseSigned(input.protected, message) };
+}
+
+// ENC-21: the declaration a datum holds, or null when it is not a PayoutDatum.
+function payoutDatumOf(cbor: string) {
+  const fields = fieldsOf(cbor, 6);
+  if (fields === null) return null;
+  const [held, address, sequence, key, protectedHeader, signature] = fields;
+  const read = {
+    credential: fixed(held, 29), address: "bytes" in address && [58, 114].includes(address.bytes.length) ? address.bytes : null,
+    public_key: fixed(key, 32), protected: "bytes" in protectedHeader && protectedHeader.bytes.length <= 510 ? protectedHeader.bytes : null, signature: fixed(signature, 64),
+  };
+  const counter = bounded(sequence, 0xffffffffn);
+  if (counter === null || Object.values(read).includes(null) || !["01", "02"].includes(read.credential!.slice(0, 2))) return null;
+  return { ...(read as Record<keyof typeof read, string>), sequence: Number(counter) };
+}
+
+// INT-2: AUT-1's beneficiaries by Shelley header type, with their lengths: base with a stake key or a stake script, and enterprise.
+const PAYOUT_KINDS = new Map([[0x0, 114], [0x2, 114], [0x6, 58]]);
+
+type PayoutOutput = { datum: { kind: string; cbor?: string }; position: Position; time_ms: string };
+
+// INT-2, check by check.
+function payoutVerdict(genesisHash: string, networkId: number, output: PayoutOutput) {
+  const refused = (step: string) => ({ valid: false, refused_by: step });
+  const d = output.datum.kind === "inline" && output.datum.cbor !== undefined ? payoutDatumOf(output.datum.cbor) : null;
+  if (d === null) return refused("datum");
+  if (!d.credential.startsWith("01")) return refused("credential");
+  const header = parseInt(d.address.slice(0, 2), 16);
+  if ((header & 0x0f) !== networkId || PAYOUT_KINDS.get(header >> 4) !== d.address.length) return refused("address");
+  if (hash(d.public_key, 28) !== d.credential.slice(2)) return refused("key");
+  const signed = coseSigned(d.protected, payoutMessageOf(genesisHash, d));
+  if (!strictEd25519({ vkey: d.public_key, message: signed, signature: d.signature }).valid) return refused("signature");
+  return { valid: true, credential: d.credential, address: d.address, sequence: d.sequence };
+}
+
+// INT-2: the payout address in force for `credential` at the snapshot: the greatest sequence, then the earliest position.
+export function payout(input: { genesis_hash: string; network_id: number; credential: string; snapshot_ms: string; outputs: PayoutOutput[] }) {
+  const holder = credential(input.credential);
+  const snapshot = natural(input.snapshot_ms, MAX_AMOUNT);
+  const verdicts = input.outputs.map((output) => payoutVerdict(input.genesis_hash, input.network_id, output));
+  let chosen: number | null = null;
+  verdicts.forEach((v, i) => {
+    if (!("credential" in v) || v.credential !== holder || BigInt(input.outputs[i].time_ms) > snapshot) return;
+    const best = chosen === null ? null : (verdicts[chosen] as { sequence: number });
+    if (best === null || v.sequence > best.sequence || (v.sequence === best.sequence && compare(input.outputs[i].position, input.outputs[chosen!].position) < 0)) chosen = i;
+  });
+  return { verdicts, declaration: chosen, address: chosen === null ? null : (verdicts[chosen] as { address: string }).address };
+}
+
 // TRM-5: chain positions compared component by component.
 type Position = number[];
 function compare(a: Position, b: Position): number {
@@ -117,11 +189,12 @@ function compare(a: Position, b: Position): number {
   return 0;
 }
 
-type Registered = { cold_vkey: string; cross_chain_key: string; created: Position; spent: Position | null };
+type Registered = { cold_vkey: string; cross_chain_key: string; created: Position; spent: { position: Position; time_ms: string } | null };
 
-// TRM-4 and TRM-6, check by check.
+// TRM-4 and TRM-6, check by check; a valid declaration ends when the last registration that binds it is spent (TRM-8).
 export function declaration(input: {
   genesis_hash: string;
+  clock: EpochClock;
   snapshot_times: string[];
   registrations: Registered[];
   declaration: { datum: { kind: string; cbor?: string }; position: Position; time_ms: string };
@@ -137,23 +210,28 @@ export function declaration(input: {
   const message = termsMessage(input.genesis_hash, { ...d, value: d.value.toString() });
   if (!secp256k1Verdict({ public_key: d.cross_chain_key, message, signature: d.signature }).valid) return refused("signature");
   const transaction = position.slice(0, 2);
-  const registered = input.registrations.some((r) =>
+  const binding = input.registrations.filter((r) =>
     r.cross_chain_key === d.cross_chain_key &&
     hash(bytes(r.cold_vkey, 32), 28) === d.pool_id &&
     compare(r.created.slice(0, 2), transaction) < 0 &&
-    (r.spent === null || compare(r.spent, transaction) >= 0));
-  if (!registered) return refused("not-registered");
-  return { valid: true, pool_id: d.pool_id, landing, effective: landing + 2, mode: d.mode, value: d.value.toString(), sequence: d.sequence };
+    (r.spent === null || compare(r.spent.position, transaction) >= 0));
+  if (binding.length === 0) return refused("not-registered");
+  const ends = binding.every((r) => r.spent !== null)
+    ? binding.map((r) => BigInt((r.spent as { time_ms: string }).time_ms)).reduce((a, b) => (b > a ? b : a)).toString()
+    : null;
+  const epoch = epochAtMs(BigInt(time), input.clock);
+  return { valid: true, pool_id: d.pool_id, landing, epoch, mode: d.mode, value: d.value.toString(), sequence: d.sequence, ends_ms: ends };
 }
 
-type Landed = { pool_id: string; valid: boolean; landing: number; sequence: number; position: Position; mode: number; value: string };
+type Landed = { pool_id: string; valid: boolean; landing: number; epoch: number; sequence: number; position: Position; mode: number; value: string; ends_ms: string | null };
 
-// TRM-8.
-export function inForce(input: { pool_id: string; period: number; declarations: Landed[] }) {
+// TRM-8: for the period whose first block is in Cardano epoch `epoch` and whose snapshot time is `snapshot_ms`.
+export function inForce(input: { pool_id: string; epoch: number; snapshot_ms: string; declarations: Landed[] }) {
   const wins = (a: Landed, b: Landed) => a.landing - b.landing || a.sequence - b.sequence || compare(b.position, a.position);
+  const counts = (d: Landed) => d.epoch + 3 <= input.epoch && (d.ends_ms === null || BigInt(input.snapshot_ms) < BigInt(d.ends_ms));
   let chosen: number | null = null;
   input.declarations.forEach((d, i) => {
-    if (!d.valid || d.pool_id !== input.pool_id || d.landing + 2 > input.period) return;
+    if (!d.valid || d.pool_id !== input.pool_id || !counts(d)) return;
     if (chosen === null || wins(d, input.declarations[chosen]) > 0) chosen = i;
   });
   if (chosen === null) return { mode: DEFAULT_TERMS.mode, value: DEFAULT_TERMS.value.toString(), declaration: null };
@@ -163,18 +241,50 @@ export function inForce(input: { pool_id: string; period: number; declarations: 
 
 type Output = { datum: { kind: string; cbor?: string }; position: Position; time_ms: string };
 
-// TRM-6, TRM-8 and TRM-10: every output at the terms address, checked, and the terms they leave in force.
-export function resolve(input: { genesis_hash: string; snapshot_times: string[]; registrations: Registered[]; pool_id: string; period: number; outputs: Output[] }) {
+// TRM-6, TRM-8 and TRM-10: every output at the terms address, checked, and the terms they leave in force for `period`.
+export function resolve(input: {
+  genesis_hash: string;
+  clock: EpochClock;
+  snapshot_times: string[];
+  registrations: Registered[];
+  pool_id: string;
+  period: number;
+  first_block_slot: string;
+  outputs: Output[];
+}) {
   const verdicts = input.outputs.map((output) => declaration({ ...input, declaration: output }));
   const declarations = verdicts.map((verdict, i) => ({ ...verdict, position: input.outputs[i].position }) as Landed);
-  return { verdicts, ...inForce({ pool_id: input.pool_id, period: input.period, declarations }) };
+  const epoch = epochOfSlot(natural(input.first_block_slot, MAX_AMOUNT), input.clock);
+  const snapshotMs = natural(input.snapshot_times[input.period], MAX_AMOUNT).toString();
+  return { verdicts, ...inForce({ pool_id: input.pool_id, epoch, snapshot_ms: snapshotMs, declarations }) };
+}
+
+// BLD-17: a declaration for period q lands in q when its block time is past T_{q−1} and before the time
+// of last_block(q), which is no earlier than the finalized head's slot plus one slot for each block still to come.
+export function window(input: {
+  last_block_previous: number;
+  previous_snapshot_ms: string;
+  last_block: number;
+  finalized_number: number;
+  finalized_slot: string;
+  now_ms: string;
+}) {
+  const [previous, last, head] = [input.last_block_previous, input.last_block, input.finalized_number].map((n) => natural(n, BigInt(MAX_BLOCK)));
+  if (head < previous || head > last) refuse("no-window");
+  const lo = natural(input.previous_snapshot_ms, MAX_AMOUNT) + 1n;
+  const hi = (natural(input.finalized_slot, MAX_AMOUNT) + last - head) * SLOT_MS;
+  if (hi <= lo || hi <= natural(input.now_ms, MAX_AMOUNT)) refuse("no-window");
+  return { lo_ms: lo.toString(), hi_ms: hi.toString() };
 }
 
 export type EpochClock = { cardano_first_epoch: number; cardano_first_epoch_ms: string; cardano_epoch_ms: string };
 
 // DLG-1.
-export function epochOfSlot(slot: bigint, clock: EpochClock): number {
-  const elapsed = slot * SLOT_MS - BigInt(clock.cardano_first_epoch_ms);
+export const epochOfSlot = (slot: bigint, clock: EpochClock) => epochAtMs(slot * SLOT_MS, clock);
+
+// DLG-1 on a time in milliseconds.
+function epochAtMs(time: bigint, clock: EpochClock): number {
+  const elapsed = time - BigInt(clock.cardano_first_epoch_ms);
   if (elapsed < 0n) refuse("epoch-range");
   const epoch = BigInt(clock.cardano_first_epoch) + elapsed / BigInt(clock.cardano_epoch_ms);
   if (epoch > BigInt(MAX_BLOCK)) refuse("epoch-range");
@@ -257,15 +367,17 @@ export function delegatorLeaves(o: Choice) {
   const carried = (c: string) => o.carry_in.get(c) ?? 0n;
   const owed = (c: string) => fresh(c) + carried(c);
   const candidate = (c: string) => owed(c) >= o.min_share && (o.addressed === null || o.addressed.has(c));
-  let budget = everyone.filter((c) => !candidate(c)).reduce((sum, c) => sum + fresh(c), o.period_cap - o.pools_total);
-  let slots = o.max_leaves - o.pool_leaves;
   const queue = everyone.filter(candidate).sort((a, b) => (owed(a) === owed(b) ? (a < b ? -1 : 1) : owed(a) > owed(b) ? -1 : 1));
+  const withSlot = queue.slice(0, Math.max(0, o.max_leaves - o.pool_leaves));
+  let budget = everyone.filter((c) => !withSlot.includes(c)).reduce((sum, c) => sum + fresh(c), o.period_cap - o.pools_total);
   const paid = new Map<string, bigint>();
-  for (const c of queue) {
+  for (const c of withSlot) {
     const released = atMost(carried(c), budget);
-    if (slots === 0 || fresh(c) + released < o.min_share) continue;
+    if (fresh(c) + released < o.min_share) {
+      budget += fresh(c);
+      continue;
+    }
     paid.set(c, fresh(c) + released);
-    slots -= 1;
     budget -= released;
   }
   const carryOut = everyone.map((c) => ({ credential: c, amount: owed(c) - (paid.get(c) ?? 0n) })).filter((entry) => entry.amount > 0n);
@@ -276,7 +388,7 @@ export function delegatorLeaves(o: Choice) {
   };
 }
 
-export function select(input: {
+type Selecting = {
   max_leaves: number;
   pool_leaves: number;
   period_cap: string;
@@ -285,47 +397,38 @@ export function select(input: {
   fresh: Held[];
   carry_in: Held[];
   addressed: string[] | null;
-}) {
-  const mapOf = (entries: Held[]) => new Map(entries.map((entry) => [credential(entry.credential), BigInt(entry.amount)]));
-  const chosen = delegatorLeaves({
-    max_leaves: input.max_leaves,
-    pool_leaves: input.pool_leaves,
-    period_cap: BigInt(input.period_cap),
-    pools_total: BigInt(input.pools_total),
-    min_share: BigInt(input.min_share),
-    fresh: mapOf(input.fresh),
-    carry_in: mapOf(input.carry_in),
-    addressed: input.addressed === null ? null : new Set(input.addressed),
-  });
+};
+const mapOf = (entries: Held[]) => new Map(entries.map((entry) => [credential(entry.credential), BigInt(entry.amount)]));
+const choiceOf = (input: Selecting): Choice => ({
+  max_leaves: input.max_leaves,
+  pool_leaves: input.pool_leaves,
+  period_cap: BigInt(input.period_cap),
+  pools_total: BigInt(input.pools_total),
+  min_share: BigInt(input.min_share),
+  fresh: mapOf(input.fresh),
+  carry_in: mapOf(input.carry_in),
+  addressed: input.addressed === null ? null : new Set(input.addressed),
+});
+const amountOf = (entries: Held[]) => entries.reduce((sum, entry) => sum + BigInt(entry.amount), 0n);
+
+export function select(input: Selecting) {
+  const chosen = delegatorLeaves(choiceOf(input));
   return { ...chosen, carry_digest: carryDigest(chosen.carry) };
 }
 
-export type Certificate = { kind: number; credential: string; pool_id: string };
-export type DelegationTx = { position: Position; time_ms: string; certificates: Certificate[]; inputs: { address: string; lovelace: string }[] };
-const DELEGATING = new Set([2, 10, 11, 13]);
-
-// INT-1 and INT-2: the interim address of a credential, or null.
-export function interimAddress(input: {
-  credential: string;
-  network_id: number;
-  snapshot_time_ms: string;
-  paying_pools: string[];
-  transactions: DelegationTx[];
-}): { address: string | null } {
-  const c = credential(input.credential);
-  if (!c.startsWith("01")) return { address: null };
-  const latest = input.transactions
-    .filter((tx) =>
-      BigInt(tx.time_ms) <= BigInt(input.snapshot_time_ms) &&
-      tx.certificates.some((cert) => DELEGATING.has(cert.kind) && cert.credential === c && input.paying_pools.includes(cert.pool_id)))
-    .sort((a, b) => compare(a.position, b.position))
-    .at(-1);
-  if (latest === undefined) return { address: null };
-  const header = be(BigInt(input.network_id), 1);
-  let best: { address: string; lovelace: bigint } | null = null;
-  for (const spent of latest.inputs) {
-    const kept = isHex(spent.address, 57) && spent.address.startsWith(header) && spent.address.slice(58) === c.slice(2);
-    if (kept && (best === null || BigInt(spent.lovelace) > best.lovelace)) best = { address: spent.address, lovelace: BigInt(spent.lovelace) };
-  }
-  return { address: best === null ? null : best.address };
+// DLG-12: the same fresh shares for `count` periods, each period's carry the next one's carry in.
+export function periods(input: Selecting & { count: number }) {
+  let carryIn = input.carry_in;
+  const each = Array.from({ length: input.count }, () => {
+    const chosen = delegatorLeaves(choiceOf({ ...input, carry_in: carryIn }));
+    carryIn = chosen.carry;
+    return { leaves: chosen.leaves.length, paid: amountOf(chosen.leaves).toString(), carry: amountOf(chosen.carry).toString() };
+  });
+  return {
+    periods: each,
+    earned: (amountOf(input.fresh) * BigInt(input.count)).toString(),
+    paid: each.reduce((sum, p) => sum + BigInt(p.paid), 0n).toString(),
+    carried: amountOf(carryIn).toString(),
+  };
 }
+

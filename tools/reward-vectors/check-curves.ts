@@ -4,7 +4,9 @@
 // runs on projective Edwards coordinates, a Keccak on 64-bit lanes and
 // windowed tables, where the generator uses extended coordinates.
 
+import { createPublicKey, verify } from "node:crypto";
 import { blake2b } from "./blake2b.ts";
+import { bytes } from "./check-encoding.ts";
 
 export type Verdict = { valid: true } | { valid: false; refused_by: string };
 const refused = (step: string): Verdict => ({ valid: false, refused_by: step });
@@ -345,4 +347,51 @@ export function sr25519Verdict(input: { public_key: string; message: string; sig
   const k = fromLeHex(Buffer.from(challenge(d, "sign:c", 64)).toString("hex")) % E_L;
   const r = edAdd(tableMultiply(BASE_TABLE, s), tableMultiply(negatedKey, k));
   return ristrettoToHex(r) === signature.slice(0, 64) ? { valid: true } : refused("equation");
+}
+
+// HSH-4. The field prime, the group order, and the eight encodings of the
+// points whose order divides 8.
+const FIELD_PRIME = (1n << 255n) - 19n;
+const GROUP_ORDER = (1n << 252n) + 27742317777372353535851937790883648493n;
+const SMALL_ORDER_POINTS = [
+  "0100000000000000000000000000000000000000000000000000000000000000",
+  `ec${"ff".repeat(30)}7f`,
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000080",
+  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+];
+
+function pointDefect(point: string): "encoding" | "order" | null {
+  const value = fromLeHex(point);
+  const y = value & ((1n << 255n) - 1n);
+  if (y >= FIELD_PRIME) return "encoding";
+  if (value >> 255n === 1n && (y === 1n || y === FIELD_PRIME - 1n)) return "encoding";
+  return SMALL_ORDER_POINTS.includes(point) ? "order" : null;
+}
+
+// node:crypto throws on a key it cannot import; such a key verifies nothing.
+function opensslVerifies(vkey: string, message: string, signature: string): boolean {
+  try {
+    const key = createPublicKey({ key: Buffer.from("302a300506032b6570032100" + vkey, "hex"), format: "der", type: "spki" });
+    return verify(null, Buffer.from(message, "hex"), key, Buffer.from(signature, "hex"));
+  } catch (error) {
+    if (error instanceof Error) return false;
+    throw error;
+  }
+}
+
+export function strictEd25519(input: { vkey: string; message: string; signature: string }) {
+  const vkey = bytes(input.vkey, 32);
+  const signature = bytes(input.signature, 64);
+  const refusedBy = (step: string) => ({ valid: false, refused_by: step });
+  if (fromLeHex(signature.slice(64)) >= GROUP_ORDER) return refusedBy("s-range");
+  const key = pointDefect(vkey);
+  if (key !== null) return refusedBy(`key-${key}`);
+  const r = pointDefect(signature.slice(0, 64));
+  if (r !== null) return refusedBy(`r-${r}`);
+  if (!opensslVerifies(vkey, bytes(input.message, input.message.length / 2), signature)) return refusedBy("equation");
+  return { valid: true };
 }

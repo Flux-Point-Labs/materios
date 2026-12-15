@@ -490,9 +490,64 @@ test("TRM-8 and TRM-10: at one period and sequence the earliest position wins, s
   const late = resolved("signed for q and landed in q + 1, it is refused and the earlier terms stand");
   assert.deepEqual(late.expected.verdicts[1], { valid: false, refused_by: "period" });
   assert.equal(late.expected.declaration, 0);
-  const again = resolved("signed again for q + 1, the new terms apply two periods after they land");
+  const again = resolved("signed again for q + 1, the new terms apply three epochs after they land");
   assert.equal(again.expected.declaration, 2);
-  assert.equal(again.expected.verdicts[2].landing + 2, again.input.period);
+  assert.equal(again.expected.verdicts[2].epoch + 3, firstBlockEpoch(again));
+});
+
+test("TRM-8: terms apply from the first period whose first block is three Cardano epochs after the declaration, so a delegator who leaves at once is never trapped", () => {
+  const notYet = named("terms.json", "resolve: margin 10000 one second before T_p, just after an epoch boundary: p + 2 keeps the old terms");
+  const applies = named("terms.json", "resolve: margin 10000 one second before T_p, just after an epoch boundary: in force from p + 4");
+  for (const vector of [notYet, applies]) {
+    const [output] = vector.input.outputs;
+    const landing = vector.expected.verdicts[0].landing;
+    assert.equal(BigInt(output.time_ms), BigInt(vector.input.snapshot_times[landing]) - 1000n);
+    const e = vector.expected.verdicts[0].epoch;
+    assert.equal(e, epochAt(BigInt(output.time_ms), vector.input.clock));
+    assert.ok(epochAt(BigInt(output.time_ms) - 12_000n, vector.input.clock) < e, "an epoch boundary lies just before the declaration");
+  }
+  assert.equal(notYet.input.period, notYet.expected.verdicts[0].landing + 2);
+  assert.equal(notYet.expected.declaration, null);
+  assert.ok(firstBlockEpoch(notYet) < notYet.expected.verdicts[0].epoch + 3);
+  assert.equal(applies.input.period, applies.expected.verdicts[0].landing + 4);
+  assert.equal(applies.expected.declaration, 0);
+  assert.equal(firstBlockEpoch(applies), applies.expected.verdicts[0].epoch + 3);
+});
+
+test("TRM-6 and TRM-7: a declaration is bound to the registrations it verified against and stops counting once they are spent", () => {
+  const restore = named("terms.json", "resolve: a stolen key's margin 10000 at the greatest sequence stops counting once the operator rotates and restores");
+  const [thief, operator] = restore.expected.verdicts;
+  assert.equal(thief.sequence, 2 ** 32 - 1);
+  assert.equal(operator.sequence, 2 ** 32 - 1);
+  assert.equal(thief.valid && operator.valid, true);
+  assert.ok(BigInt(thief.ends_ms) <= BigInt(restore.input.snapshot_times[restore.input.period]));
+  assert.equal(operator.ends_ms, null);
+  assert.deepEqual([restore.expected.value, restore.expected.declaration], ["250", 1]);
+  const spentBy = named("terms.json", "in force: a declaration whose registration was spent at or before the period's snapshot no longer counts");
+  assert.equal(spentBy.expected.declaration, 0);
+  assert.equal(named("terms.json", "in force: a registration spent after the period's snapshot still counts").expected.declaration, 1);
+  const sameSpent = named("terms.json", "declaration: a registration spent in the declaration's own transaction still binds it");
+  assert.equal(sameSpent.expected.valid, true);
+  assert.equal(sameSpent.expected.ends_ms, sameSpent.input.declaration.time_ms);
+  assert.equal(named("terms.json", "declaration: a registration created in the declaration's own transaction does not bind it").expected.refused_by, "not-registered");
+});
+
+test("BLD-17: the declaration window opens after T_{q-1} and closes by a bound from the finalized head that holds after missed slots", () => {
+  const window = (name: string) => named("terms.json", `window: ${name}`);
+  const plain = window("no missed slots: the window closes at the slot of the period's last block");
+  const slotOfLast = BigInt(plain.input.finalized_slot) + BigInt(plain.input.last_block - plain.input.finalized_number);
+  assert.equal(BigInt(plain.expected.hi_ms), slotOfLast * 6000n);
+  assert.equal(BigInt(plain.expected.lo_ms), BigInt(plain.input.previous_snapshot_ms) + 1n);
+  const missed = window("155 329 missed slots, as preprod had on 2026-12-15: the window still opens");
+  const blockOneSlot = BigInt(missed.input.finalized_slot) - BigInt(missed.input.finalized_number - 1) - 155_329n;
+  const chainStartBound = (blockOneSlot - 1n + BigInt(missed.input.last_block)) * 6000n;
+  assert.ok(chainStartBound < BigInt(missed.input.now_ms), "the bound from chain_start_ms is already past");
+  assert.ok(BigInt(missed.expected.hi_ms) > BigInt(missed.input.now_ms));
+  for (const name of [
+    "a finalized head past the period's last block, with a clock a minute behind it: the period has ended",
+    "the previous period not yet finalized: there is no lower bound",
+    "finality stalled: the bound is already past",
+  ]) assert.deepEqual(window(name).expected, { refused: "no-window" }, name);
 });
 
 test("ENC-19: the terms address is the enterprise address of a native script no transaction can satisfy", () => {
@@ -505,16 +560,24 @@ test("ENC-19: the terms address is the enterprise address of a native script no 
   }
 });
 
-test("TRM-4, TRM-6 and TRM-8: a declaration lands in the first period whose snapshot holds it, and governs two periods later", () => {
+const epochAt = (ms: bigint, clock: { cardano_first_epoch: number; cardano_first_epoch_ms: string; cardano_epoch_ms: string }) =>
+  clock.cardano_first_epoch + Number((ms - BigInt(clock.cardano_first_epoch_ms)) / BigInt(clock.cardano_epoch_ms));
+const firstBlockEpoch = (vector: any) => epochAt(BigInt(vector.input.first_block_slot) * 6000n, vector.input.clock);
+
+test("TRM-4, TRM-6 and TRM-8: a declaration lands in the first period whose snapshot holds it, in the Cardano epoch of its block", () => {
+  const bignum = named("terms.json", "declaration: a value encoded as a CBOR bignum is the same declaration");
+  assert.ok(bignum.input.declaration.datum.cbor.includes("c242"));
+  assert.deepEqual([bignum.expected.valid, bignum.expected.value], [true, "400"]);
   const atBoundary = named("terms.json", "declaration: one that lands exactly at the snapshot time of its period");
   assert.equal(atBoundary.input.declaration.time_ms, atBoundary.input.snapshot_times[atBoundary.expected.landing]);
-  assert.equal(atBoundary.expected.effective, atBoundary.expected.landing + 2);
+  assert.equal(atBoundary.expected.epoch, epochAt(BigInt(atBoundary.input.declaration.time_ms), atBoundary.input.clock));
   assert.equal(named("terms.json", "declaration: one millisecond late, it lands in the next period and names the wrong one").expected.refused_by, "period");
   const steps = new Set(load("terms.json").map((vector: any) => vector.expected.refused_by));
   for (const step of ["datum", "mode", "value-range", "period", "signature", "not-registered"]) assert.ok(steps.has(step), step);
   assert.equal(named("terms.json", "declaration: a high-s signature is valid").expected.valid, true);
-  assert.equal(named("terms.json", "in force: a declaration that landed one period ago does not apply yet").expected.declaration, null);
-  assert.equal(named("terms.json", "in force: a declaration that landed two periods ago applies").expected.declaration, 0);
+  assert.equal(named("terms.json", "in force: a declaration from two epochs before the period's first block does not apply yet").expected.declaration, null);
+  assert.equal(named("terms.json", "in force: a declaration from three epochs before the period's first block applies").expected.declaration, 0);
+  assert.equal(named("terms.json", "declaration: a sequence past u32 is not a terms datum").expected.refused_by, "datum");
   assert.equal(named("terms.json", "in force: in one period the greater sequence wins over the later position").expected.declaration, 0);
   assert.equal(named("terms.json", "in force: equal sequences, the earliest position wins").expected.declaration, 0);
 });
@@ -542,6 +605,16 @@ test("DLG-5 to DLG-7: one exact floor per credential, stakeless epochs and dust 
     for (const entry of epoch.stake) perBlock += BigInt(epoch.blocks) * ((delegated * BigInt(entry.amount)) / (total * BigInt(blocks)));
   }
   assert.ok(perBlock < shares, "flooring each block pays less");
+  const halves = named("delegators.json", "split: two epochs whose fractions add up to a whole unit: the credential gets it");
+  const halvesBlocks = halves.input.epochs.reduce((sum: number, epoch: { blocks: number }) => sum + epoch.blocks, 0);
+  const halvesDelegated = BigInt(halves.input.amount) - BigInt(halves.expected.fee);
+  const holder = halves.expected.shares[0];
+  const perEpoch = halves.input.epochs.reduce((sum: bigint, epoch: { blocks: number; stake: { credential: string; amount: string }[] }) => {
+    const total = epoch.stake.reduce((all, entry) => all + BigInt(entry.amount), 0n);
+    const own = BigInt(epoch.stake.find((entry) => entry.credential === holder.credential)!.amount);
+    return sum + (halvesDelegated * BigInt(epoch.blocks) * own) / (total * BigInt(halvesBlocks));
+  }, 0n);
+  assert.equal(BigInt(holder.amount), perEpoch + 1n, "flooring each epoch pays one unit less");
   const stakeless = named("delegators.json", "split: blocks in an epoch with no active stake stay in the pool leaf");
   assert.ok(stakeless.input.epochs.some((epoch: { stake: unknown[] }) => epoch.stake.length === 0));
   assert.ok(BigInt(stakeless.expected.pool_leaf) > BigInt(stakeless.expected.fee));
@@ -560,6 +633,58 @@ test("DLG-9 to DLG-11: delegator leaves fit MAX_LEAVES and the cap, and what doe
   const slots = named("delegators.json", "select: with one slot left the largest debt is paid and the rest carried");
   assert.equal(slots.expected.leaves.length, 1);
   assert.equal(named("delegators.json", "select: interim, a credential with no address is carried whatever it is owed").expected.leaves.length, 0);
+
+  const amountOf = (vector: any, credential: string) => vector.expected.leaves.find((leaf: { credential: string }) => leaf.credential === credential)?.amount;
+  const funded = named("delegators.json", "select: a candidate without a slot funds the release of one with a slot");
+  const [slotted, waiting] = [funded.input.carry_in[0].credential, funded.input.fresh.find((f: any) => f.credential !== funded.input.carry_in[0].credential)];
+  assert.equal(funded.input.period_cap, funded.input.pools_total);
+  assert.equal(amountOf(funded, slotted), (BigInt(funded.input.fresh.find((f: any) => f.credential === slotted).amount) + BigInt(waiting.amount)).toString());
+  assert.equal(amountOf(funded, waiting.credential), undefined);
+
+  const lent = named("delegators.json", "select: a credential with a slot and no leaf lends its fresh share to the next release");
+  assert.equal(lent.expected.leaves.length, 1);
+  const lender = lent.input.fresh.find((f: any) => amountOf(lent, f.credential) === undefined);
+  const borrower = lent.expected.leaves[0];
+  const carriedIn = BigInt(lent.input.carry_in.find((c: any) => c.credential === borrower.credential).amount);
+  assert.ok(BigInt(lender.amount) >= carriedIn);
+  assert.equal(BigInt(borrower.amount), BigInt(lent.input.fresh.find((f: any) => f.credential === borrower.credential).amount) + carriedIn);
+
+  const shared = named("delegators.json", "select: two releases share one budget");
+  const room = BigInt(shared.input.period_cap) - BigInt(shared.input.pools_total);
+  const released = shared.expected.leaves.reduce((sum: bigint, leaf: any) =>
+    sum + BigInt(leaf.amount) - BigInt(shared.input.fresh.find((f: any) => f.credential === leaf.credential).amount), 0n);
+  assert.equal(released, room);
+  assert.ok(shared.input.carry_in.reduce((sum: bigint, c: any) => sum + BigInt(c.amount), 0n) > room);
+});
+
+test("DLG-12: over many periods each credential is paid at most what it earned, the room drains the carry, and the limits are pinned", () => {
+  const runs = load("delegators.json").filter((vector: any) => vector.input.op === "periods");
+  assert.ok(runs.length >= 5);
+  const sum = (list: { amount: string }[]) => list.reduce((total, entry) => total + BigInt(entry.amount), 0n);
+  for (const { name, input, expected } of runs) {
+    assert.equal(expected.periods.length, input.count, name);
+    assert.equal(BigInt(expected.earned), sum(input.fresh) * BigInt(input.count), name);
+    assert.equal(BigInt(expected.paid), expected.periods.reduce((total: bigint, p: any) => total + BigInt(p.paid), 0n), name);
+    assert.equal(sum(input.carry_in) + BigInt(expected.earned), BigInt(expected.paid) + BigInt(expected.carried), name);
+    let carried = sum(input.carry_in);
+    for (const p of expected.periods) {
+      carried += sum(input.fresh) - BigInt(p.paid);
+      assert.equal(BigInt(p.carry), carried, name);
+    }
+  }
+  const run = (name: string) => named("delegators.json", `periods: ${name}`);
+  const stuck = run("a share below min_share with no room under the cap is never paid");
+  assert.equal(stuck.expected.paid, "0");
+  const roomy = run("the same share with room under the cap is paid once it reaches min_share");
+  assert.ok(BigInt(roomy.expected.paid) > 0n && BigInt(roomy.expected.carried) < BigInt(roomy.input.min_share));
+  const crowded = run("more candidates than slots and no room: the carry stops growing");
+  const carries = crowded.expected.periods.map((p: any) => BigInt(p.carry));
+  assert.ok(carries.every((c: bigint) => c === carries[1]));
+  const draining = run("a backlog drains by the room under the cap");
+  const room = BigInt(draining.input.period_cap) - BigInt(draining.input.pools_total);
+  draining.expected.periods.slice(1).forEach((p: any, i: number) => assert.equal(BigInt(draining.expected.periods[i].carry) - BigInt(p.carry), room));
+  const waiting = run("a credential that stopped earning waits while every slot goes to a larger debt");
+  assert.ok(waiting.expected.periods.every((p: any) => BigInt(p.carry) === sum(waiting.input.carry_in)));
 });
 
 test("DCL-2 and DCL-3: a delegator claim needs a withdrawal from its credential, and no claim pays a leaf of the other kind", () => {
@@ -574,13 +699,39 @@ test("DCL-2 and DCL-3: a delegator claim needs a withdrawal from its credential,
   assert.ok(load("plutus-data.json").some((vector: any) => vector.input.type === "terms-datum"));
 });
 
-test("INT-2: the interim address is the richest base-address input of the latest delegation to a paying pool", () => {
-  const address = (name: string) => named("delegators.json", `interim address: ${name}`).expected.address;
-  assert.equal(address("a script credential has none"), null);
-  assert.equal(address("a delegation funded from an exchange has none"), null);
-  assert.equal(address("a delegation after the snapshot is not read"), address("the latest delegation to a pool with a share"));
-  const tie = named("delegators.json", "interim address: between equal inputs the first wins");
-  assert.equal(tie.expected.address, tie.input.transactions.at(-1).inputs[0].address);
+test("INT-2 and ENC-20 to ENC-22: a payout address is declared in a message the stake key signs, and no transaction input stands for one", () => {
+  const payout = (name: string) => named("delegators.json", `payout: ${name}`);
+  assert.equal(payout("no declaration: the credential has no payout address").expected.address, null);
+  const declared = payout("a declaration signed by the stake key names the payout address");
+  assert.deepEqual([declared.expected.verdicts[0].valid, declared.expected.address], [true, declared.expected.verdicts[0].address]);
+  const sponsor = payout("a sponsor-built delegation transaction: the stake key's witness over its body is no payout signature");
+  assert.deepEqual(sponsor.expected.verdicts[0], { valid: false, refused_by: "signature" });
+  assert.equal(sponsor.expected.address, null);
+  assert.equal(payout("a sponsor's output naming its own address under its own key").expected.verdicts[0].refused_by, "key");
+  const replay = payout("an older sequence copied after a newer one: the newer address stands");
+  assert.equal(replay.input.outputs[2].datum.cbor, replay.input.outputs[0].datum.cbor);
+  assert.deepEqual([replay.expected.declaration, replay.expected.address], [1, replay.expected.verdicts[1].address]);
+  const tie = payout("a copy of the declaration in force changes nothing");
+  assert.equal(tie.expected.declaration, 0);
+  assert.equal(payout("a declaration after the snapshot is not read yet").expected.declaration, 0);
+  for (const [name, step] of [
+    ["a script credential cannot sign", "credential"],
+    ["an address on another network", "address"],
+    ["a script payment address", "address"],
+    ["signed for another chain", "signature"],
+    ["a datum of another shape", "datum"],
+    ["a datum by hash is not read", "datum"],
+  ]) assert.equal(payout(name).expected.verdicts[0].refused_by, step, name);
+  assert.equal(payout("an enterprise address").expected.verdicts[0].valid, true);
+
+  const message = named("delegators.json", "payout message: a base address, as CIP-30 signData signs it with the reward address");
+  const bstr = (hex: string) => (hex.length / 2 < 24 ? (0x40 + hex.length / 2).toString(16) : `58${(hex.length / 2).toString(16).padStart(2, "0")}`) + hex;
+  assert.equal(message.expected.signed, `846a${Buffer.from("Signature1").toString("hex")}${bstr(message.input.protected)}40${bstr(message.expected.message)}`);
+  assert.ok(message.expected.message.startsWith(Buffer.from("MATERIOS-REWARD-PAYOUT-v1").toString("hex") + message.input.genesis_hash + message.input.credential));
+  const terms = named("terms.json", "address: the vectors' chain on the test networks");
+  const board = named("delegators.json", "payout address: the vectors' chain on the test networks");
+  assert.notEqual(board.expected.address, terms.expected.address);
+  assert.equal(board.expected.script, `8201828200581c${board.expected.tag}820280`);
 });
 
 test("STM-5, STM-13 and ANC-1: statements carry the pool split and the carry, and the anchor is version 3", () => {
@@ -605,4 +756,6 @@ test("DIF-1 and section 18: the synthetic period pays delegators across two Card
   assert.equal(statement.evidence.payouts.length, statement.leaves.filter((leaf: { kind: number }) => leaf.kind === 2).length);
   assert.ok(new Set(statement.evidence.stake.map((entry: { epoch: number }) => entry.epoch)).size >= 2);
   assert.ok(statement.evidence.stake.some((entry: { active_stake: string }) => entry.active_stake === "0"));
+  assert.ok(fixture.input.cardano.payouts.length > 0);
+  assert.ok(statement.carry.some((entry: { credential: string }) => entry.credential.startsWith("01")), "a key credential with no payout declaration is carried");
 });

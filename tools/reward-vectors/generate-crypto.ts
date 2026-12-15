@@ -4,6 +4,8 @@
 // recovery. Everything is bigint arithmetic, so the generator can sign with
 // chosen scalars and decide validity itself. The checker does not import it.
 
+import { createHash } from "node:crypto";
+
 export const FP = (1n << 255n) - 19n;
 export const ORDER = (1n << 252n) + 27742317777372353535851937790883648493n;
 export type Point = { x: bigint; y: bigint; z: bigint; t: bigint };
@@ -365,6 +367,36 @@ export function sr25519Verdict(publicKey: Buffer, message: Uint8Array, signature
 }
 
 // secp256k1 in affine coordinates; null is the point at infinity.
+export const sha512 = (...parts: Buffer[]) => createHash("sha512").update(Buffer.concat(parts)).digest();
+export const challenge = (r: Buffer, vkey: Buffer, message: Buffer) => littleEndian(sha512(r, vkey, message)) % ORDER;
+
+export type Signed = { vkey: string; message: string; signature: string };
+
+// HSH-4: strict Ed25519, the first failing step; and whether ZIP-215's cofactored equation accepts.
+export function ed25519Verdicts(s: Signed) {
+  const [vkey, message, signature] = [s.vkey, s.message, s.signature].map((h) => Buffer.from(h, "hex"));
+  const scalar = littleEndian(signature.subarray(32));
+  const key = decodePoint(vkey);
+  const r = decodePoint(signature.subarray(0, 32));
+  const smallOrder = (p: Point) => samePoint(multiply(8n, p), IDENTITY);
+  const difference = key === null || r === null ? null : addPoints(
+    multiply(scalar, BASE),
+    negate(addPoints(r.point, multiply(challenge(signature.subarray(0, 32), vkey, message), key.point))),
+  );
+  const refusedBy =
+    scalar >= ORDER ? "s-range"
+    : key !== null && !key.canonical ? "key-encoding"
+    : key !== null && smallOrder(key.point) ? "key-order"
+    : r !== null && !r.canonical ? "r-encoding"
+    : r !== null && smallOrder(r.point) ? "r-order"
+    : difference === null || !samePoint(difference, IDENTITY) ? "equation"
+    : null;
+  return {
+    strict: refusedBy === null ? { valid: true } : { valid: false, refused_by: refusedBy },
+    zip215: scalar < ORDER && difference !== null && smallOrder(difference),
+  };
+}
+
 export const SECP_P = (1n << 256n) - (1n << 32n) - 977n;
 export const SECP_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 type Affine = { x: bigint; y: bigint } | null;

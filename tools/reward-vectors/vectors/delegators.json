@@ -541,6 +541,64 @@
     }
   },
   {
+    "name": "split: two epochs whose fractions add up to a whole unit: the credential gets it",
+    "input": {
+      "op": "split",
+      "amount": "1002",
+      "terms": {
+        "mode": 1,
+        "value": "100"
+      },
+      "epochs": [
+        {
+          "epoch": 700,
+          "blocks": 1,
+          "stake": [
+            {
+              "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+              "amount": "1"
+            },
+            {
+              "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+              "amount": "1"
+            }
+          ],
+          "certified": "2"
+        },
+        {
+          "epoch": 701,
+          "blocks": 1,
+          "stake": [
+            {
+              "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+              "amount": "1"
+            },
+            {
+              "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+              "amount": "1"
+            }
+          ],
+          "certified": "2"
+        }
+      ]
+    },
+    "expected": {
+      "fee": "100",
+      "delegated": "902",
+      "pool_leaf": "100",
+      "shares": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "451"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "451"
+        }
+      ]
+    }
+  },
+  {
     "name": "split: mainnet sizes are exact past 64 bits",
     "input": {
       "op": "split",
@@ -1117,6 +1175,476 @@
     }
   },
   {
+    "name": "select: a candidate without a slot funds the release of one with a slot",
+    "input": {
+      "op": "select",
+      "max_leaves": 4,
+      "pool_leaves": 3,
+      "period_cap": "1000000000",
+      "pools_total": "1000000000",
+      "min_share": "1000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "1000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "5000"
+        }
+      ],
+      "carry_in": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "8000"
+        }
+      ],
+      "addressed": null
+    },
+    "expected": {
+      "leaves": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "6000"
+        }
+      ],
+      "carry": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "3000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "5000"
+        }
+      ],
+      "carry_digest": "b70f797e5e9e2a3f3361fb0b1a52bddc729f4be5727bb9690923bb8515204268"
+    }
+  },
+  {
+    "name": "select: a credential with a slot and no leaf lends its fresh share to the next release",
+    "input": {
+      "op": "select",
+      "max_leaves": 5,
+      "pool_leaves": 3,
+      "period_cap": "1000000000",
+      "pools_total": "1000000000",
+      "min_share": "1000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "600"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "1000"
+        }
+      ],
+      "carry_in": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "9000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "500"
+        }
+      ],
+      "addressed": null
+    },
+    "expected": {
+      "leaves": [
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "1500"
+        }
+      ],
+      "carry": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "9600"
+        }
+      ],
+      "carry_digest": "bc5474f7538d278908abfd39e6a72537acf48c735d303e48b82240d2c79378b2"
+    }
+  },
+  {
+    "name": "select: two releases share one budget",
+    "input": {
+      "op": "select",
+      "max_leaves": 1024,
+      "pool_leaves": 3,
+      "period_cap": "1000000000",
+      "pools_total": "999996000",
+      "min_share": "1000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "5000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "5000"
+        }
+      ],
+      "carry_in": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "3000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "3000"
+        }
+      ],
+      "addressed": null
+    },
+    "expected": {
+      "leaves": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "8000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "6000"
+        }
+      ],
+      "carry": [
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "2000"
+        }
+      ],
+      "carry_digest": "b404cd4c574dcf2bda3c79ef6b5c8be819a5007cc7b80a60a9b214a88e1f9de9"
+    }
+  },
+  {
+    "name": "periods: a share below min_share with no room under the cap is never paid",
+    "input": {
+      "op": "periods",
+      "max_leaves": 1024,
+      "pool_leaves": 1,
+      "period_cap": "1000000000",
+      "pools_total": "1000000000",
+      "min_share": "10000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "6000"
+        }
+      ],
+      "carry_in": [],
+      "addressed": null,
+      "count": 6
+    },
+    "expected": {
+      "periods": [
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "6000"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "12000"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "18000"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "24000"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "30000"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "36000"
+        }
+      ],
+      "earned": "36000",
+      "paid": "0",
+      "carried": "36000"
+    }
+  },
+  {
+    "name": "periods: the same share with room under the cap is paid once it reaches min_share",
+    "input": {
+      "op": "periods",
+      "max_leaves": 1024,
+      "pool_leaves": 1,
+      "period_cap": "1200000000",
+      "pools_total": "1000000000",
+      "min_share": "10000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "6000"
+        }
+      ],
+      "carry_in": [],
+      "addressed": null,
+      "count": 6
+    },
+    "expected": {
+      "periods": [
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "6000"
+        },
+        {
+          "leaves": 1,
+          "paid": "12000",
+          "carry": "0"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "6000"
+        },
+        {
+          "leaves": 1,
+          "paid": "12000",
+          "carry": "0"
+        },
+        {
+          "leaves": 0,
+          "paid": "0",
+          "carry": "6000"
+        },
+        {
+          "leaves": 1,
+          "paid": "12000",
+          "carry": "0"
+        }
+      ],
+      "earned": "36000",
+      "paid": "36000",
+      "carried": "0"
+    }
+  },
+  {
+    "name": "periods: more candidates than slots and no room: the carry stops growing",
+    "input": {
+      "op": "periods",
+      "max_leaves": 4,
+      "pool_leaves": 1,
+      "period_cap": "1000000000",
+      "pools_total": "1000000000",
+      "min_share": "10000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "100000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "100000"
+        },
+        {
+          "credential": "01c0be08547d8af0deb9c0fdc55dc66c554325d5a326893cde817f5f40",
+          "amount": "100000"
+        },
+        {
+          "credential": "014df4dad7c4bee9937116e8f49eb6db0b941283bb13e04496bdad9950",
+          "amount": "100000"
+        },
+        {
+          "credential": "01c30f3e8b6d830165b8a8d34315e086646f6abae94d5097aeefde8b3d",
+          "amount": "100000"
+        }
+      ],
+      "carry_in": [],
+      "addressed": null,
+      "count": 6
+    },
+    "expected": {
+      "periods": [
+        {
+          "leaves": 3,
+          "paid": "300000",
+          "carry": "200000"
+        },
+        {
+          "leaves": 3,
+          "paid": "500000",
+          "carry": "200000"
+        },
+        {
+          "leaves": 3,
+          "paid": "500000",
+          "carry": "200000"
+        },
+        {
+          "leaves": 3,
+          "paid": "500000",
+          "carry": "200000"
+        },
+        {
+          "leaves": 3,
+          "paid": "500000",
+          "carry": "200000"
+        },
+        {
+          "leaves": 3,
+          "paid": "500000",
+          "carry": "200000"
+        }
+      ],
+      "earned": "3000000",
+      "paid": "2800000",
+      "carried": "200000"
+    }
+  },
+  {
+    "name": "periods: a backlog drains by the room under the cap",
+    "input": {
+      "op": "periods",
+      "max_leaves": 4,
+      "pool_leaves": 1,
+      "period_cap": "1000050000",
+      "pools_total": "1000000000",
+      "min_share": "10000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "100000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "100000"
+        },
+        {
+          "credential": "01c0be08547d8af0deb9c0fdc55dc66c554325d5a326893cde817f5f40",
+          "amount": "100000"
+        },
+        {
+          "credential": "014df4dad7c4bee9937116e8f49eb6db0b941283bb13e04496bdad9950",
+          "amount": "100000"
+        },
+        {
+          "credential": "01c30f3e8b6d830165b8a8d34315e086646f6abae94d5097aeefde8b3d",
+          "amount": "100000"
+        }
+      ],
+      "carry_in": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "1000000"
+        },
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "1000000"
+        },
+        {
+          "credential": "01c0be08547d8af0deb9c0fdc55dc66c554325d5a326893cde817f5f40",
+          "amount": "1000000"
+        }
+      ],
+      "addressed": null,
+      "count": 6
+    },
+    "expected": {
+      "periods": [
+        {
+          "leaves": 3,
+          "paid": "550000",
+          "carry": "2950000"
+        },
+        {
+          "leaves": 3,
+          "paid": "550000",
+          "carry": "2900000"
+        },
+        {
+          "leaves": 3,
+          "paid": "550000",
+          "carry": "2850000"
+        },
+        {
+          "leaves": 3,
+          "paid": "550000",
+          "carry": "2800000"
+        },
+        {
+          "leaves": 3,
+          "paid": "550000",
+          "carry": "2750000"
+        },
+        {
+          "leaves": 3,
+          "paid": "550000",
+          "carry": "2700000"
+        }
+      ],
+      "earned": "3000000",
+      "paid": "3300000",
+      "carried": "2700000"
+    }
+  },
+  {
+    "name": "periods: a credential that stopped earning waits while every slot goes to a larger debt",
+    "input": {
+      "op": "periods",
+      "max_leaves": 2,
+      "pool_leaves": 1,
+      "period_cap": "1000000000",
+      "pools_total": "900000000",
+      "min_share": "10000",
+      "fresh": [
+        {
+          "credential": "012b6b974331db3bf51d637b9e6276b7c20e0ebcb25703cefe8fc15604",
+          "amount": "100000"
+        }
+      ],
+      "carry_in": [
+        {
+          "credential": "0145b175d62624aa55245a2edbe4fb296b76501cae71e9791da54cc434",
+          "amount": "50000"
+        }
+      ],
+      "addressed": null,
+      "count": 4
+    },
+    "expected": {
+      "periods": [
+        {
+          "leaves": 1,
+          "paid": "100000",
+          "carry": "50000"
+        },
+        {
+          "leaves": 1,
+          "paid": "100000",
+          "carry": "50000"
+        },
+        {
+          "leaves": 1,
+          "paid": "100000",
+          "carry": "50000"
+        },
+        {
+          "leaves": 1,
+          "paid": "100000",
+          "carry": "50000"
+        }
+      ],
+      "earned": "400000",
+      "paid": "400000",
+      "carried": "50000"
+    }
+  },
+  {
     "name": "select: a carry past MAX_AMOUNT has no encoding",
     "input": {
       "op": "select",
@@ -1207,667 +1735,600 @@
     }
   },
   {
-    "name": "interim address: the latest delegation to a pool with a share",
+    "name": "payout address: the vectors' chain on the test networks",
     "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
+      "op": "payout-address",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0
+    },
+    "expected": {
+      "tag": "1c08bfa00b3ec8855ef324e634501802c6715ab95ee71a09951e318e",
+      "script": "8201828200581c1c08bfa00b3ec8855ef324e634501802c6715ab95ee71a09951e318e820280",
+      "script_hash": "3ecdfabb2d18ec297befe82e5814ff7c8073d5c9b5809f1e12eb2fd1",
+      "address": "703ecdfabb2d18ec297befe82e5814ff7c8073d5c9b5809f1e12eb2fd1"
+    }
+  },
+  {
+    "name": "payout address: the vectors' chain on mainnet",
+    "input": {
+      "op": "payout-address",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 1
+    },
+    "expected": {
+      "tag": "1c08bfa00b3ec8855ef324e634501802c6715ab95ee71a09951e318e",
+      "script": "8201828200581c1c08bfa00b3ec8855ef324e634501802c6715ab95ee71a09951e318e820280",
+      "script_hash": "3ecdfabb2d18ec297befe82e5814ff7c8073d5c9b5809f1e12eb2fd1",
+      "address": "713ecdfabb2d18ec297befe82e5814ff7c8073d5c9b5809f1e12eb2fd1"
+    }
+  },
+  {
+    "name": "payout message: a base address, as CIP-30 signData signs it with the reward address",
+    "input": {
+      "op": "payout-message",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "sequence": 1,
+      "protected": "a201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
+    },
+    "expected": {
+      "message": "4d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a43900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a400000001",
+      "signed": "846a5369676e617475726531582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a44058944d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a43900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a400000001"
+    }
+  },
+  {
+    "name": "payout message: an enterprise address at the greatest sequence",
+    "input": {
+      "op": "payout-message",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "address": "60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa0",
+      "sequence": 4294967295,
+      "protected": "a201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
+    },
+    "expected": {
+      "message": "4d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a41d60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa0ffffffff",
+      "signed": "846a5369676e617475726531582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a44058784d41544552494f532d5245574152442d5041594f55542d7631e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a41d60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa0ffffffff"
+    }
+  },
+  {
+    "name": "payout: no declaration: the credential has no payout address",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
       "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": []
+    },
+    "expected": {
+      "verdicts": [],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: a declaration signed by the stake key names the payout address",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409f6f16cb498b2550f41ae2572565192432a8ccae479c7055b3dbee094b494c040a61d328c33c68d9a7cd5a2668085dd711bea1ff11bdc9cdedea12bfce3efb07ff"
+          },
           "position": [
             100,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a53606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "50000000"
-            }
-          ]
-        },
-        {
-          "position": [
-            200,
-            3
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e86606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "10000000"
-            }
-          ]
+          "time_ms": "1799999000100"
         }
       ]
     },
     "expected": {
-      "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e86606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
+      "verdicts": [
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
+        }
+      ],
+      "declaration": 0,
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
     }
   },
   {
-    "name": "interim address: a later delegation to a pool with no share is passed over",
+    "name": "payout: a sponsor-built delegation transaction: the stake key's witness over its body is no payout signature",
     "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
       "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900e5e3f3a705e7de664155ac6fc9e91c36a5ea088b488bc24bd09fea8a5444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a41affffffff582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458402d017249e701a3f366f0ca4246b27e58b9087c96664d7b4c925cbd773f0c169ee708b3035a35a8a6c1f3af84f4dc1bdfdd4339607dcda80d2c12d9155eb22e01ff"
+          },
           "position": [
             100,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "signature"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: a sponsor's output naming its own address under its own key",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900e5e3f3a705e7de664155ac6fc9e91c36a5ea088b488bc24bd09fea8a5444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a41affffffff58200f495dd1dfb21f66ade0d5cf21b9ae78577b53f53ebdc468d5764248de9ace3a582aa201276761646472657373581de03ed973bf736703df1273d09649ec1d181609818a459a6421395ea729584032c88afd4ad432143103d48f766d8b6b2506da0a3d3e1397f48ab8fbae07e1046859257a1a664578b7131cc5cb177818c498710efdd0e5604ab2fe34d8427e09ff"
+          },
+          "position": [
+            100,
+            0,
+            0
           ],
-          "inputs": [
-            {
-              "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a53606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "50000000"
-            }
-          ]
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "key"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: an older sequence copied after a newer one: the newer address stands",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409f6f16cb498b2550f41ae2572565192432a8ccae479c7055b3dbee094b494c040a61d328c33c68d9a7cd5a2668085dd711bea1ff11bdc9cdedea12bfce3efb07ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
         },
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458390064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e865444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a402582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458407f74af2db9c27ca4d00bdba4de7b488c4ec1c82c74e69eadb35e2c3c9310f2a74d25bb38e7f13d7b254a425fc90f4665f731fe51c03ae4abd8a4743f47680e0eff"
+          },
           "position": [
             200,
-            3
+            0,
+            0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e86606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "10000000"
-            }
-          ]
+          "time_ms": "1799999000200"
         },
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409f6f16cb498b2550f41ae2572565192432a8ccae479c7055b3dbee094b494c040a61d328c33c68d9a7cd5a2668085dd711bea1ff11bdc9cdedea12bfce3efb07ff"
+          },
           "position": [
             300,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00a5cced26760e85b8136f1f3082e197497e024ed701ec6f9e755237c2606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "90000000"
-            }
-          ]
+          "time_ms": "1799999000300"
         }
       ]
     },
     "expected": {
-      "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e86606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
-    }
-  },
-  {
-    "name": "interim address: a delegation after the snapshot is not read",
-    "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
+      "verdicts": [
         {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a53606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "50000000"
-            }
-          ]
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
         },
         {
-          "position": [
-            200,
-            3
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e86606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "10000000"
-            }
-          ]
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e865444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 2
         },
         {
-          "position": [
-            400,
-            0
-          ],
-          "time_ms": "1800000000001",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "006b9123fb9a682cee76c81debba9024eab59acd213d39e091e30874b9606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "90000000"
-            }
-          ]
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
         }
-      ]
-    },
-    "expected": {
-      "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e86606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
+      ],
+      "declaration": 1,
+      "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e865444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
     }
   },
   {
-    "name": "interim address: the input with the most lovelace",
+    "name": "payout: a copy of the declaration in force changes nothing",
     "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
       "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409f6f16cb498b2550f41ae2572565192432a8ccae479c7055b3dbee094b494c040a61d328c33c68d9a7cd5a2668085dd711bea1ff11bdc9cdedea12bfce3efb07ff"
+          },
           "position": [
             100,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00471897498ff05049e63dc526d7d1e2e4137627f60470859d87327401606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "5000000"
-            },
-            {
-              "address": "00a7fabf05f749bf1e3229e905e3b9f058edf78b106b2ea91d991698ba606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            },
-            {
-              "address": "00e161a78f67f6d18d1ccdc6c17e8c796128b4ee2d52bb1a9ee4772654606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "7000000"
-            }
-          ]
-        }
-      ]
-    },
-    "expected": {
-      "address": "00a7fabf05f749bf1e3229e905e3b9f058edf78b106b2ea91d991698ba606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
-    }
-  },
-  {
-    "name": "interim address: between equal inputs the first wins",
-    "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
-        {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a53606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "50000000"
-            }
-          ]
+          "time_ms": "1799999000100"
         },
         {
-          "position": [
-            200,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00471897498ff05049e63dc526d7d1e2e4137627f60470859d87327401606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "8000000"
-            },
-            {
-              "address": "00a7fabf05f749bf1e3229e905e3b9f058edf78b106b2ea91d991698ba606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "8000000"
-            }
-          ]
-        }
-      ]
-    },
-    "expected": {
-      "address": "00471897498ff05049e63dc526d7d1e2e4137627f60470859d87327401606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
-    }
-  },
-  {
-    "name": "interim address: inputs with another stake key, no stake key or a script payment are not read",
-    "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
-        {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "005accd4e0965eb8f044d8a3e6c76a6e147faa66c21e9c4cac964dd62e1be5c2600e01d0630b0ec4eaa758454e7a45c16e91d5b6c204b25670",
-              "lovelace": "100000000"
-            },
-            {
-              "address": "60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa0",
-              "lovelace": "100000000"
-            },
-            {
-              "address": "10135b658435545a4dc728dcb6873cb99cc711e73d41310001e6431a1e606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "100000000"
-            },
-            {
-              "address": "000a11a38ce33e2d76784ec3c4cf987d58ecf473571aaa0c287b3ccaed606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "1000000"
-            }
-          ]
-        }
-      ]
-    },
-    "expected": {
-      "address": "000a11a38ce33e2d76784ec3c4cf987d58ecf473571aaa0c287b3ccaed606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
-    }
-  },
-  {
-    "name": "interim address: a script credential has none",
-    "input": {
-      "op": "interim-address",
-      "credential": "026f630f86584351e2b21ac826883aa347ee62ad918e041590d5247008",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
-        {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "026f630f86584351e2b21ac826883aa347ee62ad918e041590d5247008",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00fbfc88b7888354b3ddc4186f92c9e8ba758632e2659f4ec84c1a4be86f630f86584351e2b21ac826883aa347ee62ad918e041590d5247008",
-              "lovelace": "9000000"
-            }
-          ]
-        }
-      ]
-    },
-    "expected": {
-      "address": null
-    }
-  },
-  {
-    "name": "interim address: a delegation funded from an exchange has none",
-    "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
-        {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "008b0b87c0b1ed2fdb0a910a7c346f4c02d65a40c88d44a955fd376815b309993077af8b12e315c35bb7136510d76d712ba72d0e5e77b4d610",
-              "lovelace": "900000000"
-            }
-          ]
-        }
-      ]
-    },
-    "expected": {
-      "address": null
-    }
-  },
-  {
-    "name": "interim address: a credential that delegated only to a pool with no share has none",
-    "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
-        {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "4f6aa0586eead7359b5e9c15473e8dbce1d42c3c2367f1b843e5148d"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a53606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            }
-          ]
-        }
-      ]
-    },
-    "expected": {
-      "address": null
-    }
-  },
-  {
-    "name": "interim address: certificate kinds 11 and 13 delegate, and a later vote delegation does not",
-    "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
-        {
-          "position": [
-            100,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 11,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "001ad6e108b9701debf4a956423ed9acaf649d714b3a537d8e6cf701e5606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            }
-          ]
-        },
-        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409f6f16cb498b2550f41ae2572565192432a8ccae479c7055b3dbee094b494c040a61d328c33c68d9a7cd5a2668085dd711bea1ff11bdc9cdedea12bfce3efb07ff"
+          },
           "position": [
             150,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 13,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "005c59f901622489c1231f0f663fd1637f796e47f5773081b1bee6a89a606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            }
-          ]
-        },
-        {
-          "position": [
-            200,
-            0
-          ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 9,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": ""
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00b9aa8fe9bde4532c1541838296fa3b314a68581a783e5efa136842ca606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            }
-          ]
+          "time_ms": "1799999000150"
         }
       ]
     },
     "expected": {
-      "address": "005c59f901622489c1231f0f663fd1637f796e47f5773081b1bee6a89a606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
+      "verdicts": [
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
+        }
+      ],
+      "declaration": 0,
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
     }
   },
   {
-    "name": "interim address: certificate kind 10 delegates",
+    "name": "payout: a declaration after the snapshot is not read yet",
     "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
       "network_id": 0,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409f6f16cb498b2550f41ae2572565192432a8ccae479c7055b3dbee094b494c040a61d328c33c68d9a7cd5a2668085dd711bea1ff11bdc9cdedea12bfce3efb07ff"
+          },
           "position": [
             100,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a53606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "50000000"
-            }
-          ]
+          "time_ms": "1799999000100"
         },
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458390064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e865444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a402582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458407f74af2db9c27ca4d00bdba4de7b488c4ec1c82c74e69eadb35e2c3c9310f2a74d25bb38e7f13d7b254a425fc90f4665f731fe51c03ae4abd8a4743f47680e0eff"
+          },
           "position": [
-            300,
+            900,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 10,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "000cfd6e68e3f7c9ad2a567a441b248dfbe3b21d7f4669a2f44ce03430606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            }
-          ]
+          "time_ms": "1800000000001"
         }
       ]
     },
     "expected": {
-      "address": "000cfd6e68e3f7c9ad2a567a441b248dfbe3b21d7f4669a2f44ce03430606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
+      "verdicts": [
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 1
+        },
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "0064bc50032a7cd9afb53fee5492704ec8daccad60714d17d3f0e65e865444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "sequence": 2
+        }
+      ],
+      "declaration": 0,
+      "address": "00967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4"
     }
   },
   {
-    "name": "interim address: a mainnet base address",
+    "name": "payout: a script credential cannot sign",
     "input": {
-      "op": "interim-address",
-      "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-      "network_id": 1,
-      "snapshot_time_ms": "1800000000000",
-      "paying_pools": [
-        "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce",
-        "1d3ff5d6763c502b03d5dd20d1cd5f76f301bd30a2e7ae1853b60a9d"
-      ],
-      "transactions": [
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
         {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d0281f3e01c15b5ba3b912ea1c98ffcb30b72e653602ac27dd43fb74312583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4584034a1b90635ee8863aa5cac4f050ed7dccc8d7e643e1d62e9cc35cd65947e4bf3f02e20f2f851e7b8b644e210d682ec59ec0e5bfec311581a6d86bb5c6025b00eff"
+          },
           "position": [
             100,
+            0,
             0
           ],
-          "time_ms": "1799999000000",
-          "certificates": [
-            {
-              "kind": 2,
-              "credential": "01606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "pool_id": "069392076bd00f0dc64e0a4c28f0457f1ee7295f8758979ae69989ce"
-            }
-          ],
-          "inputs": [
-            {
-              "address": "01fbbeeb4ce4a782620f3c70093bf0c2fa7d3c480925dff5274e3b9939606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "9000000"
-            },
-            {
-              "address": "00d95976e2e194f7732d9df5de706071dc84b1adf0054d2ce7450c737b606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8",
-              "lovelace": "90000000"
-            }
-          ]
+          "time_ms": "1799999000100"
         }
       ]
     },
     "expected": {
-      "address": "01fbbeeb4ce4a782620f3c70093bf0c2fa7d3c480925dff5274e3b9939606730e241e293dba7618b848567354a9167e5aa4812526d324a11f8"
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "credential"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: an address on another network",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583901967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4584043fe40c27085625681e3b1e7781b6a49f04c1963e85f3ae44884db64d078ef02e1ae75b793ed0f9b7dc3e466b8b68ca0994e33647f012b041ab29fc9ac52770dff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "address"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: a script payment address",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583910135b658435545a4dc728dcb6873cb99cc711e73d41310001e6431a1e5444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458409173c9ac93b2a3821de477e104ca090583d0c6f723c2ac6120ea652b6dd770a4a202ac38d16cbcabe2c7ba95198b4a014787293d2b5fa1d5015d5b62dad43702ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "address"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: signed for another chain",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4584099e9c7ed794044dab221f36152f8a8061a49cd92756872f95604819833f75493c5ff358cbadfec8bb94eeba8efec7ddf9183075bb678aab4a1665c3f1db0b807ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "signature"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: a datum of another shape",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4583900967bd39a55bac59c5da2ff3ed0a3ddaa7db66df0edce3c068f547a535444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a401ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "datum"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: a datum by hash is not read",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "hash"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": false,
+          "refused_by": "datum"
+        }
+      ],
+      "declaration": null,
+      "address": null
+    }
+  },
+  {
+    "name": "payout: an enterprise address",
+    "input": {
+      "op": "payout",
+      "genesis_hash": "e29133ec0a0cd1ebe380178ac33c299da7b6e7babe6f056cd8bd0b5b9506f87a",
+      "network_id": 0,
+      "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+      "snapshot_ms": "1800000000000",
+      "outputs": [
+        {
+          "datum": {
+            "kind": "inline",
+            "cbor": "d8799f581d015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4581d60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa001582087b432633aaadbd65eef96664388feee14ff17467ab4fb8550170fb6a63a17b3582aa201276761646472657373581de05444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a458408fbd53e3514926461d33299d556aef4e20f254195b41010819c54a2521f85fc86086918629b803af5baacacda48cceaa3b576f5cef698040d8cdf84718779a03ff"
+          },
+          "position": [
+            100,
+            0,
+            0
+          ],
+          "time_ms": "1799999000100"
+        }
+      ]
+    },
+    "expected": {
+      "verdicts": [
+        {
+          "valid": true,
+          "credential": "015444df465bd1e9c71d7401cbdfe6e124efa4235a0e22d9df95a980a4",
+          "address": "60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa0",
+          "sequence": 1
+        }
+      ],
+      "declaration": 0,
+      "address": "60186e5b78e1ed84f013a31f7a96eaa9c4c1e32aa9ad47b21ab3c1ffa0"
     }
   }
 ]
