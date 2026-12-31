@@ -3,14 +3,15 @@
 
     validator_watch.py --metrics <url> --chain <name> --state <file> --ping-file <file> [--follower <host:port>]
                        [--stall-seconds 120] [--finality-seconds 180] [--lag-blocks 30] [--min-peers 2]
-                       [--author-seconds 600]
+                       [--author-seconds 600] [--min-free-gb 20]
 
 A systemd timer runs it once a minute, beside the node. It reads the node's Prometheus page, refuses a page of
 another chain or of a node that is not an authority, remembers in --state when each height and the authored-block
-counter last moved, and checks that the follower's database answers as Postgres. A healthy host pings the URL in
---ping-file with a one-line summary; a failing one posts the reasons to that URL's /log, which records them without
-pinging, so the check pages once its grace runs out. A host, node or watcher that stops pages the same way. A check
-that never had a ping never pages: the host is watched from the first success.
+counter last moved, checks the free space of the disk that holds --state, and that the follower's database answers
+as Postgres. A healthy host pings the URL in --ping-file with a one-line summary; a failing one posts the reasons to
+that URL's /log, which records them without pinging, so the check pages once its grace runs out. A host, node or
+watcher that stops pages the same way. A check that never had a ping never pages: the host is watched from the first
+success.
 
 The ping URL is a credential: no output and no error names it. It must be https, or http to a loopback, RFC 1918
 or unique-local address, with a /ping/ path and no query, fragment or user part, so that its /log cannot turn into a ping. Standard
@@ -70,6 +71,12 @@ def reachable(host: str, port: int) -> bool:
             return conn.recv(1) in (b"S", b"N")
     except OSError:
         return False
+
+
+def free_bytes(path: Path) -> int:
+    """What a user without root may still write on the disk of ``path``."""
+    disk = os.statvfs(path)
+    return disk.f_frsize * disk.f_bavail
 
 
 def deliver(url: str, body: str) -> None:
@@ -231,6 +238,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--lag-blocks", type=int, default=30)
     parser.add_argument("--min-peers", type=int, default=2)
     parser.add_argument("--author-seconds", type=int, default=600)
+    parser.add_argument("--min-free-gb", type=int, default=20)
     args = parser.parse_args(argv)
     try:
         url = args.ping_file.read_text().strip()
@@ -256,8 +264,13 @@ def main(argv: list[str]) -> int:
             reasons.append(f"follower {args.follower[0]}:{args.follower[1]} does not answer as Postgres")
         try:
             save_state(args.state, state)
+            free = free_bytes(args.state.parent)
         except OSError as e:
             reasons.append(f"state not saved ({type(e).__name__})")
+        else:
+            if free < args.min_free_gb * 10**9:
+                reasons.append(f"{free // 10**8 / 10} GB free on the disk of {args.state.parent} "
+                               f"(minimum {args.min_free_gb} GB)")
         if reasons:
             target, body = url + "/log", f"FAILING: {'; '.join(reasons)} | {summary(values)}"
         else:
