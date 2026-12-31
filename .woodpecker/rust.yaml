@@ -76,9 +76,10 @@ variables:
       - SKIP_WASM_BUILD=1 cargo test -p materios-runtime --lib --locked --no-fail-fast --features dev-presets the_benchmarking_preset_builds
       - '[ -z "$${RUSTC_WRAPPER:-}" ] || sccache --show-stats'
   - &build_environment
-    # The agent's host runs other services; one rustc per physical core
-    # keeps the build clear of the OOM killer.
-    CARGO_BUILD_JOBS: "8"
+    # The agent gives a step four cores and 4 GiB, since its host runs
+    # other services. Linking the node with debug info takes more.
+    CARGO_BUILD_JOBS: "4"
+    CARGO_PROFILE_DEV_DEBUG: "0"
     # sccache caches only non-incremental rustc runs.
     CARGO_INCREMENTAL: "0"
     SCCACHE_WEBDAV_ENDPOINT: https://192.168.0.133:3910
