@@ -292,6 +292,9 @@ manifest's `--prometheus-port`, and fails the host when:
   candidates fit the seats, every one is seated;
 - the follower's database (`--follower host:port`) does not answer a
   Postgres SSLRequest (a tunnel that accepts with the database down fails);
+- the disk that holds the state file has less than 20 GB free. With the unit
+  below that is the disk of `/var/lib`, the node's own when its `--base-path`
+  is there too;
 - the page cannot be read, or the state file cannot be saved.
 
 A healthy run pings the URL with `best … finalized … round … peers …
@@ -302,7 +305,8 @@ failure or a hand restart (§7) that lasts under about five minutes pages
 nothing, and a stopped host, node or watcher pages like a failure. A check
 that has never had a ping is new and never pages, so a host is watched only
 from its first success. Each limit has an option (`--stall-seconds`,
-`--finality-seconds`, `--lag-blocks`, `--min-peers`, `--author-seconds`).
+`--finality-seconds`, `--lag-blocks`, `--min-peers`, `--author-seconds`,
+`--min-free-gb`).
 
 The ping file holds one URL: https, or http to a loopback, RFC 1918 or
 unique-local (`fc00::/7`) address, with a `/ping/` path and no query,

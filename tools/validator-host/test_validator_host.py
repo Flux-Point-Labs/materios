@@ -561,6 +561,7 @@ def host(tmp_path, monkeypatch):
     h.ping_file.write_text(PING + "\n")
     h.state = tmp_path / "state.json"
     h.metrics_url = None
+    h.free = {str(tmp_path): 500 * 10**9}
 
     def read_metrics(url):
         h.metrics_url = url
@@ -572,6 +573,7 @@ def host(tmp_path, monkeypatch):
     monkeypatch.setattr(validator_watch, "reachable", lambda host_, port: h.follower_up)
     monkeypatch.setattr(validator_watch, "deliver", lambda url, body: h.sent.append((url, body)))
     monkeypatch.setattr(validator_watch.time, "time", lambda: h.now)
+    monkeypatch.setattr(validator_watch, "free_bytes", lambda path: h.free[str(path)])
 
     def run(*extra):
         return validator_watch.main(["--metrics", "http://127.0.0.1:9715/metrics", "--chain", CHAIN,
@@ -734,6 +736,32 @@ def test_a_state_that_cannot_be_saved_still_reports(host, tmp_path):
     host.state = tmp_path / "missing-dir" / "state.json"
     assert host.run() == 0
     assert failing(host).startswith("FAILING: state not saved (FileNotFoundError)")
+
+
+def test_a_disk_with_exactly_the_minimum_free_passes_and_one_byte_less_fails(host, tmp_path):
+    host.free[str(tmp_path)] = 20 * 10**9
+    host.run()
+    assert host.sent[-1][0] == PING
+    host.free[str(tmp_path)] -= 1
+    host.run()
+    assert failing(host).startswith(f"FAILING: 19.9 GB free on the disk of {tmp_path} (minimum 20 GB) | best 100")
+
+
+def test_the_disk_limit_is_an_option(host, tmp_path):
+    host.free[str(tmp_path)] = 30 * 10**9
+    host.run("--min-free-gb", "31")
+    assert "30.0 GB free" in failing(host)
+
+
+def test_free_space_is_what_a_program_without_root_may_use(monkeypatch, tmp_path):
+    asked = []
+
+    def statvfs(path):
+        asked.append(path)
+        return type("Disk", (), {"f_frsize": 4096, "f_bavail": 1000, "f_bfree": 9000, "f_blocks": 10000})()
+    monkeypatch.setattr(validator_watch.os, "statvfs", statvfs)
+    assert validator_watch.free_bytes(tmp_path) == 4096 * 1000
+    assert asked == [tmp_path]
 
 
 def test_a_failed_ping_exits_1_and_never_prints_the_url(host, monkeypatch, capsys):
